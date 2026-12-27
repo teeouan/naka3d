@@ -1,6 +1,6 @@
 // เชเดอร์ทั้งหมดของเอนจิ้น (GLSL ES 3.00)
 export const MAXL = 12;
-const HEAD = `#version 300 es
+export const HEAD = `#version 300 es
 precision highp float; precision highp int; precision highp sampler2D; precision highp sampler2DShadow; precision highp sampler2DArrayShadow; precision highp sampler2DArray;
 layout(std140) uniform Frame { mat4 uVP; mat4 uShad[3]; vec4 uCam, uSunD, uSunC, uZen, uHor, uGnd, uGlow, uFog, uCas, uMisc, uPl, uTer; vec4 uLP[${MAXL}]; vec4 uLC[${MAXL}]; };
 `;
@@ -9,7 +9,7 @@ vec3 skyCol(vec3 d){
   float y=max(d.y,0.); vec3 c=mix(uZen.rgb,uHor.rgb,exp(-y*5.5)); c=mix(c,uGnd.rgb,smoothstep(0.,-.3,d.y));
   float s=max(dot(d,uSunD.xyz),0.); return c+uGlow.rgb*(pow(s,6.)*.22+pow(s,48.)*.5);
 }`;
-const LIGHT = SKY + `
+export const LIGHT = SKY + `
 uniform sampler2DArrayShadow uSM; uniform sampler2DArray uSR; uniform sampler2D uNoise; float gLeaf=0.;
 float ign(){ return fract(52.98*fract(dot(gl_FragCoord.xy,vec2(.0671,.00584)))); }
 vec2 disc(float i,float n,float a){ float r=sqrt((i+.5)/n),t=i*2.39996+a; return vec2(cos(t),sin(t))*r; }
@@ -95,7 +95,7 @@ export const depth = (skin) => [HEAD + (skin ? '#define SKIN\n' : '') + VMODEL +
 uniform mat4 uLVP; out vec2 vUV; out float vD; out vec3 vW; void main(){ vec4 p=model()*vec4(beast(aP,aN),1.); vUV=aUV; vD=iB.z; vW=p.xyz; gl_Position=uLVP*p; }`,
 HEAD + `in vec2 vUV; in float vD; in vec3 vW; uniform sampler2D uMap,uNoise; uniform vec2 uCut; out vec4 o; void main(){ if(uCut.x>0.&&texture(uMap,vUV).a<uCut.x) discard; if(vD>0.&&vD<1.&&texture(uNoise,vW.xy*.6+vW.z*.4).b*.75+texture(uNoise,vW.zy*.3).a*.25<vD) discard; o=vec4(1.); }`];
 
-const VTER = `
+export const VTER = `
 uniform sampler2D uH; layout(location=0) in vec2 aG; layout(location=1) in vec2 iO;
 vec3 tp(){ ivec2 g=ivec2(aG+iO); return vec3(vec2(g)*uTer.z-uTer.x*.5,texelFetch(uH,g,0).r).xzy; }`;
 export const terrain = [HEAD + VTER + `out vec3 vP; void main(){ vP=tp(); gl_Position=uVP*vec4(vP,1.); }`,
@@ -156,7 +156,7 @@ void main(){
   if(d.y>.005){ vec2 u=d.xz/(d.y+.16)*.115+uCam.w*.0011; float n=texture(uNoise,u).r*.62+texture(uNoise,u*3.1+.3).g*.27+texture(uNoise,u*9.).b*.11,a=smoothstep(uFog.w,uFog.w+.17,n)*smoothstep(.01,.16,d.y);
     float l=texture(uNoise,u+uSunD.xz*.018).r*.62+texture(uNoise,u*3.1+.3+uSunD.xz*.03).g*.38; float sh=clamp(.62+(n-l)*2.6,.18,1.); vec3 cc=mix(uZen.rgb*.5+uHor.rgb*.42,uSunC.rgb*.24+uHor.rgb*.45,sh)+uGlow.rgb*pow(max(s,0.),10.)*(1.-a)*1.4; c=mix(c,cc,a*.93); disc*=1.-a; }
   o=vec4(c+disc,1.); }`];
-export const water = [HEAD + `layout(location=0) in vec2 aP; out vec3 vP; void main(){ vec2 s=sign(aP)*pow(abs(aP),vec2(2.2))*900.; vP=vec3(s.x+floor(uCam.x),0.,s.y+floor(uCam.z)); vP.y=sin(vP.x*.35+uCam.w*.9)*.03+sin(vP.z*.27+uCam.w*.7)*.03; gl_Position=uVP*vec4(vP,1.); }`,
+export const water = [HEAD + `layout(location=0) in vec2 aP; uniform float uReach; out vec3 vP; void main(){ vec2 s=sign(aP)*pow(abs(aP),vec2(2.2))*uReach; vP=vec3(s.x+floor(uCam.x),0.,s.y+floor(uCam.z)); vP.y=sin(vP.x*.35+uCam.w*.9)*.03+sin(vP.z*.27+uCam.w*.7)*.03; gl_Position=uVP*vec4(vP,1.); }`,
 HEAD + LIGHT + `
 in vec3 vP; out vec4 o; uniform sampler2D uTB;
 float w(vec2 p){ float t=uCam.w; return texture(uNoise,p*.031+t*vec2(.011,.007)).g*.55+texture(uNoise,p*.083-t*vec2(.013,.017)).g*.3+texture(uNoise,p*.21+t*vec2(-.02,.024)).b*.15; }
@@ -167,8 +167,11 @@ void main(){
   vec3 body=mix(vec3(.010,.105,.16),vec3(.11,.45,.40),exp(-dep*vec3(1.15,.62,.80)*1.05)); vec3 lit=uSunC.rgb*sh*max(uSunD.y,0.)*.34+ambient(vec3(0,1,0))*.85; vec3 c=body*lit; c=mix(c,skyCol(R),fr);
   vec3 H=normalize(V+uSunD.xyz); c+=uSunC.rgb*sh*pow(max(dot(N,H),0.),420.)*3.2; float fo=texture(uNoise,vP.xz*.16+uCam.w*.012).g*.6+texture(uNoise,vP.xz*.45-uCam.w*.02).b*.4,edge=dep+sin(uCam.w*.9+vP.x*.25+vP.z*.2)*.07,foam=smoothstep(.34,.04,edge)*smoothstep(.40,.58,fo+(.2-edge)*.7); c=mix(c,vec3(.88,.95,.93)*lit*1.1,foam*.85);
   o=vec4(fog(c,vP),1.)*clamp(smoothstep(0.,.12,dep)*mix(.42,1.,1.-exp(-dep*1.35))+fr*.5+foam*.6,0.,1.); }`];
-export const part = [HEAD + `layout(location=0) in vec4 iP; layout(location=1) in vec4 iC; layout(location=2) in vec2 iR; uniform vec3 uR,uU; out vec2 vQ; out vec4 vC; out float vK; void main(){ vec2 q=vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.; vQ=q; vC=iC; vK=iR.y; float c=cos(iR.x),s=sin(iR.x); q=mat2(c,s,-s,c)*q; vec3 p=iP.xyz+(uR*q.x+uU*q.y)*iP.w; gl_Position=uVP*vec4(p,1.); }`,
-HEAD + `in vec2 vQ; in vec4 vC; in float vK; out vec4 o; uniform sampler2D uNoise; void main(){ float r=length(vQ),a; if(vK<.5) a=pow(max(1.-r,0.),2.2); else if(vK<1.5) a=smoothstep(1.,.2,r+texture(uNoise,vQ*.13+vC.rg).g*.6-.3); else if(vK>2.5) a=smoothstep(1.,.8,abs(vQ.x)*2.6/(1.02-vQ.y*vQ.y)); else a=max(0.,1.-abs(vQ.x)*(1.+abs(vQ.y)*7.))*pow(max(1.-r,0.),.8)+max(0.,1.-abs(vQ.y)*(1.+abs(vQ.x)*7.))*pow(max(1.-r,0.),.8); o=vec4(vC.rgb*a,vC.a*a); }`];
+// อนุภาค · แบบ 4 = ก้อนเมฆหรือควันนุ่ม คิดแสงเหมือนทรงกลม (สีไม่คูณความทึบมาก่อน)
+export const part = [HEAD + `layout(location=0) in vec4 iP; layout(location=1) in vec4 iC; layout(location=2) in vec2 iR; uniform vec3 uR,uU; out vec2 vQ,vL; out vec4 vC; out float vK,vS; out vec3 vP; flat out vec3 vSun; void main(){ vec2 q=vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.; vQ=q; vC=iC; vK=iR.y; vS=iR.x; float c=cos(iR.x),s=sin(iR.x); q=mat2(c,s,-s,c)*q; vL=q; vec3 p=iP.xyz+(uR*q.x+uU*q.y)*iP.w; vP=p; vSun=vec3(dot(uSunD.xyz,uR),dot(uSunD.xyz,uU),dot(uSunD.xyz,cross(uR,uU))); gl_Position=uVP*vec4(p,1.); }`,
+HEAD + LIGHT + `in vec2 vQ,vL; in vec4 vC; in float vK,vS; in vec3 vP; flat in vec3 vSun; out vec4 o; void main(){ float r=length(vQ),a;
+  if(vK>3.5){ if(r>1.) discard; float n=texture(uNoise,vQ*.11+vec2(vS*.37,vS*.71)).r*.65+texture(uNoise,vQ*.27+vS).g*.35; a=smoothstep(.0,.62,1.-r+(n-.5)*1.25)*smoothstep(1.,.62,r); if(a*vC.a<.004) discard; vec3 N=normalize(vec3(vL*.95+(n-.5)*.5,sqrt(max(.05,1.-r*r)))); float l=dot(N,vSun)*.5+.5,b=pow(max(dot(normalize(vP-uCam.xyz),uSunD.xyz),0.),5.)*(1.-a*.6); vec3 c=vC.rgb*(uSunC.rgb*(.06+.20*l*l)+mix(uHor.rgb,uZen.rgb,.35+.25*N.y)*(.50+.14*N.y))+uGlow.rgb*b*.7; o=vec4(fog(c,vP),1.)*a*vC.a; return; }
+  if(vK<.5) a=pow(max(1.-r,0.),2.2); else if(vK<1.5) a=smoothstep(1.,.2,r+texture(uNoise,vQ*.13+vC.rg).g*.6-.3); else if(vK>2.5) a=smoothstep(1.,.8,abs(vQ.x)*2.6/(1.02-vQ.y*vQ.y)); else a=max(0.,1.-abs(vQ.x)*(1.+abs(vQ.y)*7.))*pow(max(1.-r,0.),.8)+max(0.,1.-abs(vQ.y)*(1.+abs(vQ.x)*7.))*pow(max(1.-r,0.),.8); o=vec4(vC.rgb*a,vC.a*a); }`];
 export const trail = [HEAD + `layout(location=0) in vec3 aP; layout(location=1) in vec4 aC; out vec4 vC; void main(){ vC=aC; gl_Position=uVP*vec4(aP,1.); }`, HEAD + `in vec4 vC; out vec4 o; void main(){ o=vC.r<0.?vec4(0.,0.,0.,vC.a):vC.a>=2.?vec4(vC.rgb,1.)*(vC.a-2.):vec4(vC.rgb*vC.a,vC.a*.15); }`];
 export const mask = [HEAD + VMODEL + `void main(){ gl_Position=uVP*(model()*vec4(aP,1.)); }`, HEAD + `out vec4 o; void main(){ o=vec4(1.); }`];
 
