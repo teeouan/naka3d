@@ -11,7 +11,7 @@ export class Animator {
     this.root = mTRS([0, model.lift || 0, 0], [0, 0, 0, 1], [this.scale * (model.bulk || 1), this.scale, this.scale * (model.bulk || 1)]);
     this.hold = null; this.holdW = 0; this.look = [0, 0]; this.capeA = 0; this.capeV = 0; this.capeZ = 0; const N = model.skin.names; this.iH = N.get('head') ?? N.get('Head'); this.iS = N.get('spine') ?? N.get('spine_02'); this.iC2 = [N.get('cape2'), N.get('cape3')].filter((x) => x != null); this.iC = model.skin.names.get('cape');
     this.legs = ['l', 'r'].map((s) => this.leg(s)).filter(Boolean); this.drop = 0;
-    this.aim = null; this.iAim = N.get('spine_01'); this.upper = this.mask(N.has('spine') ? 'spine' : 'spine_01');
+    this.extra = model.extra?.(this) || null; this.aim = null; this.iAim = N.get('spine_01'); this.upper = this.mask(N.has('spine') ? 'spine' : 'spine_01');
   }
   mask(from) { const J = this.model.skin.joints, i = this.model.skin.names.get(from), m = new Uint8Array(J.length); if (i == null) return m; J.forEach((x, k) => { m[k] = k === i || (x.parent >= 0 && m[x.parent]) ? 1 : 0; }); return m; }
   /** ขาหนึ่งข้าง: ต้นขา แข้ง เท้า และกระดูกที่ห้อยอยู่ใต้แต่ละท่อน */

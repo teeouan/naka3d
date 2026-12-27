@@ -1,9 +1,9 @@
 // อาวุธของโหมดโชว์ท่า ปั้นด้วยโค้ด · ตั้งตามแกน +y ท้ายด้ามอยู่ที่ 0 · คม (หรือหน้าค้อน ทิศลูกศร) หันไปทาง +z
 import { add, sub, cross, norm, lerp, clamp } from '../engine/math.js';
 import { boundsOf } from '../engine/gltf.js';
-const TAU = Math.PI * 2, mat = (o) => ({ name: 'อาวุธ', base: [1, 1, 1, 1], metal: 0, rough: 0.6, map: null, mr: null, nm: null, nmScale: 1, em: [0, 0, 0], emMap: null, cut: 0, blend: false, two: false, gl: null, ...o });
+const TAU = Math.PI * 2; export const mat = (o) => ({ name: 'อาวุธ', base: [1, 1, 1, 1], metal: 0, rough: 0.6, map: null, mr: null, nm: null, nmScale: 1, em: [0, 0, 0], emMap: null, cut: 0, blend: false, two: false, gl: null, ...o });
 /** ตัวปั้น: lathe = กลึงรอบแกน y, box = กล่อง, slab = แผ่นใบมีดจากเส้นขอบ (สันหนา คมบาง) */
-class Maker {
+export class Maker {
   constructor(mats) { this.m = mats; this.P = mats.map(() => []); }
   quad(k, a, b, c, d) { this.P[k].push([a, b, c], [a, c, d]); }
   lathe(k, l, n = 10, at = [0, 0, 0]) { for (let j = 0; j + 1 < l.length; j++) { const [r0, y0] = l[j], [r1, y1] = l[j + 1]; for (let i = 0; i < n; i++) { const u = i / n * TAU, v = (i + 1) / n * TAU, q = (r, y, t) => add(at, [Math.cos(t) * r, y, -Math.sin(t) * r]); if (r0 > 1e-5) this.P[k].push([q(r0, y0, u), q(r0, y0, v), q(r1, y1, v)]); if (r1 > 1e-5) this.P[k].push([q(r0, y0, u), q(r1, y1, v), q(r1, y1, u)]); } } }

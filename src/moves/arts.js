@@ -3,9 +3,9 @@
 /** จังหวะโดนในคลิป (สัดส่วนเวลา) ปกติ 0.42 ของเวลาท่า กระโดดโดนตอนถึงพื้น 0.5/0.62 */
 export const HIT = 0.42, LAND = 0.5 / 0.62;
 /** ระยะจากท้ายด้ามถึงจุดที่มือขวาจับ (เมตร) */
-export const GRIP = { sword: 0.2, axe: 0.56, hammer: 0.5, spear: 0.8, bow: 0.75, axesh: 0.16, hamsh: 0.16, swordsh: 0.2 };
+export const GRIP = { sword: 0.2, axe: 0.56, hammer: 0.5, spear: 0.8, bow: 0.75, axesh: 0.16, hamsh: 0.16, swordsh: 0.2, fist: 0 };
 /** ท่ารายสกิลใน src/moves/forms/ : F ปกติ · FL กระโดด · LO กดค้างวนซ้ำ */
-const F = { form: 1, h: HIT }, FL = { form: 1, h: LAND }, LO = { form: 1, loop: 1 }, ID = { form: 1, loop: 1, dur: 2.6 }, CA = { form: 1, hold: 1 };
+const F = { form: 1, h: HIT }, FL = { form: 1, h: LAND }, LO = { form: 1, loop: 1 }, ID = { form: 1, loop: 1, dur: 2.6 }, CA = { form: 1, hold: 1 }, K = (dur, h = HIT, o) => ({ form: 1, h, dur, ...o });
 /** [ชุดคอมโบ, เริ่ม, โดน, จบ, จังหวะโดนในคลิป] · hold = ท่าค้างเฟรมเดียว · idle = วนไปกลับระหว่างสองเวลา · carry = ท่อนบนตอนวิ่ง */
 export const ARTS = {
   sword: {
@@ -28,6 +28,8 @@ export const ARTS = {
     idle: { idle: ['bow', 0, 0.5] }, carry: { hold: ['bow', 0] }, hit: [F, F, F],
     multi: F, pierce: F, snipe: F, rain: F, backshot: F, volley: F, blastarrow: F,
   },
+  // มือเปล่า · brake ใช้ตอนหยุดวิ่งเร็ว
+  fist: { cross: K(0.62), high: K(0.8), flip: K(1.0, 0.4), drop: K(1.0, 0.54, { slam: 1 }), brake: K(0.8) },
   // มือเดียวคู่โล่ · swordsh มีเฉพาะท่าที่ชุดดาบใช้สองมือ (SHIELD บอกว่าแทนท่าไหน)
   swordsh: { cut1: F, cut3: F, cut4: F, perfect: F, leap: FL, slam: F, bell: F, smite: F, stab: F, needle: F, iai: F },
   axesh: { idle: ID, carry: CA, hit: [F, F, F, F], cleave: F, smite: F, stab: F, perfect: F, leap: FL, slam: F, quake: F, bell: F, cry: F, whirl: LO, hurl: F, hook: F, charge: F },

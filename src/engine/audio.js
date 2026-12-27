@@ -20,6 +20,14 @@ export class Sound {
   }
   /** เล่นไฟล์จริงถ้าโหลดแล้ว สลับไฟล์ไม่ให้ซ้ำติดกัน */
   real(n, v) { const b = BANK[n]; if (!b) return false; this.decode(); const l = b[0].filter((k) => this.buf[k]); if (!l.length) return false; const w = (this.was ||= {}), o = l.length > 1 ? l.filter((k) => k !== w[n]) : l, k = (w[n] = o[Math.floor(Math.random() * o.length)]); this.shot(k, v * b[1] * (0.9 + Math.random() * 0.2)); return true; }
+  /** เสียงพากย์ทีละประโยค ประโยคใหม่ตัดประโยคเก่า ดนตรีเบาลงระหว่างพูด */
+  async speak(key) {
+    this.hush(); const c = this.c, id = (this.sid = (this.sid || 0) + 1); this.count[key] = (this.count[key] || 0) + 1; if (!c || c.state !== 'running') return; try { const V = (this.vbuf ||= new Map()); if (!V.has(key)) V.set(key, fetch(`assets/voice/${key}.mp3`).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(r.status)))).then((b) => c.decodeAudioData(b))); const b = await V.get(key); if (id !== this.sid) return;
+      const s = c.createBufferSource(), g = c.createGain(), a = (this.van ||= Object.assign(c.createAnalyser(), { fftSize: 512 })); s.buffer = b; g.gain.value = 1.5; s.connect(g).connect(this.out); g.connect(a); this.mus.gain.setTargetAtTime(0.14, c.currentTime, 0.15); s.onended = () => { if (this.voc?.s === s) this.hush(); }; s.start(); this.voc = { s, g }; } catch { this.vbuf.delete(key); if (id === this.sid) this.fx('voice'); }
+  }
+  hush() { this.sid = (this.sid || 0) + 1; const v = this.voc; if (!v) return; this.voc = null; const t = this.c.currentTime; v.g.gain.setTargetAtTime(0, t, 0.03); v.s.stop(t + 0.15); this.mus.gain.setTargetAtTime(0.5, t, 0.6); }
+  /** ความดังของเสียงพากย์ตอนนี้ 0–1 ใช้ขยับหัวตามจังหวะพูด */
+  level() { if (!this.voc) return 0; const d = (this.vd ||= new Float32Array(512)); this.van.getFloatTimeDomainData(d); let s = 0; for (const v of d) s += v * v; return Math.min(1, Math.sqrt(s / 512) * 4); }
   /** ลมจริงวนต่อเนื่อง แทนเสียงซ่าสังเคราะห์ */
   wind() { const b = this.buf[WIND]; if (!b || this.air) return; const c = this.c, s = (this.air = c.createBufferSource()), g = c.createGain(); s.buffer = b; s.loop = true; s.loopStart = LOOP[0]; s.loopEnd = LOOP[1]; g.gain.value = 0; g.gain.linearRampToValueAtTime(0.16, c.currentTime + 2); s.connect(g).connect(this.out); s.start(0, LOOP[0]); for (const a of this.amb) a.gain.setTargetAtTime(0, c.currentTime, 0.5); for (const l of this.lfo) l.stop(c.currentTime + 3); }
   /** โหลดไฟล์เสียง {ชื่อ: ArrayBuffer} */

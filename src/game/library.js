@@ -1,5 +1,7 @@
 // คลังของ: โหลดโมเดล + ชิ้นส่วนพื้นฐานที่สร้างจากโค้ด
 import { readArts } from '../moves/arts.js';
+import { slim, trisOf } from '../engine/slim.js';
+import { loadRally } from '../rally/gear.js';
 import { TREES, makeTree } from '../engine/tree.js';
 import { parseGLB, buildModels, boundsOf } from '../engine/gltf.js';
 import { norm, cross, sub } from '../engine/math.js';
@@ -8,7 +10,9 @@ import { Kit } from '../engine/kit.js';
 import { rigOf } from '../engine/rig.js';
 import { TOWN_FILES, loadTown } from './town.js';
 import { loadTennis } from '../tennis/gear.js';
-import { Cast, PRESETS, MONS, cleanChar, playerBase, boneBase } from './cast.js';
+import { loadCraft } from '../craft/gear.js';
+import { readAnime } from '../anime/pilot.js';
+import { Cast, PRESETS, MONS, ANIME, cleanChar, playerBase, boneBase } from './cast.js';
 
 export const GROUPS = { game: 'ตัวเกม', cast: 'ตัวละคร', mech: 'กลไก', build: 'อาคาร', wall: 'กำแพง พื้น', prop: 'ของใช้', nature: 'ธรรมชาติ', town: 'ท่าเรือ', arena: 'สนามยิง', shape: 'รูปทรง', mine: 'ของฉัน' };
 const WARM = { c: '#ff9a3c', i: 14, r: 9 };
@@ -43,25 +47,29 @@ const parts = () => ({
 });
 
 export async function loadLibrary(W, R, fetchBuf, onStep) {
-  const up = (m) => (R ? R.upload(m) : m), files = ['land', 'keep', 'dusk', 'people.kit', ...Object.keys(MONS).map((k) => k + '.kit'), 'sup_m.kit', 'sup_f.kit', 'moves.bin', ...TOWN_FILES]; let done = 0; const bufs = await Promise.all(files.map(async (f) => { const b = await fetchBuf(f); onStep?.(++done / (files.length + 1)); return b; }));
+  const up = (m) => (R ? R.upload(m) : m), files = ['land', 'keep', 'dusk', 'people.kit', ...Object.keys(MONS).map((k) => k + '.kit'), 'sup_m.kit', 'sup_f.kit', 'moves.bin', ...Object.keys(ANIME).map((k) => k + '.bin'), ...TOWN_FILES]; let done = 0; const bufs = await Promise.all(files.map(async (f) => { const b = await fetchBuf(f); onStep?.(++done / (files.length + 1)); return b; }));
   const S = [['cube', 'กล่อง', cube()], ['ball', 'ทรงกลม', ball(), { shape: 'ball' }], ['cyl', 'ทรงกระบอก', lathe([[0, 0], [0.5, 0], [0.5, 1], [0, 1]], 24, (v, n) => (Math.abs(n[1]) > 0.5 ? n : norm([v[0], 0, v[2]]))), { shape: 'barrel' }], ['wedge', 'ทางลาด', wedge()]];
   for (const [k, label, model, o] of S) W.def(k, { label, group: 'shape', model: await up(model), tint: '#d8d2c4', metal: 0, rough: 0.6, ...o });
   W.def('plat', { label: 'แท่นลอย', group: 'game', model: await up(cube()), role: 'mover', tint: '#5f9e97', metal: 0, rough: 0.55 }); W.def('gem', { label: 'ผลึก', group: 'game', model: await up(lathe([[0, 0.1], [0.24, 0.52], [0.24, 0.66], [0, 0.98]], 6)), role: 'gem', tint: '#35e0c0', metal: 0.1, rough: 0.12, glow: 1.6, spin: 70, bob: 0.1, light: { c: '#35e0c0', i: 5, r: 6 } });
   W.def('heart', { label: 'ผลึกฟื้นพลัง', group: 'game', model: await up(lathe([[0, 0.1], [0.2, 0.3], [0.2, 0.5], [0, 0.7]], 5)), role: 'heal', tint: '#ff5f86', metal: 0, rough: 0.2, glow: 1.5, spin: 60, bob: 0.08, light: { c: '#ff5f86', i: 4, r: 4 } }); W.def('gate', { label: 'ประตูชัย', group: 'game', model: await up(ring()), role: 'goal', tint: '#e0a83a', metal: 1, rough: 0.28, light: { c: '#ffd27a', i: 6, r: 8 } });
-  const guns = await loadTown(W, R, up, (f) => bufs[files.indexOf(f)], { cube, lathe, disc, join, triOf, shape }), tennis = await loadTennis(W, up, { cube, lathe, join, triOf, shape });
+  const guns = await loadTown(W, R, up, (f) => bufs[files.indexOf(f)], { cube, lathe, disc, join, triOf, shape }), tennis = await loadTennis(W, up, { cube, lathe, join, triOf, shape }), craft = await loadCraft(up, { cube, lathe, join, triOf });
   for (const [k, [label, model, o]] of Object.entries(parts())) W.def(k, { label, group: 'mech', model: await up(model), metal: 0, ...o });
   const kit = async (b, T) => { const ms = buildModels(parseGLB(b), { kit: true, kitScale: (n) => T[n]?.[2] ?? 1 }); for (const [n, [label, group, , o]] of Object.entries(T)) { const m = ms.get(n); if (!m) throw new Error('คลังของขาด ' + n); if (o?.sway) m.sway = o.sway; W.def(n, { label, group, model: await up(m), ...o }); } };
   for (const [k, [label, , , o]] of Object.entries(TREES)) { const m = makeTree(k); m.sway = o?.sway ?? 0.0009; W.def(k, { label, group: 'nature', col: 'trunk', sway: m.sway, ...o, model: await up(m) }); }
   await kit(bufs[0], LAND); await kit(bufs[1], KEEP); await kit(bufs[2], DUSK);
-  const kits = { people: new Kit(bufs[3]) }; Object.keys(MONS).forEach((k, i) => { kits[k] = new Kit(bufs[4 + i]); }); kits.sup_m = new Kit(bufs[files.indexOf('sup_m.kit')]); kits.sup_f = new Kit(bufs[files.indexOf('sup_f.kit')]); kits.sup_f.borrow(kits.sup_m); if (R) await Promise.all(Object.values(kits).map(async (k) => { const b = k.image(); if (b) k.map = await R.picture(b); const l = k.pics(); if (l.length) { k.tx = {}; await Promise.all(l.map(async ([n, d]) => { k.tx[n] = await (n.startsWith('z_') ? R.zones(d) : R.picture(d)); })); } })); const cast = (W.cast = Object.assign(new Cast(kits, R), { arts: readArts(bufs[files.indexOf('moves.bin')]) })), mk = (c) => { const m = cast.model(cleanChar(c)); m.keep = true; return m; };
+  const kits = { people: new Kit(bufs[3]) }; Object.keys(MONS).forEach((k, i) => { kits[k] = new Kit(bufs[4 + i]); }); kits.sup_m = new Kit(bufs[files.indexOf('sup_m.kit')]); kits.sup_f = new Kit(bufs[files.indexOf('sup_f.kit')]); kits.sup_f.borrow(kits.sup_m); if (R) await Promise.all(Object.values(kits).map(async (k) => { const b = k.image(); if (b) k.map = await R.picture(b); const l = k.pics(); if (l.length) { k.tx = {}; await Promise.all(l.map(async ([n, d]) => { k.tx[n] = await (n.startsWith('z_') ? R.zones(d) : R.picture(d)); })); } })); const cast = (W.cast = Object.assign(new Cast(kits, R), { arts: readArts(bufs[files.indexOf('moves.bin')]), anime: {} })), mk = (c) => { const m = cast.model(cleanChar(c)); m.keep = true; return m; };
+  for (const k of Object.keys(ANIME)) { const m = (cast.anime[k] = readAnime(bufs[files.indexOf(k + '.bin')])); m.keep = true; await up(m); if (R) { m.anime.tx = {}; await Promise.all(Object.entries(m.anime.img).map(async ([n, d]) => { m.anime.tx[n] = await R.sheet(d); })); } }
   W.def('start', { label: 'จุดเริ่มเล่น', group: 'game', model: mk(playerBase), role: 'start', idle: 'Idle', col: 'none', char: playerBase, hp: 5 }); W.def('skeleton', { label: 'โครงกระดูก', group: 'game', model: mk(boneBase), role: 'enemy', idle: 'Idle_Combat', col: 'none', char: boneBase }); W.def('char', { label: 'ตัวละคร', group: 'none', model: mk(PRESETS.villager[2]), role: 'npc', idle: 'Idle', col: 'none', char: PRESETS.villager[2] });
+  await loadRally(W, up);
+  W.def('spike', { label: 'หนามผลึก', group: 'none', model: await up(lathe([[0.3, 0], [0.24, 0.45], [0, 1]], 5)), role: 'deco', col: 'none', tint: '#26406e', metal: 0.35, rough: 0.16 });
   W.def('arrow', { label: 'ลูกศร', group: 'none', model: await up(join(triOf(rod(), [0.045, 0.8, 0.045], [0, 0, 0]), triOf(lathe([[0.5, 0], [0, 1]], 6), [0.13, 0.2, 0.13], [0, 0.78, 0]), triOf(cube(), [0.16, 0.18, 0.015], [0, 0, 0]), triOf(cube(), [0.015, 0.18, 0.16], [0, 0, 0]))), role: 'deco', col: 'none', tint: '#c9a06a', rough: 0.7 });
   for (const [k, [label, role, c, hp, s]] of Object.entries(PRESETS)) addCast(W, 'p_' + k, { label, role, char: c, hp, s });
-  for (const [k, [label, th, items]] of Object.entries(SETS)) { const d = W.defs.get(th), it = items.find((x) => x.k === th); W.sets.set(k, { ...d, key: k, label, group: 'mech', tint: it?.color || (th === 'gem' ? '#ffd34a' : d.tint), items }); } onStep?.(1); return { cast, guns, tennis };
+  for (const [k, [label, th, items]] of Object.entries(SETS)) { const d = W.defs.get(th), it = items.find((x) => x.k === th); W.sets.set(k, { ...d, key: k, label, group: 'mech', tint: it?.color || (th === 'gem' ? '#ffd34a' : d.tint), items }); } onStep?.(1); return { cast, guns, tennis, craft };
 }
 /** ตัวละครหนึ่งแบบในคลัง (สำเร็จรูปหรือที่ผู้ใช้บันทึกไว้) */
-export function addCast(W, key, { label, role, char, hp = 3, s = 1, acts }, group = 'cast') { const c = cleanChar(char), d = W.defs.get('char'), model = W.cast.model(c); model.keep = true; W.sets.set(key, { ...d, key, label, group, model, idle: c.mon ? MONS[c.mon][2] : 'Idle', tint: null, acts, items: [{ k: 'char', p: [0, 0, 0], s: [s, s, s], name: label, role, hp, char: c }] }); }
-export async function importGLB(W, R, name, buf, key) {
-  const m = buildModels(parseGLB(buf), {}); if (!m) throw new Error('ไม่พบโมเดลในไฟล์นี้'); if (m.geo.idx.length > 3e6) throw new Error('โมเดลละเอียดเกินไป (เกิน 1 ล้านสามเหลี่ยม)'); if (m.skin && m.skin.pal.length > 128) throw new Error('โมเดลมีกระดูกเกิน 128 ชิ้น');
-  const h = m.bounds.max[1] - m.bounds.min[1], w = m.bounds.r * 2, big = Math.max(h, w); let fit = 1; if (big > 40 || big < 0.15) fit = 2 / big; await R.upload(m); const human = !!rigOf(m), nc = Object.keys(m.clips).length; return { def: W.def(key, { label: name, group: 'mine', model: m, idle: Object.keys(m.clips).find((c) => /idle/i.test(c)) || Object.keys(m.clips)[0] || (human ? W.lib.clip(m, 'lib:m:Idle') : undefined), role: m.skin ? 'deco' : 'solid', custom: true, char: m.skin && (nc || human) ? { own: 1 } : null, col: m.skin ? 'none' : undefined }), fit };
+export function addCast(W, key, { label, role, char, hp = 3, s = 1, acts }, group = 'cast') { const c = cleanChar(char), d = W.defs.get('char'), model = W.cast.model(c); model.keep = true; W.sets.set(key, { ...d, key, label, group, model, idle: MONS[c.mon]?.[2] || 'Idle', tint: null, acts, items: [{ k: 'char', p: [0, 0, 0], s: [s, s, s], name: label, role, hp, char: c }] }); }
+/** ask(จำนวนสามเหลี่ยม) → เป้าที่จะลดเหลือ หรือ 0 = ไม่ลด · ส่งเป็นตัวเลขได้เมื่อโหลดซ้ำ */
+export async function importGLB(W, R, name, buf, key, ask = 0) {
+  const m = buildModels(parseGLB(buf), {}); if (!m) throw new Error('ไม่พบโมเดลในไฟล์นี้'); const cut = typeof ask === 'function' ? await ask(trisOf(m)) : ask; if (cut) await slim(m, cut); if (m.geo.idx.length > 3e6) throw new Error('โมเดลละเอียดเกินไป (เกิน 1 ล้านสามเหลี่ยม)'); if (m.skin && m.skin.pal.length > 128) throw new Error('โมเดลมีกระดูกเกิน 128 ชิ้น');
+  const h = m.bounds.max[1] - m.bounds.min[1], w = m.bounds.r * 2, big = Math.max(h, w); let fit = 1; if (big > 40 || big < 0.15) fit = 2 / big; await R.upload(m); const human = !!rigOf(m), nc = Object.keys(m.clips).length; return { def: W.def(key, { label: name, group: 'mine', model: m, idle: Object.keys(m.clips).find((c) => /idle/i.test(c)) || Object.keys(m.clips)[0] || (human ? W.lib.clip(m, 'lib:m:Idle') : undefined), role: m.skin ? 'deco' : 'solid', custom: true, char: m.skin && (nc || human) ? { own: 1 } : null, col: m.skin ? 'none' : undefined }), fit, cut, tris: trisOf(m) };
 }

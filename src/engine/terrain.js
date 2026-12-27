@@ -27,7 +27,8 @@ export class Terrain {
       if (kind === 'up' || kind === 'down') this.h[o] = clamp(this.h[o] + (kind === 'up' ? 1 : -1) * w * str * 9 * dt, -7, 45);
       else if (kind === 'flat') this.h[o] = lerp(this.h[o], ref, clamp(w * str * 7 * dt));
       else if (kind === 'smooth') { const a = (src[k * this.res + Math.max(i - 1, 0)] + src[k * this.res + Math.min(i + 1, this.res - 1)] + src[Math.max(k - 1, 0) * this.res + i] + src[Math.min(k + 1, this.res - 1) * this.res + i]) / 4; this.h[o] = lerp(this.h[o], a, clamp(w * str * 12 * dt)); }
-      else { const q = clamp(w * str * 6 * dt), P = this.paint; for (let ch = 0; ch < 3; ch++) P[o * 4 + ch] = Math.round(lerp(P[o * 4 + ch], (kind === 'dirt' && ch === 0) || (kind === 'rock' && ch === 1) || (kind === 'pave' && ch === 2) ? 255 : 0, q) + (kind === 'clean' ? -0.4 : 0.4)); }
+      else if (kind === 'pud') { const P = this.paint; P[o * 4 + 3] = Math.round(lerp(P[o * 4 + 3], 255, clamp(w * str * 6 * dt)) + 0.4); }
+      else { const q = clamp(w * str * 6 * dt), P = this.paint; for (let ch = 0; ch < 4; ch++) P[o * 4 + ch] = Math.round(lerp(P[o * 4 + ch], (kind === 'dirt' && ch === 0) || (kind === 'rock' && ch === 1) || (kind === 'pave' && ch === 2) ? 255 : 0, q) + (kind === 'clean' ? -0.4 : 0.4)); }
     }
     this.touch(Math.max(0, i0 - 1), Math.max(0, k0 - 1), Math.min(this.res - 1, i1 + 1), Math.min(this.res - 1, k1 + 1)); return [x - R, z - R, x + R, z + R];
   }
@@ -39,11 +40,11 @@ export class Terrain {
       out[o] = (nx / L * 0.5 + 0.5) * 255; out[o + 1] = (nz / L * 0.5 + 0.5) * 255; out[o + 2] = clamp((h - WATER) / 8 + 0.5) * 255; const av = (this.at(i - 3, k) + this.at(i + 3, k) + this.at(i, k - 3) + this.at(i, k + 3)) / 4; out[o + 3] = clamp(1 - (av - h) * 0.22, 0.45, 1) * 255;
     }
   }
-  save() { const q = new Int16Array(this.h.length); for (let i = 0; i < q.length; i++) q[i] = Math.round(this.h[i] * 500); const p = new Uint8Array(this.h.length * 2); for (let i = 0; i < this.h.length; i++) { p[i * 2] = this.paint[i * 4]; p[i * 2 + 1] = this.paint[i * 4 + 1]; } const s = new Uint8Array(this.h.length); let any = false; for (let i = 0; i < s.length; i++) if ((s[i] = this.paint[i * 4 + 2])) any = true; return { size: this.size, res: this.res, h: b64(new Uint8Array(q.buffer)), p: b64(p), ...(any ? { s: b64(s) } : {}) }; }
+  save() { const q = new Int16Array(this.h.length); for (let i = 0; i < q.length; i++) q[i] = Math.round(this.h[i] * 500); const p = new Uint8Array(this.h.length * 2); for (let i = 0; i < this.h.length; i++) { p[i * 2] = this.paint[i * 4]; p[i * 2 + 1] = this.paint[i * 4 + 1]; } const s = new Uint8Array(this.h.length); let any = false; for (let i = 0; i < s.length; i++) if ((s[i] = this.paint[i * 4 + 2])) any = true; const w = new Uint8Array(this.h.length); let wet = false; for (let i = 0; i < w.length; i++) if ((w[i] = this.paint[i * 4 + 3])) wet = true; return { size: this.size, res: this.res, h: b64(new Uint8Array(q.buffer)), p: b64(p), ...(any ? { s: b64(s) } : {}), ...(wet ? { w: b64(w) } : {}) }; }
   load(o) {
     if (!(o.res >= 17 && o.res <= 513 && o.size >= 20 && o.size <= 2000)) throw new Error('ข้อมูลพื้นไม่ถูกต้อง');
-    const q = new Int16Array(unb64(o.h).buffer), p = unb64(o.p), s = o.s ? unb64(o.s) : null; if (q.length !== o.res * o.res || p.length !== q.length * 2 || (s && s.length !== q.length)) throw new Error('ข้อมูลพื้นไม่ครบ');
-    this.size = o.size; this.res = o.res; this.cell = o.size / (o.res - 1); this.h = Float32Array.from(q, (v) => v / 500); this.paint = new Uint8Array(q.length * 4); for (let i = 0; i < q.length; i++) { this.paint[i * 4] = p[i * 2]; this.paint[i * 4 + 1] = p[i * 2 + 1]; if (s) this.paint[i * 4 + 2] = s[i]; } this.dirty = null; this.touch(); return this;
+    const q = new Int16Array(unb64(o.h).buffer), p = unb64(o.p), s = o.s ? unb64(o.s) : null, w = o.w ? unb64(o.w) : null; if (q.length !== o.res * o.res || p.length !== q.length * 2 || (s && s.length !== q.length) || (w && w.length !== q.length)) throw new Error('ข้อมูลพื้นไม่ครบ');
+    this.size = o.size; this.res = o.res; this.cell = o.size / (o.res - 1); this.h = Float32Array.from(q, (v) => v / 500); this.paint = new Uint8Array(q.length * 4); for (let i = 0; i < q.length; i++) { this.paint[i * 4] = p[i * 2]; this.paint[i * 4 + 1] = p[i * 2 + 1]; if (s) this.paint[i * 4 + 2] = s[i]; if (w) this.paint[i * 4 + 3] = w[i]; } this.dirty = null; this.touch(); return this;
   }
 }
 const b64 = (u) => { let s = ''; for (let i = 0; i < u.length; i += 8192) s += String.fromCharCode(...u.subarray(i, i + 8192)); return btoa(s); };

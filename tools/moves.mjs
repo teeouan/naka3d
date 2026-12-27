@@ -15,8 +15,9 @@ import * as FB from '../src/moves/forms/bow.js';
 import * as FAS from '../src/moves/forms/axesh.js';
 import * as FHS from '../src/moves/forms/hamsh.js';
 import * as FSS from '../src/moves/forms/swordsh.js';
+import * as FF from '../src/moves/forms/fist.js';
 /** ท่ารายสกิลที่ร่างแยก: อาวุธ → { FORMS, OPT } */
-export const FORM = { sword: FS, axe: FA, hammer: FH, spear: FP, bow: FB, axesh: FAS, hamsh: FHS, swordsh: FSS };
+export const FORM = { sword: FS, axe: FA, hammer: FH, spear: FP, bow: FB, axesh: FAS, hamsh: FHS, swordsh: FSS, fist: FF };
 const OUT = 'web/assets/moves.bin', DUR = 0.7, FPS = 40, src = ['src/engine/pose.js', 'src/moves/arts.js', 'tools/moves.mjs', ...['moves', 'sword', 'sword2', 'bow', 'bow2', 'axe', 'axe2', 'hammer', 'hammer2'].map((k) => `src/show/${k}.js`), ...fs.readdirSync('src/moves/forms').sort().map((k) => 'src/moves/forms/' + k), 'web/assets/sup_m.kit', 'web/assets/sup_f.kit'];
 /** ลายนิ้วมือของต้นฉบับ ใช้ดูว่าไฟล์ที่อบไว้เก่าหรือยัง */
 export const stamp = () => { const h = crypto.createHash('sha1'); for (const f of src) h.update(fs.readFileSync(f)); return h.digest('hex').slice(0, 12); };
