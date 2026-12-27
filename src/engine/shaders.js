@@ -74,17 +74,20 @@ void main(){ mat4 M=model(); vec4 p=M*vec4(beast(aP,aN),1.); vec3 a=M[0].xyz,b=M
   vN=mat3(M)*(aN/vec3(dot(a,a),dot(b,b),dot(c,c))); vP=p.xyz; vUV=aUV; vC=aC; vT=iT; vB=iB; vL=aP; gl_Position=uVP*p; }`,
   HEAD + LIGHT + `
 in vec3 vP,vN,vB,vL; in vec2 vUV; in vec4 vC,vT; out vec4 o;
-uniform vec4 uBase; uniform vec4 uMat; uniform vec3 uEm; uniform sampler2D uMap,uNM,uMR; uniform vec3 uHas; uniform float uTile,uLeaf;
+uniform vec4 uBase; uniform vec4 uMat; uniform vec3 uEm; uniform sampler2D uMap,uNM,uMR; uniform vec3 uHas; uniform float uTile,uLeaf,uClay;
 void main(){
   float sg=.5; vec2 uv=vUV; if(uTile>0.){ vec3 g=abs(vN); uv=(g.y>g.x&&g.y>g.z?vP.xz:g.x>g.z?vec2(vP.z,-vP.y):vec2(vP.x,-vP.y))*uTile; } vec4 t=uBase*vC; if(uHas.x>.5){ vec4 q=texture(uMap,uv); if(uHas.x>1.5){ sg=q.a; q.a=1.; } t*=vec4(pow(q.rgb,vec3(2.2)),q.a); } if(t.a<uMat.z) discard;
   float dn=0.; if(vB.z>0.){ dn=texture(uNoise,vP.xy*.6+vP.z*.4).b*.75+texture(uNoise,vP.zy*.3).a*.25; if(vB.z>1.?fract(52.98*fract(dot(gl_FragCoord.xy,vec2(.0671,.00584))))<vB.z-1.:dn<vB.z) discard; }
   vec3 N=normalize(vN); if(!gl_FrontFacing&&!(uLeaf>1.5&&vC.a>.05)) N=-N;
   if(uHas.y>.5){ vec3 px=dFdx(vP),py=dFdy(vP); vec2 ux=dFdx(uv),uy=dFdy(uv); vec3 T=normalize(px*uy.y-py*ux.y+1e-6),B=normalize(cross(N,T)); vec3 n=texture(uNM,uv).xyz*2.-1.; n.xy*=uMat.w; N=normalize(T*n.x+B*n.y+N*n.z); }
+  // ผิวดินน้ำมัน: รอยบุบจากนิ้ว ผิวด้านไม่เท่ากัน
+  float cl=0.; if(uClay>0.){ vec3 q=vL*.42; vec2 a=q.xy+q.z*vec2(.61,.43),b=q.yz+q.x*vec2(.47,.71)+.31,c=q.zx+q.y*vec2(.69,.52)+.67; vec3 k=vec3(texture(uNoise,a).g,texture(uNoise,b).g,texture(uNoise,c).g)-.5,f=vec3(texture(uNoise,b*3.1).b,texture(uNoise,c*3.1).b,texture(uNoise,a*3.1).b)-.5; N=normalize(N+(k*.42+f*.16)*uClay); cl=(k.x+k.y+k.z)*.33; }
   float metal=uMat.x,rough=uMat.y; if(sg>.5){ float k=sg*2.-1.; metal=mix(metal,.62,k); rough=mix(rough,.34,k); } if(uHas.z>.5){ vec4 q=texture(uMR,uv); rough*=q.g; metal*=q.b; } if(vB.x>=0.) metal=vB.x; if(vB.y>=0.) rough=vB.y;
   if(uTile>0.){ float m=texture(uNoise,uv*.083).r*.6+texture(uNoise,uv*.29).g*.4; t.rgb*=mix(.74,1.16,m); rough=clamp(rough+(m-.5)*.22,.05,1.); }
 #ifndef LITE
   { vec3 a=dFdx(N),b=dFdy(N); rough=sqrt(sqrt(min(1.,pow(rough,4.)+min((dot(a,a)+dot(b,b))*.25,.12)))); }
 #endif
+  if(uClay>0.){ t.rgb*=1.+cl*.22*uClay; rough=clamp(rough+cl*.3*uClay,.3,1.); }
   vec3 al=t.rgb*vT.rgb,V=normalize(uCam.xyz-vP); if(uLeaf>1.5?vC.a>.05:uLeaf>0.&&al.g>al.b*1.25&&al.g+al.r*.3>al.r){ gLeaf=1.; rough=max(rough,.74); } vec3 em=uEm+al*vT.a+al*max(0.,1.-sg*2.)*2.2; if(vB.z>0.&&vB.z<1.) em+=vec3(1.6,.55,.12)*smoothstep(.09,0.,dn-vB.z)*2.5;
   float ao=mix(.72,1.,smoothstep(-.1,.9,vL.y*2.+N.y)); o=vec4(fog(shade(vP,N,V,al,metal,clamp(rough,.06,1.),ao,em),vP),1.); }`];
 };

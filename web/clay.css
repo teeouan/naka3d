@@ -1,0 +1,6 @@
+/* กองดินปั้น */
+#cl{position:fixed;inset:0;z-index:20;pointer-events:none;color:#fff;font-size:16px}
+#cl .stx{position:absolute;left:calc(14px + var(--sl));top:14px;width:44px;height:44px;display:grid;place-content:center;border:0;border-radius:8px;background:#141a24d9;color:#fff;pointer-events:auto;cursor:pointer}
+#cl .clb{position:absolute;left:0;right:0;margin:0 auto;bottom:calc(16px + var(--sb));width:min(600px,calc(100vw - 28px));box-sizing:border-box;display:grid;grid-template-columns:1.5fr repeat(3,1fr);gap:8px;align-items:center;padding:10px 14px;border-radius:10px;background:#141a24d9;pointer-events:auto}
+#cl .clb .bt{min-height:44px;padding:0 6px;white-space:nowrap}
+@media (max-width:560px){#cl .clb{grid-template-columns:repeat(3,1fr)}#cl .clt{grid-column:1/-1;text-align:center}}
