@@ -3,7 +3,10 @@ import { h, icon } from '../editor/dom.js';
 /** ตัวละครทุกแบบที่เล่นได้ เรียงตามคลัง */
 export const roster = (W) => [...W.sets.values()].filter((d) => d.items?.length === 1 && d.items[0].char);
 export class Who {
-  constructor(app, root) { this.app = app; this.root = root; this.btn = h('button.who', { type: 'button', onclick: () => this.toggle() }, icon('user'), app.touch ? 'เปลี่ยนตัว' : 'เปลี่ยนตัว (G)'); root.append(this.btn); }
+  constructor(app, root) { this.app = app; this.root = root; this.btn = h('button.who', { type: 'button', onclick: () => this.toggle() }, icon('user'), app.touch ? 'เปลี่ยนตัว' : 'เปลี่ยนตัว (G)'); root.append(this.btn);
+    // คำขอล็อกเมาส์ที่ค้างอยู่อาจสำเร็จหลังเปิดแผง ต้องปลดซ้ำ ไม่งั้นคลิกตกที่ผืนวาด
+    document.addEventListener('pointerlockchange', () => { if (this.box && document.pointerLockElement) document.exitPointerLock(); });
+  }
   get G() { return this.app.G; }
   toggle() { if (this.box) this.close(); else this.open(); }
   open() {
