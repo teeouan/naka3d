@@ -8,6 +8,9 @@ import { Match } from '../src/fps/match.js';
 import { rayLimb } from '../src/fps/shoot.js';
 import { Particles } from '../src/engine/fx.js';
 import { GUNS, harm, cleanRules, yawTo, EYE } from '../src/fps/data.js';
+import { rng } from '../src/engine/math.js';
+// ล็อกเลขสุ่มให้ผลซ้ำเดิมทุกครั้ง เปลี่ยนชุดด้วย SEED=<เลข>
+Math.random = rng(+process.env.SEED || 1);
 
 const read = async (f) => { const b = fs.readFileSync(`web/assets/${f.includes('.') ? f : f + '.glb'}`); return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength); };
 const W = new World(), { guns } = await loadLibrary(W, null, read), src = dockScene(), J = JSON.stringify(src), fx = new Particles(), snd = {};
