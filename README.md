@@ -5,11 +5,23 @@ The interface and code comments are in Thai.
 
 เอนจิ้นเกม 3D ขนาดเล็ก เขียนบน WebGL2 โดยตรง มี editor ในเบราว์เซอร์ วางของ ปั้นพื้น ใส่คำสั่ง แล้วกดเล่นได้ทันที
 
-![editor](docs/editor.webp)
+![editor](docs/showcase/editor.webp)
 
-| กดเล่น | โชว์ท่า |
+## โชว์เคส
+
+| ผจญภัย | คืนซอมบี้ |
 |---|---|
-| ![play](docs/play.webp) | ![show](docs/show.webp) |
+| ![island](docs/showcase/island.webp) | ![zombie](docs/showcase/zombie.webp) |
+
+| ยิงปืน | เทนนิส |
+|---|---|
+| ![fps](docs/showcase/fps.webp) | ![tennis](docs/showcase/tennis.webp) |
+
+| ท่าอาวุธ | ย้ายท่าข้ามโครงกระดูก |
+|---|---|
+| ![spear](docs/showcase/spear.webp) | ![dance](docs/showcase/dance.webp) |
+
+**[ดูโชว์เคสทั้งหมด](docs/SHOWCASE.md)**
 
 > สถานะ: รุ่นทดลอง (0.1) รูปแบบไฟล์และ API ยังเปลี่ยนได้
 
