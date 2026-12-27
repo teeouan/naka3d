@@ -1,0 +1,7 @@
+/* ร่อนเหนือหมู่เกาะ */
+#gli{position:fixed;inset:0;z-index:20;pointer-events:none;color:#fff;font-size:16px}
+#gli .stx{position:absolute;left:calc(14px + var(--sl));top:14px;width:44px;height:44px;display:grid;place-content:center;border:0;border-radius:8px;background:#141a24d9;color:#fff;pointer-events:auto;cursor:pointer}
+#gli .gtx{position:absolute;left:70px;right:70px;top:16px;text-align:center}#gli .gtx span{display:inline-block;padding:8px 16px;border-radius:10px;background:#141a24d9}
+#gli .gnm{position:absolute;left:calc(14px + var(--sl));bottom:calc(16px + var(--sb));display:grid;gap:4px;padding:10px 14px;border-radius:10px;background:#141a24d9;font-variant-numeric:tabular-nums}#gli .gnm b{font-size:22px}
+#gli .gbt{position:absolute;right:calc(14px + var(--sl));bottom:calc(16px + var(--sb));display:grid;gap:10px;justify-items:end}#gli .bt{min-height:44px;pointer-events:auto;touch-action:none}#gli .gdv{display:none}
+body.touch #gli .gdv{display:block;width:88px;height:88px;border-radius:50%;text-align:center;padding:0}
