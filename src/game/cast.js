@@ -15,7 +15,7 @@ export const MONS = { blob: ['ก้อนหนาม', 1.15, 'Idle'], imp: ['�
 /** ตัวละครอนิเมะ (ไฟล์ .bin อบจากโค้ด): [ชื่อ] */
 export const ANIME = { pilot: ['นักบินอนิเมะ'] };
 /** ตัวละครที่ปั้นด้วยโค้ดทั้งตัว (tools/sculpt/): [ชื่อ] · ไม่มีคลิปในไฟล์ ยืมท่าจากคลังทั้งหมด */
-export const SCULPT = { nara: ['นารา'] };
+export const SCULPT = { nara: ['นารา', 'lib:a:spear.idle'], kiri: ['คิริ', 'lib:a:sword.idle'] };
 const OWNED = (k) => Object.hasOwn(ANIME, k ?? '') || Object.hasOwn(SCULPT, k ?? '');
 // ซูเปอร์ฮีโร่และซอมบี้: ร่างสัดส่วนคนจริง โครงกระดูกและท่าชุดของตัวเอง (sup_m / sup_f)
 export const SUPER = {
@@ -61,6 +61,7 @@ export const PRESETS = {
   fighter: ['นักสู้มือเปล่า', 'npc', kit('rogue', { hero: 'rrang', r: '', l: '', mv: { a0: 'lib:a:fist.cross', a1: 'lib:a:fist.high', a2: 'lib:a:fist.flip', sp: 'lib:a:fist.drop' }, talk: 'หมัดมาจากพื้น ไม่ได้มาจากแขน\nลองวิ่งเร็วแล้วปล่อยปุ่มดูสิ เท้าต้องเบรกเอง' }), 9],
   pilot: ['นักบินอนิเมะ', 'npc', { mon: 'pilot', see: 13, talk: 'พร้อมออกบินทุกเมื่อ\nเหลือแค่รอคำสั่ง' }, 8],
   nara: ['นารา องครักษ์สายน้ำ', 'npc', { mon: 'nara', see: 12, talk: 'ผ้าทุกชิ้นบนตัวข้าเริ่มจากตัวเลขในโค้ด\nหอกเล่มนี้ก็ด้วย' }, 10],
+  kiri: ['คิริ นินจาสายหมอก', 'npc', { mon: 'kiri', see: 14, spd: 1.12, talk: 'เจ้าเห็นข้า เพราะข้ายอมให้เห็น\nคราวหน้าลองฟังเสียงผ้าพันคอดู' }, 8],
 };
 const MVKEYS = ['idle', 'walk', 'run', 'sprint', 'jump', 'roll', 'a0', 'a1', 'a2', 'sp', 'hit', 'die', 'cheer', 'taunt', 'talk', 'stop'];
 const HEX = /^#[0-9a-f]{6}$/i, n = (v, d, a, b) => (v != null && Number.isFinite(+v) ? clamp(+v, a, b) : d);
@@ -116,10 +117,12 @@ function superMoves(c) {
 const PILOT = { idle: 'Idle', walk: 'Walk', run: 'Jog', sprint: 'Sprint', pace: [1.45, 4.4, 7], jump: 'Jump_Start', fall: 'Jump', land: 'Jump_Land', roll: 'Dash', hit: 'lib:f:Hit', die: 'lib:f:Die', cheer: 'lib:f:Cheer', taunt: 'Idle_Glove', spawn: null, sit: 'lib:f:Kneel', lie: 'lib:f:Lie', talk: 'Idle_Look', pick: 'lib:f:Pick', use: 'lib:f:Use', cast: 'Guard', block: 'Guarding', blockHit: 'lib:f:BlockHit', kind: 'power', shield: true, combo: [['Shot', 0.95, 2, 0, 0, null, 0.26], ['Shot_Next', 0.62, 2, 0, 0, null, 0.08], ['Shot_Next', 0.62, 2, 0, 0, null, 0.08]], sp: ['Shot', 0.95, 2, 0, 0, 'fan5', 0.26], shot: { k: 'orb', v: 34, c: [0.7, 2.2, 4.2], boom: 0, y: 1.36, f: 0.8 } };
 // นารา: หอกสองมือ ท่าฟันจากคลังท่าอาวุธ ท่าเดินวิ่งจากร่างสัดส่วนจริง
 const NARA = { ...Object.fromEntries(Object.entries(SMOVE).map(([k, v]) => [k, v && 'lib:f:' + v])), lib: true, idle: 'lib:a:spear.idle', stop: 'lib:a:fist.brake', kind: 'spear', shield: false, blade: [1.0, 1.36], combo: [['lib:a:spear.hit0', 0.6, 1, 3.1, 0.3], ['lib:a:spear.hit1', 0.6, 1, 3.1, 0.3], ['lib:a:spear.hit2', 0.7, 2, 3.2, 0.1]], sp: ['lib:a:spear.leap', 0.95, 5, 3.6, -1, 'slam'] };
+// คิริ: ดาบมือเดียว ฟันเฉียง ตวัด แทงพุ่ง ไม้ตายชักดาบ
+const KIRI = { ...Object.fromEntries(Object.entries(SMOVE).map(([k, v]) => [k, v && 'lib:m:' + v])), lib: true, idle: 'lib:a:sword.idle', stop: 'lib:a:fist.brake', kind: 'one', shield: false, blade: [0.12, 0.78], combo: [['lib:a:sword.hit0', 0.5, 1, 2.5, 0.2], ['lib:a:sword.hit1', 0.5, 1, 2.5, 0.2], ['lib:a:sword.hit2', 0.6, 2, 2.9, 0.4]], sp: ['lib:a:sword.iai', 0.9, 5, 3.4, -0.2] }, SCMOVE = { nara: NARA, kiri: KIRI };
 /** ตารางท่าของตัวละคร · โมเดลที่นำเข้าเองจับคู่จากชื่อท่าในไฟล์ */
 export function movesOf(c, model) {
   if (ANIME[c?.mon]) return { ...PILOT, combo: [...PILOT.combo] };
-  if (SCULPT[c?.mon]) return { ...NARA, combo: [...NARA.combo] };
+  if (SCULPT[c?.mon]) { const m = SCMOVE[c.mon]; return { ...m, combo: [...m.combo] }; }
   if (isSuper(c)) return superMoves(c);
   if (c && !c.mon && !c.own) { const two = /^(sword|axe|knife)$/.test(c.l), k = KIND[c.r] || 'fist', kind = two && /^(one|knife)$/.test(k) ? 'dual' : k, T = TYPE[kind], m = { ...PEOPLE, ...T, kind, shield: SHIELD.test(c.l) && !/^(two|spear|bow2|staff)$/.test(kind) }; if (c.r === 'mug') m.blade = null; if (isBone(c)) { if (m.idle === 'Idle') m.idle = 'Idle_Combat'; m.walk = 'Walking_D_Skeletons'; m.run = 'Running_C'; m.die = 'Death_C_Skeletons'; } return m; }
   const names = Object.keys(model.clips).filter((k) => k[0] !== '~'), f = (...l) => { for (const r of l) { const x = names.find((k) => r.test(k)); if (x) return x; } return null; }, idle = f(/^idle$/i, /flying_idle/i, /idle/i, /stand|breath/i) || names[0], run = f(/^run(ning)?$/i, /^gallop$/i, /fast_fly/i, /run|sprint|gallop/i, /walk/i, /fly/i) || idle, walk = f(/^walk(ing)?$/i, /walk/i, /flying_idle/i, /move/i) || run, atk = [...new Set([f(/^(punch|bite|attack)/i, /attack|punch|bite|slash|hit(?!re)/i), f(/headbutt|weapon|attack.*2|kick/i)].filter(Boolean))], cl = (k, d) => [k, d, 1, 2.1, 0.1]; if (!atk.length) atk.push(run);

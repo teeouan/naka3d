@@ -1,13 +1,14 @@
-// ภาพนาราในเอนจิน: เต็มตัวสี่ด้าน ใบหน้า และท่าหอก   node qa/shot.mjs 900 900 "fresh&strict&lock&q=high&scene=blank" qa/naraui.js
+// ภาพตัวละครปั้นในเอนจิน: เต็มตัวสี่ด้าน ใบหน้า และท่าโจมตี   node qa/shot.mjs 900 900 "fresh&strict&lock&q=high&scene=blank&who=kiri" qa/naraui.js
 import assert from 'assert'; import fs from 'fs';
 export default async ({ ev }) => {
   fs.mkdirSync('qa/shots', { recursive: true });
+  const who = await ev(`new URLSearchParams(location.search).get('who') || 'nara'`), pre = who.slice(0, 2), art = { nara: ['spear', 'leap'], kiri: ['sword', 'iai'] }[who], base = who === 'nara' ? 'f' : 'm';
   await ev(`(() => { const A = __naka, W = A.W; A.pause = true; document.getElementById('ui').hidden = true; A.ed.giz.svg.style.display = 'none'; A.ed.sel = []; W.ents.filter((x) => x.role === 'start').forEach((x) => { x.hidden = true; }); A.layout(); A.ed.rect = { x: 0, y: 0, w: innerWidth, h: innerHeight }; Object.assign(A.canvas.style, { left: 0, top: 0, width: innerWidth + 'px', height: innerHeight + 'px' });
-    const y = W.terrain.height(0, 0); window.her = W.addSet(W.sets.get('p_nara').items.map((o) => ({ ...o, p: [0, y, 0], rot: [0, 0, 0] })))[0]; W.env.hour = 9.5; her.hold = true; A.ed.update = () => {};
+    const y = W.terrain.height(0, 0); window.her = W.addSet(W.sets.get('p_${who}').items.map((o) => ({ ...o, p: [0, y, 0], rot: [0, 0, 0] })))[0]; W.env.hour = 9.5; her.hold = true; A.ed.update = () => {};
     window.sheet = (views, w, h) => { const c = document.createElement('canvas'), g = c.getContext('2d'), S = innerHeight; c.width = w * views.length; c.height = h; views.forEach(([m, k, deg, ty, dist, fov, up = 0], i) => { const n = m.includes(':') ? W.lib.clip(her.model, m) : her.mv[m], a = deg * Math.PI / 180, t = [0, y + ty, 0], p = [Math.sin(a) * dist, y + ty + up, Math.cos(a) * dist], l = Math.hypot(...p.map((v, j) => t[j] - v)); Object.assign(A.ed.cam, { p, dir: p.map((v, j) => (t[j] - v) / l), fov });
       her.anim.play(n, { force: true, loop: false, fade: 0.001 }); her.anim.prev = null; her.anim.fade = 1; her.anim.cur.t = her.model.clips[n].dur * k; her.anim.cur.done = false; her.anim.update(0); A.step(0.0001); A.R.gl.finish(); const q = A.canvas.width, r = A.canvas.height, cw = Math.min(q, r * w / h), ch = cw * h / w; g.drawImage(A.canvas, (q - cw) / 2, (r - ch) / 2, cw, ch, i * w, 0, w, h); }); return c.toDataURL('image/png'); }; })()`);
   const save = async (n, v, w, h) => fs.writeFileSync(`qa/shots/${n}.png`, Buffer.from((await ev(`sheet(${JSON.stringify(v)}, ${w}, ${h})`)).split(',')[1], 'base64'));
-  await save('na-body', [0, 40, 90, 180].map((d) => ['lib:f:Idle', 0.2, d, 0.92, 5, 0.42]), 480, 800); await save('na-face', [0, 38, -50].map((d) => ['lib:f:Idle', 0.2, d, 1.53, 1.5, 0.3, 0.05]), 640, 640);
-  await save('na-move', [['idle', 0.3, 35], ['walk', 0.25, 60], ['run', 0.3, 60], ['roll', 0.4, 60]].map(([m, k, d]) => [m, k, d, 0.95, 6, 0.46]), 480, 560); await save('na-hit', [['lib:a:spear.hit0', 0.45, 60], ['lib:a:spear.hit1', 0.45, 60], ['lib:a:spear.hit2', 0.45, 60], ['lib:a:spear.leap', 0.45, 60]].map(([m, k, d]) => [m, k, d, 1.05, 8, 0.5]), 480, 560);
-  assert.equal(await ev('__naka.R.gl.getError()'), 0); console.log('ผ่าน แผ่นภาพนารา');
+  await save(pre + '-body', [0, 40, 90, 180].map((d) => [`lib:${base}:Idle`, 0.2, d, 0.92, 5, 0.42]), 480, 800); await save(pre + '-face', [0, 38, -50].map((d) => [`lib:${base}:Idle`, 0.2, d, 1.53, 1.5, 0.3, 0.05]), 640, 640);
+  await save(pre + '-move', [['idle', 0.3, 35], ['walk', 0.25, 60], ['run', 0.3, 60], ['roll', 0.4, 60]].map(([m, k, d]) => [m, k, d, 0.95, 6, 0.46]), 480, 560); await save(pre + '-hit', ['hit0', 'hit1', 'hit2', art[1]].map((k) => [`lib:a:${art[0]}.${k}`, 0.45, 60]).map(([m, k, d]) => [m, k, d, 1.05, 8, 0.5]), 480, 560);
+  assert.equal(await ev('__naka.R.gl.getError()'), 0); console.log('ผ่าน แผ่นภาพ ' + who);
 };

@@ -63,7 +63,7 @@ void main(){
   float most=mix(.87,.88,skin); c*=most/max(most,dot(c,vec3(.2126,.7152,.0722)));
   float top=max(.93,max(c.r,max(c.g,c.b))); c+=paint*vLamp*(.22+.75*edge); c*=min(1.,top/max(.001,max(c.r,max(c.g,c.b))));
   c*=mix(1.,.89/max(.89,dot(c,vec3(.2126,.7152,.0722))),skin); c*=1.+gBright; c=max(c,0.)*vT.rgb; c+=(paint*.5+.12)*vT.a;
-  o=vec4(fog(screen(c),vWorld),clamp(gBright+vT.a,0.,1.));
+  o=vec4(fog(screen(c),vWorld),uExp<=0.?1.:clamp(gBright+vT.a,0.,1.));
 }`;
 const FACEPAINT = FACE + `
 float gDrawn;
@@ -91,5 +91,5 @@ ${k === 'face' ? `  vec2 uv=aUV;
 HEAD + LIGHT + SHOW + `
 in vec4 vPaint; in vec3 vWorld; in float vShown,vD; out vec4 o; uniform vec3 uDusk;
 void main(){ if(vShown<.30||(vPaint.a>.845/4.&&vPaint.a<.90/4.)) discard; ${FADE}
-  float skin=step(vPaint.a,.2499); vec3 c=mix(max(vPaint.rgb,0.)*.06+vec3(.0040,.0045,.0085),vPaint.rgb*vec3(.16,.07,.06)+vec3(.030,.012,.012),skin); o=vec4(fog(screen(c*uDusk),vWorld),0.); }`];
+  float skin=step(vPaint.a,.2499); vec3 c=mix(max(vPaint.rgb,0.)*.06+vec3(.0040,.0045,.0085),vPaint.rgb*vec3(.16,.07,.06)+vec3(.030,.012,.012),skin); o=vec4(fog(screen(c*uDusk),vWorld),uExp<=0.?1.:0.); }`];
 export const inks = { face: ink('face'), hair: ink('hair'), body: ink('body') };

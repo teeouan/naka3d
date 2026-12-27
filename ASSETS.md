@@ -11,6 +11,7 @@ Licence texts for adapted code are in `web/licenses.txt`. Do not remove either f
 | `guns.glb` `moves.bin` | Made for this project (generated from code) | MIT |
 | `flora.glb` | Tropical plants generated with TreeGen Studio by SamG-Coder (https://github.com/SamG-Coder/ProcThreeTree), simplified and packed by `tools/flora.mjs` | MIT (`web/licenses.txt`) |
 | `nara.glb` | Made for this project. Body, face, hair, clothes, spear and skeleton are generated from code in `tools/sculpt/` | MIT |
+| `kiri.glb` | Made for this project. Body, face, hair, clothes, katana and skeleton are generated from code in `tools/sculpt/` | MIT |
 | `pilot.bin` | anime-pilot by Andrew DiZenzo (https://github.com/andrewtdiz/anime-pilot), baked and simplified. Reference pictures in its `prompt/` folder are not included | MIT (`web/licenses.txt`) |
 | `tex/*` | AI-generated for this project (OpenAI image model), then edited | MIT, to the extent rights exist |
 | `chakra-petch-*.woff2` | The Chakra Petch Project Authors | SIL OFL 1.1 (`web/assets/OFL-chakra-petch.txt`) |
