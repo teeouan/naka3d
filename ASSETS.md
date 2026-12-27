@@ -34,6 +34,14 @@ Merged, recentred and quantised from these models:
 - Barbed Wire Fence Section by Polyfork (https://polyfork.dev/asset/barbed-wire-fence-section-a01906), CC BY 4.0
 - Harbour Gantry Crane by Polyfork (https://polyfork.dev/asset/harbour-gantry-crane-69be48), CC BY 4.0
 
+## Pose reader (`pose/`)
+
+| Files | Source | Licence |
+|---|---|---|
+| `pose.task` | MediaPipe Pose Landmarker (full, float16) by The MediaPipe Authors, unmodified. https://github.com/google-ai-edge/mediapipe | Apache-2.0 |
+
+The matching runtime is copied from the `@mediapipe/tasks-vision` npm package at build time. Both are fetched only when someone asks the pose studio to read a video.
+
 ## Sounds (`sfx/`)
 
 | Files | Source | Licence |

@@ -53,7 +53,7 @@ const SC = { demo: [demoScene, [2, 4, 34], 62], lab: [labScene, [0, 3, 2], 46], 
 const FIRST = Object.hasOwn(SC, Q.get('scene')) ? Q.get('scene') : 'demo', SKEY = Q.has('scene') ? 'scene.' + FIRST : 'scene';
 
 class App {
-  SC = SC;
+  SC = SC; version = V;
   async start() {
     this.canvas = $('c'); this.touch = matchMedia('(pointer:coarse)').matches || Q.has('touch'); document.body.classList.toggle('touch', this.touch); const q0 = Q.get('q') || LS.get('q') || (this.touch ? 'low' : 'mid'); this.R = new Renderer(this.canvas, q0); FEEL.shake = +(LS.get('shake') ?? (matchMedia('(prefers-reduced-motion:reduce)').matches ? 0 : 1)); this.R.onlost = () => this.fail('การ์ดจอหยุดทำงาน ให้โหลดหน้านี้ใหม่ งานล่าสุดถูกบันทึกไว้แล้ว'); this.R.suitSize = this.touch ? 512 : 1024; this.autoQ = !Q.get('q') && !LS.get('q'); this.W = new World(); this.S = new Sound(); this.S.vol = +(LS.get('vol') ?? 0.8); this.fx = new Particles(); this.trail = new Trail(); this.thumbs = new Map();
     const lib = (this.models = await loadLibrary(this.W, this.R, async (f) => { const r = await fetch(`assets/${f.includes('.') ? f : f + '.glb'}?v=${V}`); if (!r.ok) throw new Error('โหลด ' + f + ' ไม่สำเร็จ'); return r.arrayBuffer(); }, (p) => { $('bar').style.width = p * 90 + '%'; })); await this.loadCustom(); for (const o of this.myCast()) try { addCast(this.W, 'u_' + o.label, o, 'mine'); } catch { } $('ltxt').textContent = 'กำลังสร้างฉาก'; await new Promise((r) => setTimeout(r)); let sc = null, bad = null; const raw = Q.has('fresh') ? null : LS.get(SKEY); try { sc = JSON.parse(raw); } catch { bad = raw; }

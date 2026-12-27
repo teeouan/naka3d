@@ -417,3 +417,11 @@ Copyright Clockwork Laboratories, Inc. ("Clockwork Labs")
    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
    See the License for the specific language governing permissions and
    limitations under the License.
+
+======================================================================
+MediaPipe Tasks Vision 1.5.0 and the Pose Landmarker (full) model
+Copyright The MediaPipe Authors
+https://github.com/google-ai-edge/mediapipe
+Used unmodified by the pose studio to read poses from a reference video.
+Licensed under the Apache License, Version 2.0. The full text is included
+above and in assets/pose/LICENSE.txt.

@@ -1,7 +1,7 @@
 // เสิร์ฟไฟล์นิ่งของเอนจิ้น   node server.mjs [port] [dir]
 import http from 'http'; import fs from 'fs'; import path from 'path'; import zlib from 'zlib';
 const PORT = +process.argv[2] || 8964, ROOT = path.resolve(process.argv[3] || 'dist'), HOST = process.env.HOST || '127.0.0.1', Z = new Map();
-const T = { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', css: 'text/css; charset=utf-8', json: 'application/json', glb: 'model/gltf-binary', woff2: 'font/woff2' };
+const T = { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', wasm: 'application/wasm', css: 'text/css; charset=utf-8', json: 'application/json', glb: 'model/gltf-binary', woff2: 'font/woff2' };
 const S = http.createServer((q, r) => {
   try {
     const u = new URL(q.url, 'http://x'); let p = decodeURIComponent(u.pathname); if (p === '/healthz') return r.end('ok'); if (!['GET', 'HEAD'].includes(q.method)) { r.writeHead(405); return r.end(); } if (p.endsWith('/')) p += 'index.html';
