@@ -8,6 +8,7 @@ import { Kit } from '../engine/kit.js';
 import { rigOf } from '../engine/rig.js';
 import { TOWN_FILES, loadTown } from './town.js';
 import { loadTennis } from '../tennis/gear.js';
+import { makeFoes, makeNest } from '../horde/models.js';
 import { Cast, PRESETS, MONS, cleanChar, playerBase, boneBase } from './cast.js';
 
 export const GROUPS = { game: 'ตัวเกม', cast: 'ตัวละคร', mech: 'กลไก', build: 'อาคาร', wall: 'กำแพง พื้น', prop: 'ของใช้', nature: 'ธรรมชาติ', town: 'ท่าเรือ', arena: 'สนามยิง', shape: 'รูปทรง', mine: 'ของฉัน' };
@@ -48,7 +49,7 @@ export async function loadLibrary(W, R, fetchBuf, onStep) {
   for (const [k, label, model, o] of S) W.def(k, { label, group: 'shape', model: await up(model), tint: '#d8d2c4', metal: 0, rough: 0.6, ...o });
   W.def('plat', { label: 'แท่นลอย', group: 'game', model: await up(cube()), role: 'mover', tint: '#5f9e97', metal: 0, rough: 0.55 }); W.def('gem', { label: 'ผลึก', group: 'game', model: await up(lathe([[0, 0.1], [0.24, 0.52], [0.24, 0.66], [0, 0.98]], 6)), role: 'gem', tint: '#35e0c0', metal: 0.1, rough: 0.12, glow: 1.6, spin: 70, bob: 0.1, light: { c: '#35e0c0', i: 5, r: 6 } });
   W.def('heart', { label: 'ผลึกฟื้นพลัง', group: 'game', model: await up(lathe([[0, 0.1], [0.2, 0.3], [0.2, 0.5], [0, 0.7]], 5)), role: 'heal', tint: '#ff5f86', metal: 0, rough: 0.2, glow: 1.5, spin: 60, bob: 0.08, light: { c: '#ff5f86', i: 4, r: 4 } }); W.def('gate', { label: 'ประตูชัย', group: 'game', model: await up(ring()), role: 'goal', tint: '#e0a83a', metal: 1, rough: 0.28, light: { c: '#ffd27a', i: 6, r: 8 } });
-  const guns = await loadTown(W, R, up, (f) => bufs[files.indexOf(f)], { cube, lathe, disc, join, triOf, shape }), tennis = await loadTennis(W, up, { cube, lathe, join, triOf, shape });
+  const guns = await loadTown(W, R, up, (f) => bufs[files.indexOf(f)], { cube, lathe, disc, join, triOf, shape }), tennis = await loadTennis(W, up, { cube, lathe, join, triOf, shape }), foes = makeFoes(); for (const k in foes) await up(foes[k]); W.def('nest', { label: 'รังแมง', group: 'arena', model: await up(makeNest()), role: 'deco', col: 'none', fps: 'nest', light: { c: '#ff7a2a', i: 9, r: 8 } });
   for (const [k, [label, model, o]] of Object.entries(parts())) W.def(k, { label, group: 'mech', model: await up(model), metal: 0, ...o });
   const kit = async (b, T) => { const ms = buildModels(parseGLB(b), { kit: true, kitScale: (n) => T[n]?.[2] ?? 1 }); for (const [n, [label, group, , o]] of Object.entries(T)) { const m = ms.get(n); if (!m) throw new Error('คลังของขาด ' + n); if (o?.sway) m.sway = o.sway; W.def(n, { label, group, model: await up(m), ...o }); } };
   for (const [k, [label, , , o]] of Object.entries(TREES)) { const m = makeTree(k); m.sway = o?.sway ?? 0.0009; W.def(k, { label, group: 'nature', col: 'trunk', sway: m.sway, ...o, model: await up(m) }); }
@@ -57,7 +58,7 @@ export async function loadLibrary(W, R, fetchBuf, onStep) {
   W.def('start', { label: 'จุดเริ่มเล่น', group: 'game', model: mk(playerBase), role: 'start', idle: 'Idle', col: 'none', char: playerBase, hp: 5 }); W.def('skeleton', { label: 'โครงกระดูก', group: 'game', model: mk(boneBase), role: 'enemy', idle: 'Idle_Combat', col: 'none', char: boneBase }); W.def('char', { label: 'ตัวละคร', group: 'none', model: mk(PRESETS.villager[2]), role: 'npc', idle: 'Idle', col: 'none', char: PRESETS.villager[2] });
   W.def('arrow', { label: 'ลูกศร', group: 'none', model: await up(join(triOf(rod(), [0.045, 0.8, 0.045], [0, 0, 0]), triOf(lathe([[0.5, 0], [0, 1]], 6), [0.13, 0.2, 0.13], [0, 0.78, 0]), triOf(cube(), [0.16, 0.18, 0.015], [0, 0, 0]), triOf(cube(), [0.015, 0.18, 0.16], [0, 0, 0]))), role: 'deco', col: 'none', tint: '#c9a06a', rough: 0.7 });
   for (const [k, [label, role, c, hp, s]] of Object.entries(PRESETS)) addCast(W, 'p_' + k, { label, role, char: c, hp, s });
-  for (const [k, [label, th, items]] of Object.entries(SETS)) { const d = W.defs.get(th), it = items.find((x) => x.k === th); W.sets.set(k, { ...d, key: k, label, group: 'mech', tint: it?.color || (th === 'gem' ? '#ffd34a' : d.tint), items }); } onStep?.(1); return { cast, guns, tennis };
+  for (const [k, [label, th, items]] of Object.entries(SETS)) { const d = W.defs.get(th), it = items.find((x) => x.k === th); W.sets.set(k, { ...d, key: k, label, group: 'mech', tint: it?.color || (th === 'gem' ? '#ffd34a' : d.tint), items }); } onStep?.(1); return { cast, guns, tennis, foes };
 }
 /** ตัวละครหนึ่งแบบในคลัง (สำเร็จรูปหรือที่ผู้ใช้บันทึกไว้) */
 export function addCast(W, key, { label, role, char, hp = 3, s = 1, acts }, group = 'cast') { const c = cleanChar(char), d = W.defs.get('char'), model = W.cast.model(c); model.keep = true; W.sets.set(key, { ...d, key, label, group, model, idle: c.mon ? MONS[c.mon][2] : 'Idle', tint: null, acts, items: [{ k: 'char', p: [0, 0, 0], s: [s, s, s], name: label, role, hp, char: c }] }); }
