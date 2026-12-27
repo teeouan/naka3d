@@ -19,7 +19,7 @@ export function edt(on, w, h) {
   return g.map(Math.sqrt);
 }
 /** ต้นไม้: ไม่อยู่ในภาพฐาน ส่งเป็นจุดยึดให้วางสไปรต์ทีหลัง */
-export const isTree = (e) => /^(tree|trees|oak|pine|birch|wc_)/.test(e.k) && !/bush/.test(e.k);
+export const isTree = (e) => /^(tree|trees|oak|pine|birch|wc_|coconut|banana|banyan|bodhi|mango|poinciana|palash|canepalm|mangrove)/.test(e.k) && !/bush/.test(e.k);
 const SURF = { grass: 20, wood: 40, sand: 80, dirt: 160, stone: 200 };
 /** ยิงเส้นทีละพิกเซลเข้าฟิสิกส์ของฉาก คืนแผนที่ RGBA สี่แผ่นกับข้อมูลฉาก */
 export function isoMaps(W, at, { w = 640, h = 360, ppm = 24, yaw = Math.PI / 4 } = {}) {

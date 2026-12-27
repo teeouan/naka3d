@@ -97,7 +97,7 @@ void main(){
   { vec3 a=dFdx(N),b=dFdy(N); rough=sqrt(sqrt(min(1.,pow(rough,4.)+min((dot(a,a)+dot(b,b))*.25,.12)))); }
 #endif
   if(uClay>0.){ t.rgb*=1.+cl*.22*uClay; rough=clamp(rough+cl*.3*uClay,.3,1.); }
-  vec3 al=t.rgb*vT.rgb,V=normalize(uCam.xyz-vP); if(uSunD.w>0.){ float w=uSunD.w*max(N.y*.6+.4,0.); al*=1.-.24*w; rough*=1.-.36*w; } if(uLeaf>1.5?vC.a>.05:uLeaf>0.&&al.g>al.b*1.25&&al.g+al.r*.3>al.r){ gLeaf=1.; rough=max(rough,.74); } vec3 em=uEm+al*vT.a+al*max(0.,1.-sg*2.)*2.2; if(vB.z>0.&&vB.z<1.) em+=vec3(1.6,.55,.12)*smoothstep(.09,0.,dn-vB.z)*2.5;
+  vec3 al=t.rgb*vT.rgb,V=normalize(uCam.xyz-vP); if(uSunD.w>0.){ float w=uSunD.w*max(N.y*.6+.4,0.); al*=1.-.24*w; rough*=1.-.36*w; } if(uLeaf>1.5?vC.a>.05:uLeaf>0.&&al.g>al.b*1.25&&al.g+al.r*.3>al.r){ gLeaf=1.; rough=max(rough,.74); } vec3 em=uEm+al*vT.a+al*max(0.,1.-sg*2.)*2.2; if(uLeaf>1.5&&uLeaf<2.5&&vC.a>.05) em+=al*uSunC.rgb*vec3(.05,.055,.026); if(vB.z>0.&&vB.z<1.) em+=vec3(1.6,.55,.12)*smoothstep(.09,0.,dn-vB.z)*2.5;
   float ao=mix(.72,1.,smoothstep(-.1,.9,vL.y*2.+N.y)); o=vec4(fog(shade(vP,N,V,al,metal,clamp(rough,.06,1.),ao,em),vP),1.); }`];
 };
 export const depth = (skin) => [HEAD + (skin ? '#define SKIN\n' : '') + VMODEL + `

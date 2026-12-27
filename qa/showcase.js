@@ -1,6 +1,6 @@
 // ถ่ายเฟรมของโชว์เคสใน README ทีละเฟรม (ไม่ขึ้นกับความเร็วเครื่อง) แล้วรวมด้วย tools/showcase.py
 //   CLIP=island node qa/shot.mjs 960 540 "scene=demo&fresh&strict&lock&q=high" qa/showcase.js
-//   CLIP: editor island lab dance cast zombie fps tennis craft village anime nara swarm pixel fist
+//   CLIP: editor island lab dance cast zombie fps tennis craft village garden anime nara swarm pixel fist
 export default async ({ page, ev, shot, wait }) => {
   const name = process.env.CLIP, FPS = 12, only = process.env.ONLY ? process.env.ONLY.split(',').map(Number) : null;
   await ev(`(() => { const a = __naka; a.pause = true; window.dt = 1 / 60; window.inp = () => ({});
@@ -40,6 +40,8 @@ export default async ({ page, ev, shot, wait }) => {
     village: async () => { await ev(`go(); adv(10); (() => { const G = __naka.G, e = __naka.W.ents.find((q) => q.name === 'ยายจันทร์'); window.nan = e; G.warp([e.c[0] - 1.5, __naka.W.terrain.height(e.c[0] - 1.5, e.c[2] + 8.5) + .1, e.c[2] + 8.5]); G.yaw = 0; G.pitch = .06; adv(20); inp = () => { const P = G.P, dx = nan.c[0] - P.c[0], dz = nan.c[2] - P.c[2], w = Math.atan2(-dx, -dz); if (G.tk) return {}; G.yaw += Math.atan2(Math.sin(w - G.yaw), Math.cos(w - G.yaw)) * .08; return { y: Math.hypot(dx, dz) > 1.7 ? 1 : 0 }; }; })()`); await roll(56, (i) => i === 24 ? '__naka.G.talk(nan)' : i === 42 ? '__naka.G.talk(nan, 1)' : '0'); },
     // ตัวละครอนิเมะ: ยืน วิ่ง ยิง กล้องวนรอบ
     anime: async () => { await ev(`(() => { const A = __naka, W = A.W; A.load(A.SC.blank[0](W)); const y = W.terrain.height(0, 0); W.addSet([{ k: 'wc_oak', p: [-7, y, -11], rot: [0, 30, 0], s: [1.3, 1.3, 1.3] }, { k: 'wc_sakura', p: [8, y, -13], rot: [0, 80, 0], s: [1.2, 1.2, 1.2] }]); W.env.hour = 13; W.env.paint = 1; window.her = W.addSet(W.sets.get('p_pilot').items.map((o) => ({ ...o, p: [0, y, 0], rot: [0, 0, 0] })))[0]; A.ed.piv = [0, y + .92, 0]; A.ed.dist = 3.3; A.ed.yaw = -.5; A.ed.pitch = .06; })()`); await bare(); await roll(48, (i) => `__naka.ed.yaw = ${-0.5 + i * 0.035}; ${{ 0: "her.anim.play('Idle', { force: true })", 14: "her.anim.play('Jog', { force: true })", 34: "her.anim.play('Shot', { force: true, loop: false })" }[i] || '0'}`); },
+    // สวนริมน้ำ: กล้องวนรอบบึง
+    garden: async () => { await bare(); await roll(48, (i, n) => `(() => { const e = __naka.ed; e.piv = [0, 2.6, -4]; e.dist = ${30 - 6 * i / n}; e.yaw = ${0.1 + 0.9 * i / n}; e.pitch = .2; })()`); },
     // นารา: ยืน คอมโบหอก กล้องวนรอบ
     nara: async () => { await ev(`(() => { const A = __naka, W = A.W; A.load(A.SC.blank[0](W)); const y = W.terrain.height(0, 0); W.env.hour = 9.5; window.her = W.addSet(W.sets.get('p_nara').items.map((o) => ({ ...o, p: [0, y, 0], rot: [0, 0, 0] })))[0]; A.ed.piv = [0, y + .95, 0]; A.ed.dist = 4.4; A.ed.yaw = -.5; A.ed.pitch = .05; window.act = (k) => { const n = k < 0 ? her.mv.idle : her.mv.combo[k][0]; her.pose = k < 0 ? null : n; her.anim.play(n, { force: true, loop: k < 0 }); }; })()`); await bare(); await roll(48, (i) => `__naka.ed.yaw = ${-0.5 + i * 0.03}; ${{ 0: 'act(-1)', 14: 'act(0)', 24: 'act(1)', 34: 'act(2)', 45: 'act(-1)' }[i] || '0'}`); },
     // ฝ่าฝูง: ร่ายครบสี่คาถาใส่ฝูงที่กำลังเข้ามา
