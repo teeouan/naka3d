@@ -1,10 +1,11 @@
 // แท็บ "ตัวละคร": แบบสำเร็จรูป ชิ้นส่วน สี สัดส่วน อาวุธ พลัง นิสัย บทพูด
+import { STRIKE } from '../strike/names.js';
 import { h, icon } from './dom.js';
 import { SLOTS } from '../game/moves.js';
 import { rigOf } from '../engine/rig.js';
 import { RigStudio, pickMove } from './rig.js';
 import { PARTS, SUPER, COLORS, BODY, BLIM, PRESETS, MINDS, cleanChar, randomLook } from '../game/cast.js';
-const LOOK = ['head', 'hat', 'body', 'arms', 'legs', 'cape'], KEEP = ['ai', 'talk', 'go', 'see', 'mv'], R2 = (v) => +(+v).toFixed(2);
+const LOOK = ['head', 'hat', 'body', 'arms', 'legs', 'cape'], KEEP = ['ai', 'talk', 'go', 'see', 'mv', 'fx'], R2 = (v) => +(+v).toFixed(2);
 const VIEW = { idle: 'ยืน', walk: 'เดิน', run: 'วิ่ง', a0: 'โจมตี 1', a1: 'โจมตี 2', a2: 'โจมตี 3', sp: 'ท่าไม้ตาย', block: 'ยกโล่', hit: 'โดนตี', die: 'ล้ม', cheer: 'ดีใจ', sit: 'นั่ง' };
 export function lookForm(ui) {
   const ed = ui.ed, W = ed.W, S = ed.sel.filter((e) => e.char), e = S[0], c = e.char, start = e.role === 'start', people = !c.mon && !c.own, again = () => { ui.rkey = null; ui.selection(); };
@@ -27,6 +28,7 @@ export function lookForm(ui) {
     people && [h('h2', null, 'หน้าตาและชุด'), ui.row('ร่าง', h('select.in', { 'aria-label': 'ร่าง', onchange: (ev) => set((n) => { n.hero = ev.target.value || undefined; }) }, h('option', { value: '' }, 'ประกอบเอง'), [['ซูเปอร์ฮีโร่', Object.entries(SUPER).filter(([k]) => k[0] !== 'z').map(([k, s]) => [k, s.label])], ['ซอมบี้', Object.entries(SUPER).filter(([k]) => k[0] === 'z').map(([k, s]) => [k, s.label])]].map(([g, l]) => h('optgroup', { label: g }, l.map(([k, t]) => h('option', { value: k, selected: k === c.hero }, t)))))), !c.hero && LOOK.map(step), h('h2', null, 'อาวุธ'), step('r'), step('l')],
     Object.keys(sw).length > 0 && [h('h2', null, 'สี'), h('div.cols', null, Object.keys(COLORS).filter((k) => sw[k]).map((k) => { const i = ui.color(() => e.char.c[k] || sw[k], (v) => live((n) => { n.c[k] = v; })); i.setAttribute('aria-label', 'สี' + COLORS[k]); return h('label', null, i, h('span', null, COLORS[k])); })), Object.keys(c.c).length > 0 && h('button.bt', { onclick: () => set((n) => { n.c = {}; }) }, icon('undo'), 'กลับไปสีเดิม')],
     people && [h('h2', null, 'สัดส่วน'), BODY.map((t, i) => sl(t, () => e.char.b[i], (v) => live((n) => { n.b[i] = v; }), ...BLIM[i], 0.01, pc))],
+    e.mv.sp && [h('h2', null, 'ไม้ตาย'), ui.row('เอฟเฟกต์', h('select.in', { 'aria-label': 'เอฟเฟกต์ไม้ตาย', onchange: (ev) => set((n) => { n.fx = ev.target.value || undefined; }) }, h('option', { value: '' }, 'ตามท่าเดิม'), Object.entries(STRIKE).map(([k, t]) => h('option', { value: k, selected: k === c.fx }, t)))), c.fx && h('p', null, start ? 'กดโจมตีค้างแล้วปล่อยเพื่อใช้' : 'ใช้เมื่อผู้เล่นเป็นตัวนี้')],
     h('h2', null, 'พลัง'), sl('พลังชีวิต', () => e.hp, (v) => S.forEach((x) => { x.hp = v; }), 1, start ? 20 : 40, 1), num('dmg', 'แรงโจมตี', 0, 10, 0.5, (v) => (v ? '×' + R2(v) : 'ไม่สู้')), num('spd', 'ความเร็ว', 0.3, 2.5, 0.05, pc),
     !start && [h('h2', null, 'นิสัย'), ui.row('ฝ่าย', h('select.in', { 'aria-label': 'ฝ่าย', onchange: (ev) => { const v = ev.target.value; ed.edit(() => S.forEach((x) => { x.role = v; })); again(); } }, [['enemy', 'ศัตรู'], ['npc', 'พวกเดียวกัน'], ['deco', 'หุ่นโชว์ ไม่ขยับ']].map(([v, t]) => h('option', { value: v, selected: v === e.role }, t)))),
       e.role !== 'deco' && [ui.row('ปกติจะ', h('select.in', { 'aria-label': 'ปกติจะ', onchange: (ev) => set((n) => { n.ai = ev.target.value; }) }, Object.entries(MINDS).filter(([k]) => !(k === 'follow' && e.role === 'enemy') && !(k === 'hunt' && e.role === 'npc') || k === c.ai).map(([k, t]) => h('option', { value: k, selected: k === c.ai }, t)))), c.ai === 'patrol' && h('div.rw.wide', null, h('label', null, 'เดินไปไกล (เมตร)'), h('div.v3', null, ['x', 'y', 'z'].map((a, i) => ui.num(a, () => e.char.go[i], (v) => live((n) => { n.go = n.go.map((q, m) => (m === i ? v : q)); }), { label: 'เดินไปไกล ' + a })))), num('see', 'มองเห็นไกล', 1, 40, 0.5, (v) => R2(v) + ' ม.')],

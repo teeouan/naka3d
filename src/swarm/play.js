@@ -93,7 +93,7 @@ export class SwarmGame extends Game {
     if (!this.won && this.time >= this.limit) { this.time = this.limit; this.finish(true, 'รอดจนรุ่งสาง'); for (const e of [...this.en]) if (alive(e)) this.slay(e); this.owe = 0; } if (this.owe > 0 && !this.won && !this.ray && P.st === 'move') this.offer();
   }
   /** ของที่วาดเพิ่ม: หนามผลึก ลำแสง วงเตือน รอยไหม้ */
-  extra(sc) {
+  extra(sc) { super.extra(sc);
     const L = this.lines, T = this.W.terrain, eye = this.cam.p, m = this.W.defs.get('spike').model; L.n = 0; for (const s of this.spikes) { if (s.t < 0) continue; const u = s.t < 0.13 ? s.t / 0.13 : s.t > 1.2 ? Math.max(0.02, 1 - (s.t - 1.2) / 0.3) : 1; sc.ents.push({ model: m, M: mTRS(s.p, s.q, [s.w, s.h * u, s.w]), c: s.p, r: 3, tint: [0.08, 0.5, 0.62, 0.55], metal: 0.1, rough: 0.12 }); }
     for (const s of this.scars) { const k = 0.6 * (1 - s.t / 7); L.ring(T, s.p, 0, 1.3, [-1, 0, 0], k, k); L.ring(T, s.p, 1.3, 2.7, [-1, 0, 0], k, 0); } for (const s of this.stars) if (s.t > -0.4) L.ring(T, s.p, 2.6, 3, [3.4, 0.5, 0.05], 1.15, 1.95);
     const rk = this.W.defs.get('rock_single_C').model, rs = 0.62 / rk.bounds.r; for (const s of this.stars) if (s.q) sc.ents.push({ model: rk, M: mTRS(s.q, qAxis(norm([1, 0.4, 0.7]), s.t * 14), [rs, rs, rs]), c: s.q, r: 2, tint: [1, 0.34, 0.1, 2.4], rough: 0.8 });

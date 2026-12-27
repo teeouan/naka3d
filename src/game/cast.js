@@ -1,4 +1,5 @@
 // ข้อมูลตัวละคร: ชิ้นส่วน สี แบบสำเร็จรูป ท่าต่อสู้ตามอาวุธ นิสัย · ใช้ทั้งในเกม editor และตอนตรวจไฟล์ฉาก
+import { STRIKE } from '../strike/names.js';
 import { MAXTALK } from './talk.js';
 import { hex3, clamp } from '../engine/math.js';
 import { SLOT } from '../engine/kit.js';
@@ -68,7 +69,7 @@ const HEX = /^#[0-9a-f]{6}$/i, n = (v, d, a, b) => (v != null && Number.isFinite
 /** ตรวจและเติมค่าที่ขาด ผลลัพธ์เรียงช่องเหมือนกันเสมอ จึงเทียบด้วย JSON ได้ */
 export function cleanChar(o, base) {
   if (!o || typeof o !== 'object') o = {}; const q = { ...(base || PRESETS.knight[2]), ...o }, r = {}; if (q.own) r.own = typeof q.own === 'string' ? q.own.slice(0, 80) : 1; else if (Object.hasOwn(MONS, q.mon ?? '') || OWNED(q.mon)) r.mon = q.mon; else { if (Object.hasOwn(SUPER, q.hero ?? '')) r.hero = q.hero; for (const k in PARTS) r[k] = Object.hasOwn(PARTS[k][1], q[k]) ? q[k] : PRESETS.knight[2][k]; }
-  r.c = {}; for (const k in COLORS) if (HEX.test(q.c?.[k])) r.c[k] = q.c[k]; if (!r.own && !r.mon) r.b = BLIM.map(([a, b], i) => n(q.b?.[i], 1, a, b)); r.dmg = n(q.dmg, 1, 0, 20); r.spd = n(q.spd, 1, 0.3, 2.5); r.ai = Object.hasOwn(MINDS, q.ai) ? q.ai : 'stand'; r.see = n(q.see, 9.5, 1, 40); r.go = Array.isArray(q.go) && q.go.length === 3 ? q.go.map((v) => n(v, 0, -200, 200)) : [6, 0, 0]; r.talk = typeof q.talk === 'string' ? q.talk.slice(0, MAXTALK) : ''; if (q.mv && typeof q.mv === 'object') { const m = {}; for (const k of MVKEYS) if (typeof q.mv[k] === 'string' && /^(act|lib|own):.{1,80}$/.test(q.mv[k])) m[k] = q.mv[k]; if (Object.keys(m).length) r.mv = m; } return r;
+  r.c = {}; for (const k in COLORS) if (HEX.test(q.c?.[k])) r.c[k] = q.c[k]; if (!r.own && !r.mon) r.b = BLIM.map(([a, b], i) => n(q.b?.[i], 1, a, b)); r.dmg = n(q.dmg, 1, 0, 20); r.spd = n(q.spd, 1, 0.3, 2.5); r.ai = Object.hasOwn(MINDS, q.ai) ? q.ai : 'stand'; r.see = n(q.see, 9.5, 1, 40); r.go = Array.isArray(q.go) && q.go.length === 3 ? q.go.map((v) => n(v, 0, -200, 200)) : [6, 0, 0]; r.talk = typeof q.talk === 'string' ? q.talk.slice(0, MAXTALK) : ''; if (q.mv && typeof q.mv === 'object') { const m = {}; for (const k of MVKEYS) if (typeof q.mv[k] === 'string' && /^(act|lib|own):.{1,80}$/.test(q.mv[k])) m[k] = q.mv[k]; if (Object.keys(m).length) r.mv = m; } if (Object.hasOwn(STRIKE, q.fx ?? '')) r.fx = q.fx; return r;
 }
 export const isBone = (c) => !c?.hero && /^(war|smage|srogue|minion)$/.test(c?.head || '');
 /** โรงประกอบ: คืนโมเดลจากข้อมูลตัวละคร จำผลไว้ใช้ซ้ำ */

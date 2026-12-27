@@ -4,7 +4,7 @@ import { createAttack as three, catalog as C3 } from './three/index.js';
 import { makeGrain } from './three/grain.js';
 import { synth as s2 } from './two/synth.js';
 import { synth as s3 } from './three/synth.js';
-const TH = { 'silk-reaver': 'ดาบผ้าแดง', 'choir-rail': 'ลำแสงประสาน', 'paper-tempest': 'นกกระดาษ', 'fault-engine': 'ลูกบาศก์ลาวา', 'thorn-rush': 'แส้หนาม', 'star-manta': 'กระเบนดาว', crownfall: 'มงกุฎถล่ม', 'razor-noon': 'จักรสุริยคราส', slipstitch: 'เข็มเย็บมิติ', 'split-second': 'ผ่าพริบตา', afterbell: 'ระฆังน้ำพุ' };
+import { STRIKE as TH } from './names.js';
 /** ท่าทั้งหมด { id, name, dur, set, spec } */
 export const STRIKES = [...C2.map((s) => ({ id: s.id, name: TH[s.id], dur: 5, set: 2, spec: s })), ...C3.map((s) => ({ id: s.id, name: TH[s.id], dur: s.duration, set: 3, spec: s }))];
 export const strikeOf = (id) => STRIKES.find((s) => s.id === id);

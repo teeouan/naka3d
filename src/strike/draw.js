@@ -30,6 +30,8 @@ export class StrikeDraw {
     const gl = this.gl, { l, t, n } = u; if (v == null) return; if (typeof v === 'number') { if (t === gl.FLOAT) gl.uniform1f(l, v); else gl.uniform1i(l, v); return; } const w = t === gl.FLOAT ? 1 : t === gl.FLOAT_VEC2 ? 2 : t === gl.FLOAT_VEC3 ? 3 : t === gl.FLOAT_VEC4 ? 4 : 16; if (this.tmp.length < w * n) this.tmp = new Float32Array(w * n * 2); const b = this.tmp;
     if (w === 16) { b.set(v.elements || v); gl.uniformMatrix4fv(l, false, b, 0, 16); return; } const L = Array.isArray(v) ? v : [v]; for (let i = 0; i < Math.min(n, L.length); i++) { const q = L[i], o = i * w; if (typeof q === 'number') { b[i] = q; continue; } if (q.r !== undefined) { b[o] = q.r; b[o + 1] = q.g; b[o + 2] = q.b; } else { b[o] = q.x; b[o + 1] = q.y; if (w > 2) b[o + 2] = q.z; if (w > 3) b[o + 3] = q.w; } } const c = Math.min(n, L.length) * w; if (w === 1) gl.uniform1fv(l, b, 0, c); else if (w === 2) gl.uniform2fv(l, b, 0, c); else if (w === 3) gl.uniform3fv(l, b, 0, c); else gl.uniform4fv(l, b, 0, c);
   }
+  /** คอมไพล์ล่วงหน้า ปล่อยครั้งแรกจะไม่สะดุด */
+  warm(root) { const w = (o) => { if (o.material) this.program(o.material, !!o.isInstancedMesh); o.children.forEach(w); }; w(root); }
   /** roots = [Group] · out = ตัวคูณความสว่างให้เข้ากับการรับแสงของฉาก */
   draw(roots, cam, out) {
     const gl = this.gl, L = []; let k = 0; const walk = (o) => { if (!o.visible) return; if (o.geometry) L.push([o, k++]); for (const c of o.children) walk(c); }; for (const r of roots) { r.updateMatrixWorld(); walk(r); } if (!L.length) return;

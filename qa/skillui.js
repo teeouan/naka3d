@@ -1,0 +1,8 @@
+// ไม้ตายแบบเอฟเฟกต์ในเกมจริง: ตั้งจากแผงหน้าตา เล่น กดค้างแล้วปล่อย ศัตรูโดน วาดได้ไม่มีข้อผิดพลาด   node qa/shot.mjs 1280 720 "fresh&strict&lock&tiny&q=low" qa/skillui.js
+import assert from 'assert';
+export default async ({ page, ev, shot }) => {
+  const fr = (k = 3) => ev(`new Promise(r=>{let i=0;const f=()=>++i>${k}?r():requestAnimationFrame(f);f()})`);
+  await ev("(()=>{const A=__naka;A.load(A.SC.blank[0](A.W));const W=A.W,y=W.terrain.height(0,0),st=W.ents.find(e=>e.role==='start');st.p=[0,y,6];st.rot=[0,180,0];W.touch(st);const it=W.sets.get('p_zombie').items[0];W.addSet([-1.5,0,1.5].map(x=>({...it,p:[x,y,0],hp:30,role:'enemy',char:{...it.char,ai:'stand',dmg:0,see:1}})));A.ed.select([st])})()"); await fr(); await page.click('.pn.r [data-k=look]'); await fr();
+  await page.selectOption('[aria-label="เอฟเฟกต์ไม้ตาย"]', 'crownfall'); await fr(); assert.equal(await ev("__naka.W.ents.find(e=>e.role==='start').char.fx"), 'crownfall'); console.log('ผ่าน ตั้งจากแผง');
+  await ev(`(()=>{const A=__naka;A.pause=true;A.play();window.adv=(n)=>{const R=A.R,f=R.render;R.render=(sc,c)=>R.camera(c,R.w/R.h);for(let i=0;i<n;i++)A.step(1/60);R.render=f};adv(60);A.step(0.0001);A.G.P.sbuf=0.3})()`); await ev('adv(170);__naka.step(0.0001)'); assert.equal(await ev('__naka.R.gl.getError()'), 0); assert.equal(await ev('__naka.G.K.on.length'), 1); await shot('skill-game'); await ev('adv(150)'); assert(await ev('__naka.G.en.every(e=>e.ai.hp<30)')); console.log('ผ่าน ศัตรูโดนครบ'); await ev('__naka.stop()'); const v = await ev("JSON.stringify(__naka.W.save()).includes('\"fx\":\"crownfall\"')"); assert(v); console.log('ผ่าน บันทึกลงไฟล์ฉาก');
+};

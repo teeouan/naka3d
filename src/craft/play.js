@@ -164,7 +164,7 @@ export class CraftGame extends Game {
     this.why = m === 'land' ? (S.claim?.has(key(c)) ? S.dropErr(c) : S.claimErr(c)) : S.digErr(c, m === 'up' ? 1 : -1); L.fill(T, c, BIG, this.why ? NO : OK, 1.24); L.hex(T, c, BIG, 0.1, this.why ? NO : OK, 1.95);
   }
   /** ของที่วาดเพิ่มจากฉาก: เครื่องมือในมือ เงาอาคารที่กำลังวาง ไซต์ก่อสร้าง */
-  extra(sc) {
+  extra(sc) { super.extra(sc);
     const P = this.P, S = this.S, w = this.work, tl = w ? w.tool : this.mode === 'down' || this.mode === 'up' ? 'shovel' : '', lv = tl ? S.tool[tl] : 0; sc.trail = this.lines;
     if ((lv || tl === 'hammer') && P.model.skin.names.has('handslot.r') && !P.hidden) sc.ents.push({ model: this.gear[tl][Math.max(0, lv - 1)], M: mMul(mMul(P.M, P.anim.mat('handslot.r')), BIGGER), c: P.c, r: 2, tint: [1, 1, 1, 0] });
     for (const b of S.B) if (!b.done) b.e.dis = 1.5 - 0.42 * b.prog / BUILDS[b.k].work;
