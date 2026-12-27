@@ -2,7 +2,7 @@
 import assert from 'assert';
 export default async ({ page, ev, shot, wait }) => {
   const base = page.url().split('?')[0], miss = []; page.on('response', (r) => { if (r.status() >= 400) miss.push(r.status() + ' ' + r.url()); });
-  for (const s of (process.env.SCENES || 'demo,lab,hero,zombie,fps,tennis,show,craft,swarm,rally,village,pixel,blank').split(',')) {
+  for (const s of (process.env.SCENES || 'demo,lab,hero,zombie,fps,horde,tennis,show,clay,glide,craft,swarm,rally,village,pixel,blank').split(',')) {
     await page.goto(`${base}?fresh&strict&lock&q=low&scene=${s}`); await page.waitForFunction('window.__ready||window.__err', null, { timeout: 150000 }); assert.equal(await ev('window.__err'), undefined);
     assert.equal(await ev('__naka.missing'), 0, s + ' ของในฉากไม่ครบ'); await wait(1500); await shot('open-' + s);
     if (s !== 'blank') { await ev('__naka.play()'); await wait(3000); assert.equal(await ev('__naka.playing'), true, s + ' เล่นไม่ได้'); await shot('open-' + s + '-play'); await ev('__naka.stop()'); }

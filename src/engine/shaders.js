@@ -16,7 +16,7 @@ vec2 disc(float i,float n,float a){ float r=sqrt((i+.5)/n),t=i*2.39996+a; return
 float shadow(vec3 P,vec3 N){
   float d=length(P-uCam.xyz); if(d>uCas.z||uSunC.w<.01) return 1.;
   int c=d<uCas.x?0:d<uCas.y?1:2; float k=float(c); vec3 q=(uShad[c]*vec4(P+N*(.035+.07*k+.09*k*k),1.)).xyz*.5+.5;
-  float t=uMisc.y,s=0.,z=q.z-.0006-.0004*k;
+  if(q.x<0.||q.y<0.||q.x>1.||q.y>1.) return 1.; float t=uMisc.y,s=0.,z=q.z-.0006-.0004*k-uCas.w;
 #ifdef SOFT
   if(c<2){ // เงาคมตรงที่แตะพื้น แล้วนุ่มขึ้นตามระยะห่างจากตัวบัง
     mat4 m=uShad[c]; float ux=.5*length(vec3(m[0][0],m[1][0],m[2][0])),dz=.5*length(vec3(m[0][2],m[1][2],m[2][2])),an=ign()*6.283,b=0.,n=0.;
@@ -46,7 +46,14 @@ vec3 fog(vec3 c,vec3 P){ vec3 v=P-uCam.xyz; float d=length(v); vec3 r=v/d; float
 `;
 export const VMODEL = `
 layout(location=0) in vec3 aP; layout(location=1) in vec3 aN; layout(location=2) in vec2 aUV; layout(location=5) in vec4 aC;
-layout(location=6) in mat4 iM; layout(location=10) in vec4 iT; layout(location=11) in vec3 iB;
+layout(location=6) in mat4 iM; layout(location=10) in vec4 iT; layout(location=11) in vec3 iB; layout(location=12) in vec4 iA; layout(location=13) in vec4 iD;
+// ตัวไม่มีกระดูก: ขาซอย ปีกกระพือ ตัวยุบก่อนกระโจน · iA = จังหวะ น้ำหนักเดิน ย่อ สะดุ้ง · iD = พุ่ง หุบปีก แรงปีก ยังมีชีวิต · uBk = ขา ปีก พอง เปิดใช้
+uniform vec3 uBc,uBe; uniform vec4 uBk;
+vec3 beast(vec3 v,vec3 n){ if(uBk.w<.5) return v; vec3 q=(v-uBc)/uBe; float s=q.x,u=q.y,f=q.z,on=step(.001,uBk.x),outer=smoothstep(.2,.85,abs(s)),lm=outer*(1.-smoothstep(0.,.65,u))*on,cy=iA.x+f*5.+sign(s)*1.57;
+  v.y+=max(0.,sin(cy))*lm*uBe.y*uBk.x*iA.y; v.z+=cos(cy)*lm*uBe.z*.11*iA.y; float up=smoothstep(-.25,.65,u),fr=smoothstep(-.3,.75,f),br=sin(iA.x*.19+f*1.5);
+  v.x+=sin(iA.x*.5+f*2.)*up*uBe.x*.035*on*iD.w+sign(s)*lm*uBe.x*iA.z*.13; v.y+=up*uBe.y*(-.16*iA.z+.09*iD.x-.1*iA.w); v.z+=up*fr*uBe.z*(-.12*iA.z+.18*iD.x-.14*iA.w);
+  v.y+=sin(iA.x-abs(s)*1.2)*outer*uBe.x*uBk.y*(1.-.75*iD.y)*iD.z*iD.w; v.z+=outer*uBe.z*uBk.y*(-1.5*iD.y+.22*cos(iA.x-abs(s))); v.x-=s*uBe.x*uBk.y*iD.y*.65;
+  return v+n*uBk.z*uBe.y*up*(.35+.25*br+2.2*iA.z-.6*iD.x)*iD.w; }
 #ifdef SKIN
 layout(location=3) in uvec4 aJ; layout(location=4) in vec4 aW; uniform sampler2D uBones; uniform int uRow;
 mat4 bm(uint j){ int x=int(j)*4; return mat4(texelFetch(uBones,ivec2(x,uRow),0),texelFetch(uBones,ivec2(x+1,uRow),0),texelFetch(uBones,ivec2(x+2,uRow),0),texelFetch(uBones,ivec2(x+3,uRow),0)); }
@@ -62,7 +69,7 @@ export const model = (skin) => {
   const D = skin ? '#define SKIN\n' : '';
   return [HEAD + D + VMODEL + `
 uniform float uSway,uLeaf; uniform vec2 uGrow; out vec3 vP,vN; out vec2 vUV; out vec4 vC,vT; out vec3 vB,vL;
-void main(){ mat4 M=model(); vec4 p=M*vec4(aP,1.); vec3 a=M[0].xyz,b=M[1].xyz,c=M[2].xyz;
+void main(){ mat4 M=model(); vec4 p=M*vec4(beast(aP,aN),1.); vec3 a=M[0].xyz,b=M[1].xyz,c=M[2].xyz;
   if(uSway>0.){ float h=max(p.y-M[3].y,0.); p.xz+=vec2(sin(uCam.w*1.3+M[3].x*.7+p.y*.4),cos(uCam.w*1.1+M[3].z*.6))*h*h*uSway; if(uLeaf>1.5) p.xyz+=vec3(sin(uCam.w*2.6+p.x*2.1+p.y),cos(uCam.w*3.1+p.z*2.3)*.6,cos(uCam.w*2.2+p.z*1.9))*aC.a*.03*uMisc.z; }
   vN=mat3(M)*(aN/vec3(dot(a,a),dot(b,b),dot(c,c))); vUV=aUV;
   if(uLeaf>2.5&&aC.a>.05){ // ใบสีน้ำ: เลือกสีทั้งใบจากทิศแสงกับความลึก แล้วกางแผ่นใบให้หันหากล้องพอประมาณ
@@ -71,7 +78,7 @@ void main(){ mat4 M=model(); vec4 p=M*vec4(aP,1.); vec3 a=M[0].xyz,b=M[1].xyz,c=
   vP=p.xyz; vC=aC; vT=iT; vB=iB; vL=aP; gl_Position=uVP*p; }`,
   HEAD + LIGHT + `
 in vec3 vP,vN,vB,vL; in vec2 vUV; in vec4 vC,vT; out vec4 o;
-uniform vec4 uBase; uniform vec4 uMat; uniform vec3 uEm; uniform sampler2D uMap,uNM,uMR; uniform vec3 uHas,uPal[4],uAir,uDusk; uniform vec2 uGrow; uniform float uExp; uniform float uTile,uLeaf;
+uniform vec4 uBase; uniform vec4 uMat; uniform vec3 uEm; uniform sampler2D uMap,uNM,uMR; uniform vec3 uHas,uPal[4],uAir,uDusk; uniform vec2 uGrow; uniform float uExp; uniform float uTile,uLeaf,uClay;
 void main(){
   float sg=.5; vec2 uv=vUV; if(uTile>0.){ vec3 g=abs(vN); uv=(g.y>g.x&&g.y>g.z?vP.xz:g.x>g.z?vec2(vP.z,-vP.y):vec2(vP.x,-vP.y))*uTile; } vec4 t=uBase*vC; if(uHas.x>.5){ vec4 q=texture(uMap,uv); if(uHas.x>1.5){ sg=q.a; q.a=1.; } t*=vec4(pow(q.rgb,vec3(2.2)),q.a); } if(t.a<uMat.z) discard;
   float dn=0.; if(vB.z>0.){ dn=texture(uNoise,vP.xy*.6+vP.z*.4).b*.75+texture(uNoise,vP.zy*.3).a*.25; if(vB.z>1.?fract(52.98*fract(dot(gl_FragCoord.xy,vec2(.0671,.00584))))<vB.z-1.:dn<vB.z) discard; }
@@ -82,19 +89,22 @@ void main(){
     o=vec4(fog(c+c*vT.a,vP),0.); return; }
   vec3 N=normalize(vN); if(!gl_FrontFacing&&!(uLeaf>1.5&&vC.a>.05)) N=-N;
   if(uHas.y>.5){ vec3 px=dFdx(vP),py=dFdy(vP); vec2 ux=dFdx(uv),uy=dFdy(uv); vec3 T=normalize(px*uy.y-py*ux.y+1e-6),B=normalize(cross(N,T)); vec3 n=texture(uNM,uv).xyz*2.-1.; n.xy*=uMat.w; N=normalize(T*n.x+B*n.y+N*n.z); }
+  // ผิวดินน้ำมัน: รอยบุบจากนิ้ว ผิวด้านไม่เท่ากัน
+  float cl=0.; if(uClay>0.){ vec3 q=vL*.42; vec2 a=q.xy+q.z*vec2(.61,.43),b=q.yz+q.x*vec2(.47,.71)+.31,c=q.zx+q.y*vec2(.69,.52)+.67; vec3 k=vec3(texture(uNoise,a).g,texture(uNoise,b).g,texture(uNoise,c).g)-.5,f=vec3(texture(uNoise,b*3.1).b,texture(uNoise,c*3.1).b,texture(uNoise,a*3.1).b)-.5; N=normalize(N+(k*.42+f*.16)*uClay); cl=(k.x+k.y+k.z)*.33; }
   float metal=uMat.x,rough=uMat.y; if(sg>.5){ float k=sg*2.-1.; metal=mix(metal,.62,k); rough=mix(rough,.34,k); } if(uHas.z>.5){ vec4 q=texture(uMR,uv); rough*=q.g; metal*=q.b; } if(vB.x>=0.) metal=vB.x; if(vB.y>=0.) rough=vB.y;
   if(uTile>0.){ float m=texture(uNoise,uv*.083).r*.6+texture(uNoise,uv*.29).g*.4; t.rgb*=mix(.74,1.16,m); rough=clamp(rough+(m-.5)*.22,.05,1.); }
 #ifndef LITE
   { vec3 a=dFdx(N),b=dFdy(N); rough=sqrt(sqrt(min(1.,pow(rough,4.)+min((dot(a,a)+dot(b,b))*.25,.12)))); }
 #endif
+  if(uClay>0.){ t.rgb*=1.+cl*.22*uClay; rough=clamp(rough+cl*.3*uClay,.3,1.); }
   vec3 al=t.rgb*vT.rgb,V=normalize(uCam.xyz-vP); if(uSunD.w>0.){ float w=uSunD.w*max(N.y*.6+.4,0.); al*=1.-.24*w; rough*=1.-.36*w; } if(uLeaf>1.5?vC.a>.05:uLeaf>0.&&al.g>al.b*1.25&&al.g+al.r*.3>al.r){ gLeaf=1.; rough=max(rough,.74); } vec3 em=uEm+al*vT.a+al*max(0.,1.-sg*2.)*2.2; if(vB.z>0.&&vB.z<1.) em+=vec3(1.6,.55,.12)*smoothstep(.09,0.,dn-vB.z)*2.5;
   float ao=mix(.72,1.,smoothstep(-.1,.9,vL.y*2.+N.y)); o=vec4(fog(shade(vP,N,V,al,metal,clamp(rough,.06,1.),ao,em),vP),1.); }`];
 };
 export const depth = (skin) => [HEAD + (skin ? '#define SKIN\n' : '') + VMODEL + `
-uniform mat4 uLVP; out vec2 vUV; out float vD; out vec3 vW; void main(){ vec4 p=model()*vec4(aP,1.); vUV=aUV; vD=iB.z; vW=p.xyz; gl_Position=uLVP*p; }`,
+uniform mat4 uLVP; out vec2 vUV; out float vD; out vec3 vW; void main(){ vec4 p=model()*vec4(beast(aP,aN),1.); vUV=aUV; vD=iB.z; vW=p.xyz; gl_Position=uLVP*p; }`,
 HEAD + `in vec2 vUV; in float vD; in vec3 vW; uniform sampler2D uMap,uNoise; uniform vec2 uCut; out vec4 o; void main(){ if(uCut.x>0.&&texture(uMap,vUV).a<uCut.x) discard; if(vD>0.&&vD<1.&&texture(uNoise,vW.xy*.6+vW.z*.4).b*.75+texture(uNoise,vW.zy*.3).a*.25<vD) discard; o=vec4(1.); }`];
 
-const VTER = `
+export const VTER = `
 uniform sampler2D uH; layout(location=0) in vec2 aG; layout(location=1) in vec2 iO;
 vec3 tp(){ ivec2 g=ivec2(aG+iO); return vec3(vec2(g)*uTer.z-uTer.x*.5,texelFetch(uH,g,0).r).xzy; }`;
 export const terrain = [HEAD + VTER + `out vec3 vP; void main(){ vP=tp(); gl_Position=uVP*vec4(vP,1.); }`,
@@ -123,7 +133,7 @@ void main(){
    }
   float bk=.11*mix(.7,2.6,max(rk,pr))*(1.-smoothstep(8.,30.,far)); if(bk>.01){ const float k=.045; float h0=d.b*.5+c.g; vec2 p1=vP.xz+vec2(k,0),p2=vP.xz+vec2(0,k); vec2 gr=vec2(n4(p1,.47).b*.5+n4(p1,.11).g-h0,n4(p2,.47).b*.5+n4(p2,.11).g-h0)/k; N=normalize(N-vec3(gr.x,0.,gr.y)*bk*.35); }
   // พื้นเปียกฝนและแอ่งน้ำ: สีเข้มลง ผิวเรียบ สะท้อนฟ้า
-  float rn=uSunD.w,pd=pt.a>.01?smoothstep(.32,.56,pt.a+e*.28):0.,rg=mix(mix(.93,.72,pv*ph),.35,wet); if(rn>0.||pd>0.){ float mud=dt*(1.-pd); al*=mix(1.,mix(.72,.5,dt),rn); rg=mix(rg,mix(.62,.36+.3*d.b,mud),rn); al=mix(al,vec3(.052,.043,.032),pd*.85); rg=mix(rg,.05,pd); vec3 F=vec3(0,1,0); if(pd>.05){ F.xz+=(n4(vP.xz+uCam.w*vec2(.05,.03),.33).rg-.5)*.05; if(rn>0.&&far<30.) F.xz+=rip(vP.xz*2.6)*.16*rn*smoothstep(30.,12.,far); } N=normalize(mix(N,F,pd)); }
+  float rn=uSunD.w,pd=pt.a>.01?smoothstep(.24,.5,pt.a+e*.28):0.,rg=mix(mix(.93,.72,pv*ph),.35,wet); if(rn>0.||pd>0.){ float mud=dt*(1.-pd); al*=mix(1.,mix(.66,.4,dt),rn); rg=mix(rg,mix(.58,.2+.4*d.b,mud),rn); al=mix(al,vec3(.052,.043,.032),pd*.85); rg=mix(rg,.05,pd); vec3 F=vec3(0,1,0); if(pd>.05){ F.xz+=(n4(vP.xz+uCam.w*vec2(.05,.03),.33).rg-.5)*.05; if(rn>0.&&far<30.) F.xz+=rip(vP.xz*2.6)*.16*rn*smoothstep(30.,12.,far); } N=normalize(mix(N,F,pd)); }
   vec3 col=shade(vP,N,normalize(uCam.xyz-vP),al,0.,rg,b.a*mix(1.,mix(.6,1.,ph),pv),vec3(0)); col=fog(col,vP);
   if(uBrush.w>0.){ float q=abs(length(vP.xz-uBrush.xy)-uBrush.z),w=max(fwidth(vP.x)+fwidth(vP.z),.04)*1.3; col=mix(col,vec3(3.,1.9,.3),smoothstep(w,0.,q)); col+=vec3(.16,.1,.02)*step(length(vP.xz-uBrush.xy),uBrush.z)*uBrush.w; }
   o=vec4(col,1.); }`];
@@ -159,7 +169,7 @@ void main(){
   if(d.y>.005){ vec2 u=d.xz/(d.y+.16)*.115+uCam.w*.0011; float n=texture(uNoise,u).r*.62+texture(uNoise,u*3.1+.3).g*.27+texture(uNoise,u*9.).b*.11,a=smoothstep(uFog.w,uFog.w+.17,n)*smoothstep(.01,.16,d.y);
     float l=texture(uNoise,u+uSunD.xz*.018).r*.62+texture(uNoise,u*3.1+.3+uSunD.xz*.03).g*.38; float sh=clamp(.62+(n-l)*2.6,.18,1.); vec3 cc=mix(uZen.rgb*.5+uHor.rgb*.42,uSunC.rgb*.24+uHor.rgb*.45,sh)+uGlow.rgb*pow(max(s,0.),10.)*(1.-a)*1.4; c=mix(c,cc,a*.93); disc*=1.-a; }
   o=vec4(c+disc,1.); }`];
-export const water = [HEAD + `layout(location=0) in vec2 aP; out vec3 vP; void main(){ vec2 s=sign(aP)*pow(abs(aP),vec2(2.2))*900.; vP=vec3(s.x+floor(uCam.x),0.,s.y+floor(uCam.z)); vP.y=sin(vP.x*.35+uCam.w*.9)*.03+sin(vP.z*.27+uCam.w*.7)*.03; gl_Position=uVP*vec4(vP,1.); }`,
+export const water = [HEAD + `layout(location=0) in vec2 aP; uniform float uReach; out vec3 vP; void main(){ vec2 s=sign(aP)*pow(abs(aP),vec2(2.2))*uReach; vP=vec3(s.x+floor(uCam.x),0.,s.y+floor(uCam.z)); vP.y=sin(vP.x*.35+uCam.w*.9)*.03+sin(vP.z*.27+uCam.w*.7)*.03; gl_Position=uVP*vec4(vP,1.); }`,
 HEAD + LIGHT + `
 in vec3 vP; out vec4 o; uniform sampler2D uTB;
 float w(vec2 p){ float t=uCam.w; return texture(uNoise,p*.031+t*vec2(.011,.007)).g*.55+texture(uNoise,p*.083-t*vec2(.013,.017)).g*.3+texture(uNoise,p*.21+t*vec2(-.02,.024)).b*.15; }
@@ -170,13 +180,16 @@ void main(){
   vec3 body=mix(vec3(.010,.105,.16),vec3(.11,.45,.40),exp(-dep*vec3(1.15,.62,.80)*1.05)); vec3 lit=uSunC.rgb*sh*max(uSunD.y,0.)*.34+ambient(vec3(0,1,0))*.85; vec3 c=body*lit; c=mix(c,skyCol(R),fr);
   vec3 H=normalize(V+uSunD.xyz); c+=uSunC.rgb*sh*pow(max(dot(N,H),0.),420.)*3.2; float fo=texture(uNoise,vP.xz*.16+uCam.w*.012).g*.6+texture(uNoise,vP.xz*.45-uCam.w*.02).b*.4,edge=dep+sin(uCam.w*.9+vP.x*.25+vP.z*.2)*.07,foam=smoothstep(.34,.04,edge)*smoothstep(.40,.58,fo+(.2-edge)*.7); c=mix(c,vec3(.88,.95,.93)*lit*1.1,foam*.85);
   o=vec4(fog(c,vP),1.)*clamp(smoothstep(0.,.12,dep)*mix(.42,1.,1.-exp(-dep*1.35))+fr*.5+foam*.6,0.,1.); }`];
-export const part = [HEAD + `layout(location=0) in vec4 iP; layout(location=1) in vec4 iC; layout(location=2) in vec2 iR; uniform vec3 uR,uU; out vec2 vQ; out vec4 vC; out float vK; void main(){ vec2 q=vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.; vQ=q; vC=iC; vK=iR.y; float c=cos(iR.x),s=sin(iR.x); q=mat2(c,s,-s,c)*q; vec3 p=iP.xyz+(uR*q.x+uU*q.y)*iP.w; gl_Position=uVP*vec4(p,1.); }`,
-HEAD + `in vec2 vQ; in vec4 vC; in float vK; out vec4 o; uniform sampler2D uNoise; void main(){ float r=length(vQ),a; if(vK<.5) a=pow(max(1.-r,0.),2.2); else if(vK<1.5) a=smoothstep(1.,.2,r+texture(uNoise,vQ*.13+vC.rg).g*.6-.3); else if(vK>2.5) a=smoothstep(1.,.8,abs(vQ.x)*2.6/(1.02-vQ.y*vQ.y)); else a=max(0.,1.-abs(vQ.x)*(1.+abs(vQ.y)*7.))*pow(max(1.-r,0.),.8)+max(0.,1.-abs(vQ.y)*(1.+abs(vQ.x)*7.))*pow(max(1.-r,0.),.8); o=vec4(vC.rgb*a,vC.a*a); }`];
+// อนุภาค · แบบ 4 = ก้อนเมฆหรือควันนุ่ม คิดแสงเหมือนทรงกลม (สีไม่คูณความทึบมาก่อน)
+export const part = [HEAD + `layout(location=0) in vec4 iP; layout(location=1) in vec4 iC; layout(location=2) in vec2 iR; uniform vec3 uR,uU; out vec2 vQ,vL; out vec4 vC; out float vK,vS; out vec3 vP; flat out vec3 vSun; void main(){ vec2 q=vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.; vQ=q; vC=iC; vK=iR.y; vS=iR.x; float c=cos(iR.x),s=sin(iR.x); q=mat2(c,s,-s,c)*q; vL=q; vec3 p=iP.xyz+(uR*q.x+uU*q.y)*iP.w; vP=p; vSun=vec3(dot(uSunD.xyz,uR),dot(uSunD.xyz,uU),dot(uSunD.xyz,cross(uR,uU))); gl_Position=uVP*vec4(p,1.); }`,
+HEAD + LIGHT + `in vec2 vQ,vL; in vec4 vC; in float vK,vS; in vec3 vP; flat in vec3 vSun; out vec4 o; void main(){ float r=length(vQ),a;
+  if(vK>3.5){ if(r>1.) discard; float n=texture(uNoise,vQ*.11+vec2(vS*.37,vS*.71)).r*.65+texture(uNoise,vQ*.27+vS).g*.35; a=smoothstep(.0,.62,1.-r+(n-.5)*1.25)*smoothstep(1.,.62,r); if(a*vC.a<.004) discard; vec3 N=normalize(vec3(vL*.95+(n-.5)*.5,sqrt(max(.05,1.-r*r)))); float l=dot(N,vSun)*.5+.5,b=pow(max(dot(normalize(vP-uCam.xyz),uSunD.xyz),0.),5.)*(1.-a*.6); vec3 c=vC.rgb*(uSunC.rgb*(.06+.20*l*l)+mix(uHor.rgb,uZen.rgb,.35+.25*N.y)*(.50+.14*N.y))+uGlow.rgb*b*.7; o=vec4(fog(c,vP),1.)*a*vC.a; return; }
+  if(vK<.5) a=pow(max(1.-r,0.),2.2); else if(vK<1.5) a=smoothstep(1.,.2,r+texture(uNoise,vQ*.13+vC.rg).g*.6-.3); else if(vK>2.5) a=smoothstep(1.,.8,abs(vQ.x)*2.6/(1.02-vQ.y*vQ.y)); else a=max(0.,1.-abs(vQ.x)*(1.+abs(vQ.y)*7.))*pow(max(1.-r,0.),.8)+max(0.,1.-abs(vQ.y)*(1.+abs(vQ.x)*7.))*pow(max(1.-r,0.),.8); o=vec4(vC.rgb*a,vC.a*a); }`];
 // เส้นฝนรอบกล้อง: ตำแหน่งวนในกล่อง เส้นเอียงตามความเร็วของกล้อง · uV = ความเร็วกล้อง, ความหนา
 export const rain = [HEAD + `uniform vec4 uV; out vec2 vQ; out float vA; float h1(float n){ return fract(sin(n*12.9898)*43758.5453); }
 void main(){ float i=float(gl_InstanceID)+1.; vec3 r=vec3(h1(i),h1(i+.37),h1(i+.73)),B=vec3(20.,13.,20.),v=vec3(1.1*uMisc.z,-10.-4.*r.y,.7*uMisc.z); vec3 p=(fract(r+(v*uCam.w-uCam.xyz)/B)-.5)*B+uCam.xyz; vec2 q=vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.; vec3 d=(v-uV.xyz)*.017,e=p-uCam.xyz; float l=length(e); vec3 s=normalize(cross(d,e)+1e-5)*(.0025+l*.0011); vQ=q; vA=smoothstep(.7,2.2,l)*smoothstep(10.,6.5,l)*uV.w; gl_Position=uVP*vec4(p+d*q.y+s*q.x,1.); }`,
 HEAD + `in vec2 vQ; in float vA; out vec4 o; void main(){ float a=(1.-vQ.x*vQ.x)*(1.-vQ.y*vQ.y)*vA; o=vec4((uHor.rgb*.75+uZen.rgb*.35)*a,a*.35); }`];
-export const trail = [HEAD + `layout(location=0) in vec3 aP; layout(location=1) in vec4 aC; out vec4 vC; void main(){ vC=aC; gl_Position=uVP*vec4(aP,1.); }`, HEAD + `in vec4 vC; out vec4 o; void main(){ o=vC.r<0.?vec4(0.,0.,0.,vC.a):vC.a>1.?vec4(vC.rgb,1.)*(vC.a-1.):vec4(vC.rgb*vC.a,vC.a*.15); }`];
+export const trail = [HEAD + `layout(location=0) in vec3 aP; layout(location=1) in vec4 aC; out vec4 vC; void main(){ vC=aC; gl_Position=uVP*vec4(aP,1.); }`, HEAD + `in vec4 vC; out vec4 o; void main(){ o=vC.r<0.?vec4(0.,0.,0.,vC.a):vC.a>=2.?vec4(vC.rgb,1.)*(vC.a-2.):vec4(vC.rgb*vC.a,vC.a*.15); }`];
 export const mask = [HEAD + VMODEL + `void main(){ gl_Position=uVP*(model()*vec4(aP,1.)); }`, HEAD + `out vec4 o; void main(){ o=vec4(1.); }`];
 
 const F = `#version 300 es

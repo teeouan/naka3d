@@ -9,6 +9,7 @@ Licence texts for adapted code are in `web/licenses.txt`. Do not remove either f
 | `blob` `imp` `oni` `golem` `ghost` `squid` `horse` `donkey` `stag` `wolf` `.kit` and `qa/fix/wolf-*.glb` | Quaternius (quaternius.com), repacked | CC0 |
 | `sup_m.kit` `sup_f.kit` | Base bodies and animations: Universal Base Characters and Universal Animation Library by Quaternius (CC0). Suits, armour and zombie shapes made for this project | CC0 base, MIT additions |
 | `guns.glb` `moves.bin` | Made for this project (generated from code) | MIT |
+| `nara.glb` | Made for this project. Body, face, hair, clothes, spear and skeleton are generated from code in `tools/sculpt/` | MIT |
 | `pilot.bin` | anime-pilot by Andrew DiZenzo (https://github.com/andrewtdiz/anime-pilot), baked and simplified. Reference pictures in its `prompt/` folder are not included | MIT (`web/licenses.txt`) |
 | `tex/*` | AI-generated for this project (OpenAI image model), then edited | MIT, to the extent rights exist |
 | `chakra-petch-*.woff2` | The Chakra Petch Project Authors | SIL OFL 1.1 (`web/assets/OFL-chakra-petch.txt`) |

@@ -1,4 +1,5 @@
 // ปุ่มของเทนนิส: คีย์บอร์ด เมาส์ จอยเกม จอสัมผัส · ทิศเดียวกันใช้ทั้งเดินและเล็ง
+import { dead } from '../game/feel.js';
 const KEY = { KeyJ: 'top', KeyK: 'slice', KeyL: 'lob', KeyI: 'drop', Space: 'super', KeyZ: 'top', KeyX: 'slice', KeyC: 'lob', KeyV: 'drop' };
 export class TennisInput {
   constructor(app) {
@@ -11,7 +12,7 @@ export class TennisInput {
   end() { this.on = false; this.k.clear(); this.q = null; }
   read() {
     const k = this.k, ax = (...l) => (l.some((x) => k.has(x)) ? 1 : 0), o = { x: ax('KeyD', 'ArrowRight') - ax('KeyA', 'ArrowLeft') + this.stick[0], y: ax('KeyW', 'ArrowUp') - ax('KeyS', 'ArrowDown') + this.stick[1], press: this.q }; this.q = null;
-    const gp = navigator.getGamepads?.()?.find?.((g) => g?.connected); if (gp) { const d = (v = 0) => (Math.abs(v) > 0.18 ? v : 0), e = (i) => { const r = !!gp.buttons[i]?.pressed, w = this.gp[i]; this.gp[i] = r; return r && !w; }; o.x += d(gp.axes[0]); o.y -= d(gp.axes[1]); for (const [i, s] of [[0, 'top'], [1, 'slice'], [3, 'lob'], [2, 'drop'], [5, 'super'], [7, 'super']]) if (e(i)) o.press = s; if (e(9)) this.app.hud.back(); }
+    const gp = navigator.getGamepads?.()?.find?.((g) => g?.connected); if (gp) { const mv = dead(gp.axes[0], gp.axes[1]), e = (i) => { const r = !!gp.buttons[i]?.pressed, w = this.gp[i]; this.gp[i] = r; return r && !w; }; o.x += mv[0]; o.y -= mv[1]; for (const [i, s] of [[0, 'top'], [1, 'slice'], [3, 'lob'], [2, 'drop'], [5, 'super'], [7, 'super']]) if (e(i)) o.press = s; if (e(9)) this.app.hud.back(); }
     if (this.app.hud.modal) { o.x = o.y = 0; o.press = null; } return o;
   }
 }

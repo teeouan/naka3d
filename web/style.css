@@ -211,3 +211,4 @@ textarea.in.tall{height:104px}.tabs button{padding:0 2px;white-space:nowrap}
 #hud.tk .pr{bottom:calc(16px + var(--sb))}#hud.tk .ft,#hud.tk .ob,#hud.tk .pad{display:none}
 @media (max-width:640px){#hud .dl{grid-template-columns:minmax(0,1fr);bottom:calc(72px + var(--sb))}.dlf{width:92px;height:92px;margin:0 0 -26px 14px}.dlb{padding:30px 16px 14px;max-height:50vh}}
 @media (max-height:480px){#hud .dl{bottom:calc(62px + var(--sb));grid-template-columns:88px minmax(0,1fr)}.dlf{width:104px;height:104px}.dlb{padding:10px 16px 10px 30px;min-height:0;max-height:calc(100vh - 130px)}.dlb>p{font-size:16px;line-height:1.5}}
+#hud.low::before{content:'';position:absolute;inset:0;box-shadow:inset 0 0 14vmin #c4170fb0;animation:low 1.2s ease-in-out infinite}@keyframes low{50%{opacity:.45}}

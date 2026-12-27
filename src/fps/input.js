@@ -1,5 +1,6 @@
 // ปุ่มควบคุมของโหมดยิง: เมาส์ คีย์บอร์ด จอยเกม จอสัมผัส
 import { clamp } from '../engine/math.js';
+import { dead } from '../game/feel.js';
 
 const KEY = { Space: { jump: 1 }, KeyR: { reload: 1 }, KeyE: { use: 1 }, KeyQ: { last: 1 }, KeyG: { drop: 1 }, Digit1: { slot: 1 }, Digit2: { slot: 2 }, Digit3: { slot: 3 }, Digit4: { slot: 4 }, Digit5: { slot: 5 } };
 
@@ -49,8 +50,8 @@ export class FpsInput {
     if (this.app.hud.modal) Object.assign(o, { atk: false, hit: {}, use: false }); return o;
   }
   pad(gp, o, dt) {
-    const dz = (v = 0) => (Math.abs(v) > 0.14 ? v : 0), was = (this.gp ||= {}), b = (i) => !!gp.buttons[i]?.pressed, e = (i) => { const r = b(i) && !was[i]; was[i] = b(i); return r; }, H = this.app.hud;
-    o.x += dz(gp.axes[0]); o.y -= dz(gp.axes[1]); this.app.G.look(dz(gp.axes[2]) * Math.abs(dz(gp.axes[2])) * dt * 3.4, dz(gp.axes[3]) * Math.abs(dz(gp.axes[3])) * dt * 2.4);
+    const mv = dead(gp.axes[0], gp.axes[1], 0.15), lk = dead(gp.axes[2], gp.axes[3], 0.15), was = (this.gp ||= {}), b = (i) => !!gp.buttons[i]?.pressed, e = (i) => { const r = b(i) && !was[i]; was[i] = b(i); return r; }, H = this.app.hud;
+    o.x += mv[0]; o.y -= mv[1]; this.app.G.look(lk[0] * Math.abs(lk[0]) * dt * 3.4, lk[1] * Math.abs(lk[1]) * dt * 2.4);
     if (e(0)) o.hit.jump = 1; if (e(2)) { o.hit.reload = 1; o.hit.use = 1; } if (e(3)) o.hit.wheel = 1; if (e(5)) o.hit.slot = 4; if (e(6)) o.hit.aim = 1; if (e(7)) o.hit.attack = 1; if (e(12)) H.toggleBuy(); if (e(9)) H.back();
     o.atk ||= b(7); o.crouch ||= b(1); o.use ||= b(2); o.sprint ||= b(4);
   }

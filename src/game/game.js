@@ -2,7 +2,7 @@
 import { isoDir, PPM, EYE } from '../engine/iso.js';
 import { Talk, parseTalk, voiceKey } from './talk.js';
 import { VOICES } from './voices.js';
-import { FEEL } from './feel.js';
+import { FEEL, TURNS } from './feel.js';
 import { Character } from '../engine/physics.js';
 import { Animator } from '../engine/anim.js';
 import { Nav } from './nav.js';
@@ -23,7 +23,7 @@ export class Game {
     const W = this.W; W.setPlay(true); this.on = true; const st = W.ents.find((e) => e.role === 'start'); let p = st ? [...st.p] : [0, W.terrain.height(0, 0), 0]; p[1] = Math.max(p[1], W.terrain.height(p[0], p[2])) + 0.05; this.home = p; this.homeYaw = ((st?.rot[1] || 0) * Math.PI) / 180; W.ents.forEach((e) => { if (e.role === 'start' || e.def.zone) e.hidden = true; });
     const s = clamp(st?.s[0] || 1, 0.5, 2.2), hp = Math.round(clamp(st?.hp || 5, 1, 20)), P = (this.P = { ch: new Character(W.phys, p, { r: 0.36 * Math.min(s, 1.4), h: 1.7 * s }), s, yaw: this.homeYaw, hp, max: hp, st: 'move', t: 0, combo: 0, inv: 0, buf: 0, jbuf: 0, hits: new Set(), tint: [1, 1, 1, 0], r: 1.6 * s, sp: 0, safe: [...p], safeT: 0, step: 0, hold: 0, blkT: 9 }); this.wear(st?.char || cleanChar(playerBase), st?.model); this.yaw = this.homeYaw + Math.PI; this.pitch = 0.2; this.dist = 5.4 * Math.max(0.8, s);
     this.gems = W.ents.filter((e) => e.role === 'gem'); this.got = 0; this.kills = 0; this.time = 0; this.won = this.lost = false; this.goals = W.ents.filter((e) => e.role === 'goal'); this.goals.forEach((g) => { g.tint[3] = this.gems.length ? 0.02 : 1.2; });
-    this.en = []; this.np = []; this.shots = []; this.tk = null; W.ents.forEach((e) => { if ((e.role === 'enemy' || e.role === 'npc') && e.anim) this.foe(e); });
+    this.en = []; this.np = []; this.shots = []; this.tk = null; this.turnT = -9; W.ents.forEach((e) => { if ((e.role === 'enemy' || e.role === 'npc') && e.anim) this.foe(e); });
     this.camT = add(p, [0, 1.45 * s, 0]); this.place(P); this.hud?.reset(this); this.snapCam(); this.sc = new Script(this); this.sc.begin();
   }
   /** ให้ผู้เล่นใช้ร่างนี้ (เริ่มเกมหรือแปลงร่างกลางเกม) */
@@ -145,6 +145,8 @@ export class Game {
     if (m === 'patrol') { const g = e.char.go, B = a.leg ? a.home : [a.home[0] + g[0], a.home[1] + g[1], a.home[2] + g[2]], r = to(B, 1.6, 0.6); if (r) { a.rest = 1.6; return r; } if ((a.rest -= dt) <= 0) a.leg = !a.leg; return [0, a.yaw]; }
     return to(a.home, 1.6, 1.5) || [0, a.sp > 0.4 || !a.yaw0 ? a.yaw : a.yaw];
   }
+  /** ผลัดกันตีผู้เล่น ไม่รุมพร้อมกันจนหลบไม่ทัน */
+  turn(e, T, rng) { if (T !== this.P || e.ai.s > 1.2) return true; if (this.time - this.turnT < TURNS[2]) return false; let n = 0; for (const q of this.en) if (q !== e && !q.gone && q.ai.st === 'wind' && q.ai.tg === T && !!q.mv.shot === rng) n++; if (n >= TURNS[rng ? 1 : 0]) return false; this.turnT = this.time; return true; }
   think(e, dt) {
     const a = e.ai, C = a.ch, P = this.P, A = e.anim, s = a.s, mv = e.mv, c = e.char, foe = e.role === 'enemy', spd = c?.spd ?? 1; a.t += dt; a.cd -= dt; a.poseT = (a.poseT || 0) - dt; e.tint[3] = damp(e.tint[3], e.glow, 9, dt);
     if (a.st === 'dead') { if (!foe && a.mind === 'follow') { if (a.t > 7 && P.st !== 'dead') { a.home = add(mad(P.ch.p, fwd(P.yaw), -1.2), [0, 0.1, 0]); this.wake(e); } return; } const w = mv.die ? 1.7 : 0; if (a.t > w) { e.dis = clamp((a.t - w) / 1.3) * 0.85; if (Math.random() < 0.35) this.fx.add({ p: add(C.p, [(Math.random() - 0.5) * 1.2, 0.2, (Math.random() - 0.5) * 1.2]), v: [0, 1.2, 0], life: 0.7, s0: 0.05, s1: 0, c: [3, 1.2, 0.3] }); } if (a.t > w + 1.3) { e.gone = true; e.hidden = true; } return; }
@@ -154,7 +156,7 @@ export class Game {
     else if (a.st === 'spawn') { if (T && foe) dir = ang(v); if ((mv.spawn && foe ? A.cur.done : a.t > 0.6) || a.t > 2.6) a.st = foe ? 'chase' : 'idle'; } else if (a.st === 'taunt') { dir = ang(v); if (A.cur.done || a.t > 1.8) a.st = 'chase'; }
     else if (a.st === 'chase') {
       if (!see) a.st = 'idle'; dir = T ? ang(v) : a.yaw; const m = mv.combo[a.n ?? 0] || mv.combo[0], reach = rng ? 11 : ((m[3] || 2.15) - 0.6) * s + 0.5, R = rng ? 9 : reach - 0.45, clear = !rng || (d < 14 && (a.lt = (a.lt || 0) - dt, a.lt <= 0 ? (a.lt = 0.3, a.los = this.sees(add(C.p, [0, 1.1 * s, 0]), T ? T.c : C.p)) : a.los));
-      if (d > R || !clear) go = (s > 1.2 ? 2.6 : 3.4) * spd * (foe ? 1 : 1.3); else if (rng && d < 3.4 && a.cd > 0) { go = 2 * spd; back = true; } else if (a.cd <= 0 && see) { a.st = 'wind'; a.t = 0; a.done = false; a.m = m; a.reach = reach; a.dur = m[6] ? Math.max(0.7, m[1]) : Math.max(s > 1.2 ? 1.25 : 1, m[1] * 1.5) * (foe ? 1 : 0.72); a.hk = m[6] ? m[6] * 0.92 : 0; a.n = Math.floor(Math.random() * mv.combo.length); A.play(m[0], { loop: false, force: true, speed: A.clips[m[0]].dur / a.dur, fade: 0.1 }); }
+      if (d > R || !clear) go = (s > 1.2 ? 2.6 : 3.4) * spd * (foe ? 1 : 1.3); else if (rng && d < 3.4 && a.cd > 0) { go = 2 * spd; back = true; } else if (a.cd <= 0 && see && this.turn(e, T, rng)) { a.st = 'wind'; a.t = 0; a.done = false; a.m = m; a.reach = reach; a.dur = m[6] ? Math.max(0.7, m[1]) : Math.max(s > 1.2 ? 1.25 : 1, m[1] * 1.5) * (foe ? 1 : 0.72); a.hk = m[6] ? m[6] * 0.92 : 0; a.n = Math.floor(Math.random() * mv.combo.length); A.play(m[0], { loop: false, force: true, speed: A.clips[m[0]].dur / a.dur, fade: 0.1 }); }
     }
     else if (a.st === 'wind') {
       const k = a.t / a.dur; if (k < (rng ? 0.45 : 0.3) && T) dir = ang(v); if (k > (a.hk || (rng ? 0.48 : 0.36)) && !a.done) { a.done = true; const dm = Math.max(1, Math.round((s > 1.2 ? 2 : 1) * (c?.dmg ?? 1) + (mv.slow ? 1 : 0))); if (rng) { if (T) { const o = add(mad(C.p, fwd(a.yaw), 0.5), [0, 1.05 * s, 0]), S = mv.shot, sp = S.v * 0.6, lead = T === P ? mul([P.vx || 0, 0, P.vz || 0], Math.min(0.5, d / sp) * 0.5) : [0, 0, 0], q = add(add(T.c, lead), [0, S.k === 'arrow' ? 2.5 * (d / sp) ** 2 : 0, 0]); this.shot(S, o, norm(sub(q, o)), dm, e, 0.6); } } else { this.sound.fx('swing', this.vol(C.p)); if (T && d < a.reach && Math.abs(wrapAngle(ang(v) - a.yaw)) < 1 && Math.abs(v[1]) < 1.6) { if (T === P) this.hurt(dm, C.p, e); else this.wound(T, dm * (foe ? 1 : 1), norm([v[0], 0, v[2]]), { own: e }); } if (s > 1.2) { this.shake = Math.max(this.shake, 0.14 * this.vol(C.p)); this.dust(mad(C.p, fwd(a.yaw), 1.6), 9); } } }

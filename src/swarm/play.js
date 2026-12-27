@@ -7,7 +7,7 @@ const UP = [0, 1, 0], alive = (e) => !e.gone && e.ai.st !== 'dead', R = Math.ran
 /** ริบบิ้นแสงและรอยบนพื้น ใช้ช่องทางวาดเดียวกับรอยดาบ */
 class Ribbon {
   constructor() { this.data = new Float32Array(7 * 6 * 1400); this.n = 0; }
-  quad(P, c, A) { if ((this.n + 6) * 7 > this.data.length) return; let o = this.n * 7; for (const i of [0, 1, 2, 0, 2, 3]) { this.data.set(P[i], o); this.data.set(c, o + 3); this.data[o + 6] = A[i]; o += 7; } this.n += 6; }
+  quad(P, c, A) { if ((this.n + 6) * 7 > this.data.length) return; let o = this.n * 7; for (const i of [0, 1, 2, 0, 2, 3]) { this.data.set(P[i], o); this.data.set(c, o + 3); this.data[o + 6] = A[i] > 1 ? A[i] + 1 : A[i]; o += 7; } this.n += 6; }
   /** ลำแสงหันเข้ากล้อง ขอบจางออก */
   beam(a, b, w0, w1, eye, c, k) { const d = norm(sub(b, a)), s = norm(cross(d, sub(eye, a))); for (const q of [-1, 1]) this.quad([a, b, mad(b, s, w1 * q), mad(a, s, w0 * q)], c, [k, k, 1.003, 1.003]); }
   /** วงบนพื้น: r0 = ขอบใน r1 = ขอบนอก ความทึบ k0 k1 */
@@ -38,6 +38,7 @@ export class SwarmGame extends Game {
   wound(e, n, d, o = {}) { const a = e.ai.hp; super.wound(e, n, d, o); const k = a - e.ai.hp; if (e.role === 'enemy') e.tint[3] = Math.min(e.tint[3], 0.45); if (k > 0 && e.role === 'enemy') this.hud?.pop?.(add(e.c, [(R() - 0.5) * 1.1, (0.6 + R() * 0.6) * e.ai.s, 0]), Math.max(1, Math.round(k * 5)), k >= 3, e); }
   hurt(n, from, by) { const r = super.hurt(n, from, by); if (this.P.st === 'dead' && !this.won) { this.ray = null; this.finish(false, 'ฝูงกลืนลานเวทไปแล้ว'); } return r; }
   // ---------- ระดับและพร ----------
+  turn() { return true; } // ฝูงตั้งใจให้รุม
   gain(n) { this.xp += n; while (this.xp >= need(this.lv)) { this.xp -= need(this.lv); this.lv++; this.owe++; } this.hud?.level?.(this); }
   offer() {
     const l = Object.keys(PERKS).filter((k) => (this.boons[k] || 0) < PERKS[k][4]); if (!l.length) { this.owe = 0; return; } this.owe--; this.pick = []; while (this.pick.length < 3 && l.length) this.pick.push(l.splice(Math.floor(R() * l.length), 1)[0]);
