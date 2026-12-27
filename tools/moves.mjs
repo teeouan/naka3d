@@ -12,8 +12,11 @@ import * as FA from '../src/moves/forms/axe.js';
 import * as FH from '../src/moves/forms/hammer.js';
 import * as FP from '../src/moves/forms/spear.js';
 import * as FB from '../src/moves/forms/bow.js';
+import * as FAS from '../src/moves/forms/axesh.js';
+import * as FHS from '../src/moves/forms/hamsh.js';
+import * as FSS from '../src/moves/forms/swordsh.js';
 /** ท่ารายสกิลที่ร่างแยก: อาวุธ → { FORMS, OPT } */
-export const FORM = { sword: FS, axe: FA, hammer: FH, spear: FP, bow: FB };
+export const FORM = { sword: FS, axe: FA, hammer: FH, spear: FP, bow: FB, axesh: FAS, hamsh: FHS, swordsh: FSS };
 const OUT = 'web/assets/moves.bin', DUR = 0.7, FPS = 40, src = ['src/engine/pose.js', 'src/moves/arts.js', 'tools/moves.mjs', ...['moves', 'sword', 'sword2', 'bow', 'bow2', 'axe', 'axe2', 'hammer', 'hammer2'].map((k) => `src/show/${k}.js`), ...fs.readdirSync('src/moves/forms').sort().map((k) => 'src/moves/forms/' + k), 'web/assets/sup_m.kit', 'web/assets/sup_f.kit'];
 /** ลายนิ้วมือของต้นฉบับ ใช้ดูว่าไฟล์ที่อบไว้เก่าหรือยัง */
 export const stamp = () => { const h = crypto.createHash('sha1'); for (const f of src) h.update(fs.readFileSync(f)); return h.digest('hex').slice(0, 12); };
@@ -29,10 +32,10 @@ function main() {
     // คอมโบเดินหน้าไปทาง +x ตัวละครในเกมหันหน้า +z
     const get = (s, k) => { const id = s + k.toFixed(3); if (!cache.has(id)) { const D = SETS[s].K, B = bake(m, D.KEYS.map((q) => ({ ...q, ...(q.x !== undefined ? { x: 0, z: q.x * k } : {}), ...(q.yaw !== undefined ? { yaw: q.yaw - 90 } : {}) })), { ...D.OPT, fly: [] }); cache.set(id, { B, A: new Animator(m, { ...m.clips, c: B.clip }) }); } return cache.get(id); };
     for (const w in ARTS) for (const [name, d] of clipsOf(w)) {
-      const fm = d.form && FORM[w].FORMS[name.split('.')[1]]; if (d.form && !fm) throw new Error('ไม่มีท่า ' + name); const hold = d.hold, idle = d.idle, [s, a, hit, b, h = HIT] = fm ? [name, 0, fm.hit, fm.end, d.h] : hold ? [hold[0], hold[1], hold[1], hold[1]] : idle ? [idle[0], idle[1], idle[1], idle[2]] : d;
+      const fm = d.form && FORM[w].FORMS[name.split('.')[1]]; if (d.form && !fm) throw new Error('ไม่มีท่า ' + name); const hold = fm ? d.hold && [name, 0] : d.hold, idle = d.idle, [s, a, hit, b, h = HIT] = fm ? [name, 0, fm.hit, fm.end, d.h] : hold ? [hold[0], hold[1], hold[1], hold[1]] : idle ? [idle[0], idle[1], idle[1], idle[2]] : d;
       const xs = fm ? [{ t: 0, x: 0 }] : SETS[s].K.KEYS.filter((q) => q.x !== undefined), X = (t) => { let p = xs[0]; for (const q of xs) { if (q.t >= t) return p.t === q.t ? q.x : p.x + (q.x - p.x) * (t - p.t) / (q.t - p.t); p = q; } return p.x; };
       const far = Math.abs(X(b) - X(a)), k = h !== HIT ? 0.05 : Math.min(0.35, 0.4 / Math.max(far, 0.01)), { B, A } = fm ? (() => { const B = bake(m, fm.keys, { ...FORM[w].OPT, ...fm.opt }); return { B, A: new Animator(m, { ...m.clips, c: B.clip }) }; })() : get(s, k), T = [], S = [];
-      if (hold) { T.push(0); S.push(a); } else if (idle) { const n = 24; for (let i = 0; i <= n; i++) { T.push(i / n * 2.6); S.push(a + (b - a) * (0.5 - 0.5 * Math.cos(i / n * Math.PI * 2))); } } else for (const [t0, t1, u0, u1] of d.loop ? [[0, b, 0, 1]] : [[a, hit, 0, h], [hit, b, h, 1]]) { const n = Math.max(3, Math.round((t1 - t0) * FPS)); for (let i = T.length ? 1 : 0; i <= n; i++) { T.push((u0 + (u1 - u0) * i / n) * DUR); S.push(t0 + (t1 - t0) * i / n); } }
+      if (hold) { T.push(0); S.push(a); } else if (idle) { const n = 24; for (let i = 0; i <= n; i++) { T.push(i / n * 2.6); S.push(a + (b - a) * (0.5 - 0.5 * Math.cos(i / n * Math.PI * 2))); } } else for (const [t0, t1, u0, u1] of d.loop ? [[0, b, 0, 1]] : [[a, hit, 0, h], [hit, b, h, 1]]) { const n = Math.max(3, Math.round((t1 - t0) * FPS)); for (let i = T.length ? 1 : 0; i <= n; i++) { T.push((u0 + (u1 - u0) * i / n) * (d.dur || DUR)); S.push(t0 + (t1 - t0) * i / n); } }
       if (!hold && !idle) {
         const N = m.skin.names, iR = N.get('hand_r'); A.play('c', { loop: false });
         const at = (t) => { A.cur.t = t; A.cur.done = false; A.update(0); const W = A.world, i = iR * 16, c = (q) => norm([W[i + q * 4], W[i + q * 4 + 1], W[i + q * 4 + 2]]); return [c(0), c(1), B.spear(t).dir]; }, wide = (p, q) => Math.min(...p.map((v, i) => dot(v, q[i])));
@@ -46,6 +49,8 @@ function main() {
         const p = m.skin.names.get('pelvis'), hip = [A.t[p * 3], A.t[p * 3 + 1], A.t[p * 3 + 2]], back = qRot(g0, [0, 0, z0]); if (!ch.has('hip')) ch.set('hip', []); ch.get('hip').push(sub(hip, back));
         // แนวอาวุธเทียบกับมือขวา: +y ตามด้าม +z คม (ธนู = ทิศลูก)
         const Q = B.spear(t), W = A.world, col = (c) => norm([W[iH * 16 + c * 4], W[iH * 16 + c * 4 + 1], W[iH * 16 + c * 4 + 2]]), hq = qBasis(col(0), col(1), col(2)), y = Q.dir, z = norm(mad(Q.z, y, -dot(Q.z, y))), q = qNorm(qMul(qConj(hq), qBasis(cross(y, z), y, z))), at0 = mad(Q.p, y, GRIP[w]), hp = [W[iH * 16 + 12], W[iH * 16 + 13], W[iH * 16 + 14]];
+        // โล่หันออกจากอกตามตำแหน่งมือซ้าย ตั้งตรงเสมอ ไม่บิดตามข้อมือ
+        if (/^(sword|axesh|hamsh)/.test(w)) { const iL = m.skin.names.get('handslot.l'), h = J[iL].parent, cl = (c) => norm([W[h * 16 + c * 4], W[h * 16 + c * 4 + 1], W[h * 16 + c * 4 + 2]]), b = A.bone('spine_03'), d = [W[h * 16 + 12] - b[0], W[h * 16 + 13] - b[1], W[h * 16 + 14] - b[2]], az = Math.min(1.15, Math.max(-0.2, Math.atan2(d[0], Math.max(0.12, d[2])) * 0.8)), el = Math.min(0.35, Math.max(-0.1, d[1] * 0.6)), f = [Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el)], u = norm(mad([0, 1, 0], f, -f[1])); ch.get(iL)[i] = qNorm(qMul(qConj(qBasis(cl(0), cl(1), cl(2))), qBasis(cross(u, f), u, f))); }
         ch.get(iS)[i] = q; if (!ch.has('slot')) ch.set('slot', []); ch.get('slot').push(qRot(qConj(hq), sub(at0, hp))); dr.push(Q.dr); tr.push([Q.p[0], Q.p[1], Q.p[2] - z0, ...y]);
       });
       const L = []; for (const [j, l] of ch) {

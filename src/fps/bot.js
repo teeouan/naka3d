@@ -41,9 +41,16 @@ function plan(G, a, A, dt) {
     if (b.st === 'drop') { let n = a, bd = D(b.p, p); for (const o of G.live(1)) if (o.bot && D(o.ch.p, b.p) < bd) { n = o; bd = D(o.ch.p, b.p); } if (n === a) { go(b.p); return false; } }
     const s = B[G.plan.split && !a.bomb && a.id % 2 ? (G.plan.site + 1) % B.length : G.plan.site]; if (a.nades.can && !a.bomb) { const d = D(s.c, p); if (d > 9 && d < 18 && Math.random() < dt * 0.8) G.toss(a, 'can', yawTo(p, s.c), clamp(0.02 + d * 0.014, 0, 0.5)); }
     if (a.bomb && G.siteAt(p) === G.plan.site) { A.goal = null; A.path = null; A.wait = 0.2; return true; }
-    if (!A.goal) { if (a.bomb) go(G.near(s.c, 1.5)); else if (D(s.c, p) < 10) { const h = pick(s.guard); A.wait = rnd(1, 3); if (Math.random() < 0.5) go(h.p, h.f); else A.face = h.f; } else { go(G.near(s.c, 3.5)); if (!G.plan.rush && !A.slow) { A.slow = 1; A.wait = rnd(0, 5) + (a.bomb ? 1.5 : 0); } } } return false;
+    // คนถือระเบิดรอให้เพื่อนนำหน้าก่อน (ไม่เกิน 9 วิ) เวลาใกล้หมดทุกคนเลิกรอ
+    const late = G.clock < 45, d0 = D(s.c, p); if (late) A.wait = Math.min(A.wait, 0.2);
+    if (a.bomb && !late && d0 > 13 && d0 < 45 && (A.hold || 0) < 9) { const m = G.live(1).filter((o) => o !== a); if (m.length && m.filter((o) => D(s.c, o.ch.p) < d0 - 3).length < Math.min(2, m.length)) { A.hold = (A.hold || 0) + dt; A.goal = A.path = null; A.wait = 0; A.face = s.c; return false; } }
+    if (!A.goal) { if (a.bomb) go(G.near(s.c, 1.5)); else if (D(s.c, p) < 10) { const h = pick(s.guard); A.wait = rnd(1, 3); if (Math.random() < 0.5) go(h.p, h.f); else A.face = h.f; } else { go(G.near(s.c, 3.5)); if (!G.plan.rush && !late && !A.slow) { A.slow = 1; A.wait = rnd(0, 5) + (a.bomb ? 1.5 : 0); } } } return false;
   }
-  if (b.st === 'on') { const d = D(b.p, p); if (d < 1.3) { const other = G.live(0).some((o) => o !== a && o.use); if (!other && (!A.alert || G.t - A.alert[3] > 1.5 || b.t < 10)) { A.goal = null; A.wait = 0.1; return true; } } else if (!A.goal || D(A.goal, b.p) > 1) go(b.p); return false; }
+  if (b.st === 'on') { const d = D(b.p, p); if (d < 1.3) { const other = G.live(0).some((o) => o !== a && o.use); if (!other && (!A.alert || G.t - A.alert[3] > 1.5 || b.t < 10)) { A.goal = null; A.wait = 0.1; return true; } } else {
+      // รอเพื่อนที่ตามมาก่อนบุกคืนจุด ถ้าเวลายังพอ
+      if (b.t > 19 && d > 11 && d < 22 && (A.hold || 0) < 6 && G.live(0).some((o) => o !== a && o.bot && D(o.ch.p, b.p) > d + 5)) { A.hold = (A.hold || 0) + dt; A.goal = A.path = null; A.wait = 0; A.face = b.p; return false; }
+      if (!A.goal || D(A.goal, b.p) > 1) go(b.p);
+    } return false; }
   if (!A.post) { const s = B[(G.live(0).indexOf(a) + G.round) % B.length]; A.post = { s, h: pick(s.holds) }; } const n = G.noise.at(-1); if (n && n.side === 1 && G.t - n.t < 1 && Math.random() < dt * 3) { const s = B.reduce((x, y) => (D(y.c, n.p) < D(x.c, n.p) ? y : x)); if (s !== A.post.s && D(s.c, n.p) < 40) { A.post = { s, h: pick(s.holds) }; A.goal = null; } }
   const h = A.post.h; if (D(h.p, p) > 1.3) go(h.p, h.f); else { A.goal = null; A.wait = 0.3; A.face = h.f; if (Math.random() < dt * 0.05) A.post.h = pick(A.post.s.holds); } return false;
 }

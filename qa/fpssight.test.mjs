@@ -1,0 +1,9 @@
+// จุดเกิดสองฝ่ายต้องมองไม่เห็นกัน และทุกจุดเกิดเดินไปจุดวางได้   node qa/fpssight.test.mjs
+import fs from 'fs'; import assert from 'assert'; import { World } from '../src/engine/world.js'; import { loadLibrary } from '../src/game/library.js'; import { dockScene } from '../src/fps/dock.js'; import { Match } from '../src/fps/match.js'; import { Particles } from '../src/engine/fx.js'; import { cleanRules } from '../src/fps/data.js';
+const read = async (f) => { const b = fs.readFileSync(`web/assets/${f.includes('.') ? f : f + '.glb'}`); return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength); };
+const W = new World(), { guns } = await loadLibrary(W, null, read); W.load(dockScene()); W.rules = cleanRules({ mode: 'bomb' }); const G = new Match({ world: W, guns, fx: new Particles(), sound: {} }); G.begin();
+const e = (p) => [p[0], p[1] + 1.6, p[2]]; let n = 0; for (const a of G.home[0].spots) for (const b of G.home[1].spots) n += G.sees(e(a), e(b)); console.log('คู่จุดเกิดที่เห็นกัน', n); assert.equal(n, 0);
+for (const h of G.home) for (const q of h.spots) for (const s of G.sites) { const p = G.grid.path(q, s.c); assert(p, 'ไปจุดวางไม่ได้'); console.log(q.map((v) => v.toFixed(0)).join(), s.n, p.reduce((a, c, i) => a + (i ? Math.hypot(c[0] - p[i - 1][0], c[2] - p[i - 1][2]) : 0), 0).toFixed(0) + ' ม.'); }
+// ช่องเดินสองข้างตู้บังแนวกลางต้องกว้างพอให้คนสวนกันได้
+for (const z of [22.6, -22.8]) { const y = G.home[0].p[1], w = [0, 0]; for (const [i, sg] of [[0, -1], [1, 1]]) { let run = 0; for (let x = 0.2; x < 9; x += 0.1) { if (!W.phys.sphere([sg * x, y + 0.7, z], 0.35)) { run += 0.1; w[i] = Math.max(w[i], run); } else run = 0; } } console.log('ช่องข้างตู้ z', z, 'ซ้าย', w[0].toFixed(1), 'ขวา', w[1].toFixed(1), 'ม.'); assert(Math.min(...w) > 0.8, 'ช่องแคบไป'); }
+console.log('ผ่านทั้งหมด');
