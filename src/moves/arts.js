@@ -41,9 +41,13 @@ export function lineAt(c, t) { const T = c.t, W = c.w, n = T.length; let i = 0, 
 /** ค่าน้าวสาย 0..1 ณ เวลา t */
 export function drawAt(c, t) { const T = c.t, D = c.dr; if (!D) return 0; if (T.length < 2) return D[0]; let i = 0; while (i < T.length - 2 && T[i + 1] <= t) i++; const k = Math.min(1, Math.max(0, (t - T[i]) / (T[i + 1] - T[i] || 1))); return D[i] + (D[i + 1] - D[i]) * k; }
 /** ชื่อคลิปทั้งหมดของชุดหนึ่ง: [ชื่อ, นิยาม] */
+/** ช่วงข้อมูลทั้งหมดในไฟล์ท่าตามลำดับที่บีบ: [ตำแหน่ง, จำนวนเฟรม, จำนวนแกน] */
+export function runsOf(j) { const o = []; for (const x of ['m', 'f']) for (const c of Object.values(j[x])) { for (const [, p, n, at] of c.ch) o.push([at, n, p === 'r' ? 4 : 3]); if (c.w != null) o.push([c.w, c.t.length, 6]); } return o; }
+/** คลายส่วนต่างซ้อน + แยกไบต์ กลับเป็นค่าเดิมทุกตัว */
+function unpack(j, B) { const N = B.length / 2, V = new Int16Array(N); let k = 0; for (const [at, n, d] of runsOf(j)) for (let e = 0; e < d; e++) for (let i = 0, p = 0, q = 0; i < n; i++) { const z = B[k] | (B[k++ + N] << 8), v = ((i > 1 ? 2 * p - q : p) + ((z >>> 1) ^ -(z & 1))) << 16 >> 16; V[at + i * d + e] = v; q = p; p = v; } return V; }
 /** ไฟล์ moves.bin → { m: ท่าร่างชาย, f: ท่าร่างหญิง } รูปแบบเดียวกับท่าใน .kit */
 export function readArts(buf) {
-  const dv = new DataView(buf); if (buf.byteLength < 12 || dv.getUint32(0, false) !== 0x4e4b4d56) throw new Error('ไฟล์ท่าต่อสู้เสีย'); const n = dv.getUint32(4, true), j = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 8, n))), V = new Int16Array(buf, 8 + n), o = {};
+  const dv = new DataView(buf); if (buf.byteLength < 12 || dv.getUint32(0, false) !== 0x4e4b4d56) throw new Error('ไฟล์ท่าต่อสู้เสีย'); const n = dv.getUint32(4, true), j = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 8, n))), V = j.pk ? unpack(j, new Uint8Array(buf, 8 + n)) : new Int16Array(buf, 8 + n), o = {};
   for (const x of ['m', 'f']) { o[x] = {}; for (const [k, c] of Object.entries(j[x])) { const T = Float32Array.from(c.t), one = Float32Array.of(0); o[x][k] = { dur: c.dur, art: 1, dr: c.dr || null, w: c.w == null ? null : Float32Array.from(V.subarray(c.w, c.w + T.length * 6), (v) => v / 4000), t: T, ch: c.ch.map(([node, p, cnt, at]) => { const s = p === 'r' ? 4 : 3, f = p === 'r' ? 32767 : 8000; return { node, path: p === 'r' ? 'rotation' : 'translation', times: cnt === 1 ? one : T, vals: Float32Array.from(V.subarray(at, at + cnt * s), (v) => v / f), step: false }; }) }; } }
   return o;
 }

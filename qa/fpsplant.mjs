@@ -5,9 +5,9 @@ import { loadLibrary } from '../src/game/library.js';
 import { dockScene } from '../src/fps/dock.js';
 import { Match } from '../src/fps/match.js';
 import { Particles } from '../src/engine/fx.js';
-import { cleanRules } from '../src/fps/data.js';
+import { cleanRules, SKILL } from '../src/fps/data.js';
 import { rng } from '../src/engine/math.js';
-const N = +process.argv[2] || 6, skill = +(process.argv[3] ?? 1); Math.random = rng(+process.argv[4] || 1);
+const N = +process.argv[2] || 6, skill = +(process.argv[3] ?? 1); Math.random = rng(+process.argv[4] || 1); if (process.env.HOLD) SKILL[skill].hold = +process.env.HOLD; // ลองค่าปรับสมดุลโดยไม่แก้ไฟล์
 const read = async (f) => { const b = fs.readFileSync(`web/assets/${f.includes('.') ? f : f + '.glb'}`); return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength); };
 const W = new World(), { guns } = await loadLibrary(W, null, read), J = JSON.stringify(dockScene()), D = (a, b) => Math.hypot(a[0] - b[0], a[2] - b[2]);
 let rounds = 0, plants = 0, ct = 0, live = 0, first = 0, fn = 0, near = 0, drops = 0, sweep = 0, boom = 0, def = 0; const why = {}, left = [], pt = [], score = [];

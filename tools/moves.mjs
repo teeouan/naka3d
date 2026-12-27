@@ -6,7 +6,7 @@ import { Animator } from '../src/engine/anim.js';
 import { bake, qBasis } from '../src/engine/pose.js';
 import { cross, norm, mad, dot, qMul, qConj, qRot, qNorm, sub } from '../src/engine/math.js';
 import { SETS } from '../src/show/sets.js';
-import { ARTS, HIT, GRIP, clipsOf } from '../src/moves/arts.js';
+import { ARTS, HIT, GRIP, clipsOf, runsOf } from '../src/moves/arts.js';
 import * as FS from '../src/moves/forms/sword.js';
 import * as FA from '../src/moves/forms/axe.js';
 import * as FH from '../src/moves/forms/hammer.js';
@@ -21,6 +21,8 @@ const OUT = 'web/assets/moves.bin', DUR = 0.7, FPS = 40, src = ['src/engine/pose
 /** ลายนิ้วมือของต้นฉบับ ใช้ดูว่าไฟล์ที่อบไว้เก่าหรือยัง */
 export const stamp = () => { const h = crypto.createHash('sha1'); for (const f of src) h.update(fs.readFileSync(f)); return h.digest('hex').slice(0, 12); };
 export const read = (f = OUT) => { const b = fs.readFileSync(f), n = b.readUInt32LE(4); return JSON.parse(b.subarray(8, 8 + n).toString()); };
+/** บีบแบบไม่เสียค่า: เก็บส่วนต่างของส่วนต่างทีละแกน แล้วแยกไบต์ล่างกับบน gzip จึงเล็กลงราว 40% */
+function squeeze(head, V) { const r = Buffer.alloc(V.length * 2); let k = 0; for (const [at, n, d] of runsOf(head)) for (let e = 0; e < d; e++) for (let i = 0, p = 0, q = 0; i < n; i++) { const v = V[at + i * d + e], x = (v - (i > 1 ? 2 * p - q : p)) << 16 >> 16, z = ((x << 1) ^ (x >> 15)) & 65535; r[k] = z & 255; r[k++ + V.length] = z >> 8; q = p; p = v; } if (k !== V.length) throw new Error('บีบท่าไม่ครบ'); return r; }
 const load = (n) => { const b = fs.readFileSync('web/assets/' + n + '.kit'); return new Kit(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength)); };
 function main() {
   const v = stamp(); if (!process.argv.includes('--force') && fs.existsSync(OUT) && read().v === v) { console.log('ท่าอาวุธเป็นรุ่นล่าสุดแล้ว', v); return; }
@@ -61,9 +63,9 @@ function main() {
       head[sex][name] = { dur: hold ? 1 : T.at(-1), t: T.map((t) => Math.round(t * 1e4) / 1e4), ch: L, ...(hold ? {} : { w: tk }), ...(w === 'bow' ? { dr: dr.map((c) => Math.round(c * 100) / 100) } : {}) };
     }
   }
-  let js = Buffer.from(JSON.stringify(head)); if (js.length % 2) js = Buffer.concat([js, Buffer.from(' ')]);
-  const body = new Int16Array(at); let o = 0; for (const a of vals) { body.set(a, o); o += a.length; }
-  const h = Buffer.alloc(8); h.write('NKMV', 0, 'latin1'); h.writeUInt32LE(js.length, 4); fs.writeFileSync(OUT, Buffer.concat([h, js, Buffer.from(body.buffer)]));
+  head.pk = 2; let js = Buffer.from(JSON.stringify(head)); if (js.length % 2) js = Buffer.concat([js, Buffer.from(' ')]);
+  const raw = new Int16Array(at); let o = 0; for (const a of vals) { raw.set(a, o); o += a.length; } const body = squeeze(head, raw);
+  const h = Buffer.alloc(8); h.write('NKMV', 0, 'latin1'); h.writeUInt32LE(js.length, 4); fs.writeFileSync(OUT, Buffer.concat([h, js, body]));
   console.log('อบท่าอาวุธ', Object.keys(head.m).length, 'ท่า x 2 ร่าง', (fs.statSync(OUT).size / 1024) | 0, 'KB', v);
 }
 if (process.argv[1]?.endsWith('moves.mjs')) main();

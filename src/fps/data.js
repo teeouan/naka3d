@@ -18,7 +18,7 @@ export const SHOP = [['ปืนพก', ['pistol', 'revolver']], ['ปืนห
 export const FUSE = 1.6, NADE = { dmg: 105, r: 7 }, SMOKE = { r: 3.2, t: 15 }, MAXCASH = 16000;
 export const RULE = { bomb: { n: 'วางระเบิด', win: 7, half: 6, freeze: 7, round: 105, fuse: 40, plant: 3, defuse: 8, kit: 4, over: 5, cash: 800 }, tdm: { n: 'ดวลทีม', limit: 40, time: 420, respawn: 3, freeze: 4, cash: 16000 } };
 // re เวลาตอบสนอง · er คลาดเล็ง · hold ตัวคูณเวลาตอบสนองของหน่วยที่ยืนคุมจุด (วัดด้วย qa/fpsbal.mjs 25/12/2026 หน่วยชนะ ง่าย 47% กลาง 34% ยาก 50% คลาดราว ±10-13 · ระดับกลางแก๊งยังได้เปรียบ และลด hold จาก 0.68 เป็น 0.45 ไม่ช่วย ต้องแก้ที่อื่น)
-export const SKILL = [{ n: 'ง่าย', re: 0.7, tr: 5, er: 4.8, bu: 0.5, fov: 0.4, hd: 0.04, hold: 0.3 }, { n: 'กลาง', re: 0.42, tr: 7.5, er: 2.8, bu: 0.75, fov: 0.2, hd: 0.15, hold: 0.45 }, { n: 'ยาก', re: 0.25, tr: 11, er: 1.6, bu: 1, fov: 0, hd: 0.38, hold: 0.95 }];
+export const SKILL = [{ n: 'ง่าย', re: 0.7, tr: 5, er: 4.8, bu: 0.5, fov: 0.4, hd: 0.04, hold: 0.3 }, { n: 'กลาง', re: 0.42, tr: 7.5, er: 2.8, bu: 0.75, fov: 0.2, hd: 0.15, hold: 0.45 }, { n: 'ยาก', re: 0.25, tr: 11, er: 1.6, bu: 1, fov: 0, hd: 0.38, hold: 0.4 }];
 export const NAMES = [['จ่าเข้ม', 'ดาบแดง', 'ผู้กองต้น', 'หมู่เอก', 'สารวัตรโจ'], ['ไอ้ตี๋', 'เปี๊ยก', 'หมาป่า', 'ไอ้โต้ง', 'จ่าเถื่อน']];
 export const EYE = [1.62, 1.12], TALL = [1.76, 1.26];
 const D = Math.PI / 180;
