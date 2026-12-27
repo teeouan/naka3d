@@ -1,0 +1,9 @@
+/* ลานลองสกิล */
+#sk{position:fixed;inset:0;z-index:20;pointer-events:none;color:#fff;font-size:16px}
+#sk .stx{position:absolute;left:calc(14px + var(--sl));top:14px;width:44px;height:44px;display:grid;place-content:center;border:0;border-radius:8px;background:#141a24d9;color:#fff;pointer-events:auto;cursor:pointer}
+#sk .skb{position:absolute;left:0;right:0;margin:0 auto;bottom:calc(16px + var(--sb));width:min(860px,calc(100vw - 28px));box-sizing:border-box;padding:10px 14px 12px;border-radius:10px;background:#141a24d9;pointer-events:auto}
+#sk .skh{display:flex;align-items:center;gap:8px;margin-bottom:8px}#sk .skt{flex:1;min-width:0}
+#sk .bt{min-height:44px;padding:0 12px;white-space:nowrap}#sk .bt[aria-pressed=true]{background:#2f8f7c;color:#fff}
+#sk .skl{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}#sk .skl .bt{padding:0 4px}
+@media (max-width:700px),(max-height:480px){#sk .skb{padding:8px 10px}#sk .skl{display:flex;overflow-x:auto;overscroll-behavior-x:contain;touch-action:pan-x;position:relative}#sk .skl .bt{flex:none;padding:0 12px}}
+@media (max-width:560px){#sk .skh{flex-wrap:wrap}#sk .skt{flex-basis:100%;text-align:center}#sk .skh .bt{flex:1}}

@@ -49,7 +49,7 @@ export class ClayPlay {
 export class ClayInput {
   constructor(app) {
     this.app = app; this.on = false; this.clear(); const c = app.canvas; let q = null;
-    addEventListener('keydown', (e) => { if (!this.on || e.repeat) return; if (e.code === 'Escape') app.stop(); else if (e.code === 'Space' && !e.target.matches?.('button')) { e.preventDefault(); app.G.shake(); } else if (e.code === 'KeyR') app.G.reset(); });
+    addEventListener('keydown', (e) => { if (!this.on || e.repeat) return; if (e.code === 'Escape') app.stop(); else if (e.code === 'Space' && !e.target.matches?.('button')) { e.preventDefault(); if (app.G.cast) app.G.cast(); else app.G.shake(); } else if (e.code === 'KeyR') app.G.reset?.(); });
     c.addEventListener('pointerdown', (e) => { if (this.on && !q) { q = { id: e.pointerId, x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, mv: false }; c.setPointerCapture?.(e.pointerId); } });
     c.addEventListener('pointermove', (e) => { if (!this.on || q?.id !== e.pointerId) return; if (!q.mv && Math.hypot(e.clientX - q.sx, e.clientY - q.sy) < 8) return; if (q.mv) { this.d[0] += e.clientX - q.x; this.d[1] += e.clientY - q.y; } q.mv = true; q.x = e.clientX; q.y = e.clientY; });
     c.addEventListener('pointerup', (e) => { if (q?.id !== e.pointerId) return; if (this.on && !q.mv) { const r = c.getBoundingClientRect(); this.t = [q.sx - r.left, q.sy - r.top, r.width, r.height, e.pointerType === 'mouse' ? 12 : 24]; } q = null; }); c.addEventListener('pointercancel', (e) => { if (q?.id === e.pointerId) q = null; });

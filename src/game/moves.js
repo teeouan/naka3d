@@ -1,8 +1,9 @@
 // คลังท่า: ท่าทุกชุดในเอนจิ้น + ท่าที่ผู้ใช้ทำเอง ใส่ให้ตัวละครโครงไหนก็ได้ (ย้ายโครงให้เองครั้งแรกที่ใช้)
-// ref = 'lib:p:ชื่อ' คน KayKit · 'lib:m:' 'lib:f:' ร่างสัดส่วนจริง · 'lib:a:' ท่าอาวุธ · 'own:ชื่อ' ท่าในไฟล์ของโมเดล · 'act:รหัส' ท่าที่ทำเอง
+// ref = 'lib:p:ชื่อ' คน KayKit · 'lib:m:' 'lib:f:' ร่างสัดส่วนจริง · 'lib:a:' ท่าอาวุธ · 'lib:g:' ท่าเดินที่สร้างจากสูตร · 'own:ชื่อ' ท่าในไฟล์ของโมเดล · 'act:รหัส' ท่าที่ทำเอง
 import { clipsOf, ARTS } from '../moves/arts.js';
 import { movesOf } from './cast.js';
 import { rigOf, retarget, bakeAct, cleanAct } from '../engine/rig.js';
+import { GAITS, gaitAct, gaitSpeed } from '../engine/gait.js';
 import { clamp } from '../engine/math.js';
 /** ช่องท่าประจำตัวที่เปลี่ยนได้ */
 export const SLOTS = { idle: 'ยืน', walk: 'เดิน', run: 'วิ่ง', sprint: 'วิ่งเร็ว', jump: 'กระโดด', roll: 'กลิ้งหลบ', a0: 'โจมตี 1', a1: 'โจมตี 2', a2: 'โจมตี 3', sp: 'ท่าไม้ตาย', hit: 'โดนตี', die: 'ล้ม', cheer: 'ดีใจ', taunt: 'ท้าทาย', talk: 'พูดคุย', stop: 'หยุดวิ่ง' };
@@ -13,14 +14,16 @@ const T = {
 };
 const ARM = { sword: 'ดาบ', axe: 'ขวาน', hammer: 'ค้อน', spear: 'หอก', bow: 'ธนู', axesh: 'ขวานคู่โล่', hamsh: 'ค้อนคู่โล่', swordsh: 'ดาบคู่โล่', fist: 'มือเปล่า' }, ARTN = { cross: 'หมัดตรง', high: 'เตะสูง', flip: 'ตีลังกาเตะ', drop: 'ทิ้งส้น', brake: 'เบรกหยุดวิ่ง', idle: 'ยืนเตรียม', hit0: 'ตี 1', hit1: 'ตี 2', hit2: 'ตี 3', hit3: 'ตี 4', cleave: 'กวาดล้าง', smite: 'ฟาดหนัก', stab: 'แทง', perfect: 'ปิดฉาก', leap: 'กระโดดฟาด', slam: 'ทุบปฐพี', quake: 'แผ่นดินไหว', bell: 'ระฆัง', cry: 'คำราม', multi: 'ยิงกระจาย', pierce: 'ยิงทะลุ', snipe: 'เล็งยิง', rain: 'ยิงขึ้นฟ้า', cut1: 'ตี 1', cut3: 'ตี 3', cut4: 'ตี 4', whirl: 'รัวอาวุธ', iai: 'ชักดาบ', wave: 'คลื่นดาบ', needle: 'แทงรัว', hurl: 'ขว้างขวาน', hook: 'เกี่ยวลาก', charge: 'กระแทกไหล่', uplift: 'เสยฟ้า', aftershock: 'ตอกสามครั้ง', ram: 'กระทุ้ง', javelin: 'พุ่งหอก', lunge: 'พุ่งแทง', vault: 'ค้ำหอกเตะ', backshot: 'ถอยยิง', volley: 'ยิงรัว', blastarrow: 'ศรระเบิด' };
 const LOOP = /Idle|^Walk|Walking|^Run|Running|Sprint|Fly|Hover|Fall|CrWalk|ZWalk|Dance|Sit|Lie|Kneel|Ride|Spellcasting|^Cast$|Block$|Aim|\.(idle|whirl)$/;
-export const loops = (ref) => LOOP.test(ref.split(':').at(-1));
+export const loops = (ref) => ref.startsWith('lib:g:') || LOOP.test(ref.split(':').at(-1));
 /** ตารางท่าทั้งหมดในคลัง [{ ref, label, group }] */
-export const LIB = (() => { const o = []; for (const s of ['m', 'p']) for (const g in T[s]) for (const [k, l] of Object.entries(T[s][g])) o.push({ ref: `lib:${s}:${k}`, label: l, group: G[g] }); for (const a in ARM) for (const [n] of clipsOf(a)) { const k = n.split('.')[1]; if (ARTN[k]) o.push({ ref: `lib:a:${n}`, label: `${ARM[a]} ${ARTN[k]}`, group: G.arm }); } return o; })();
+export const LIB = (() => { const o = []; for (const s of ['m', 'p']) for (const g in T[s]) for (const [k, l] of Object.entries(T[s][g])) o.push({ ref: `lib:${s}:${k}`, label: l, group: G[g] }); for (const k in GAITS) o.push({ ref: `lib:g:${k}`, label: k === 'jog' ? GAITS[k][0] : `เดิน ${GAITS[k][0]}`, group: G.move }); for (const a in ARM) for (const [n] of clipsOf(a)) { const k = n.split('.')[1]; if (ARTN[k]) o.push({ ref: `lib:a:${n}`, label: `${ARM[a]} ${ARTN[k]}`, group: G.arm }); } return o; })();
 const BY = new Map(LIB.map((x) => [x.ref, x]));
 const ID = /^[\w-]{1,24}$/;
 export const newActId = () => Math.random().toString(36).slice(2, 10).padEnd(8, '0');
 /** ตรวจท่าทั้งชุดในไฟล์ฉาก */
 export function cleanActs(o) { const r = {}; if (o && typeof o === 'object') for (const k of Object.keys(o).slice(0, 80)) { const a = ID.test(k) ? cleanAct(o[k]) : null; if (a) r[k] = a; } return r; }
+/** ความเร็วจริงของท่าเดิน (ม./วิ ที่สเกล 1) เท้าจะไม่ไถลเมื่อเล่นตามนี้ */
+const paceOf = (g, dur, model) => gaitSpeed({ ...g, time: dur }, rigOf(model).leg * (model.scale || 1));
 let uid = 0; const OWN = new WeakMap(), body = (m) => { let l = OWN.get(m.clips); if (!l) OWN.set(m.clips, (l = [])); let i = l.indexOf(m); if (i < 0) i = l.push(m) - 1; return i ? '#' + i : ''; }, UID = new WeakMap(), HUMAN = { idle: 'Idle', walk: 'Walk', run: 'Run', sprint: 'Sprint', jump: 'Jump', fall: 'Fall', land: 'Land', roll: 'Roll', hit: 'Hit', die: 'Die', cheer: 'Cheer', taunt: 'Fold', sit: 'Kneel', lie: 'Lie', talk: 'Talk', pick: 'Pick', use: 'Use', cast: 'Cast', block: 'Block', blockHit: 'BlockHit' };
 export class MoveLib {
   constructor(W) { this.W = W; }
@@ -31,15 +34,15 @@ export class MoveLib {
   /** ชื่อคลิปใน model.clips ที่พร้อมเล่น หรือ null ถ้าใส่ท่านี้กับโครงนี้ไม่ได้ */
   clip(model, ref) {
     if (!model?.skin || typeof ref !== 'string') return null; const C = model.clips; if (ref.startsWith('own:')) return Object.hasOwn(C, ref.slice(4)) ? ref.slice(4) : null;
-    if (ref.startsWith('act:')) { const a = this.W.acts[ref.slice(4)]; if (!a) return null; if (!UID.has(a)) UID.set(a, ++uid); const b = body(model), n = `~${ref}:${UID.get(a)}${b}`; if (C[n]) return n; const c = bakeAct(model, a); if (!c) return null; for (const k in C) if (k.startsWith(`~${ref}:`) && (k.split('#')[1] || '') === b.slice(1)) delete C[k]; c.hit = a.hit / Math.max(c.dur, 0.05); c.loop = a.loop; C[n] = c; return n; }
-    const n = '~' + ref + body(model); if (C[n]) return n; const o = this.origin(ref), R = rigOf(model); if (!o || !R) return null; if (rigOf(o.model).names === R.names && C[o.k]) return o.k; const c = retarget(o.model, o.clip, model); if (!c) return null; C[n] = c === o.clip ? { dur: c.dur, ch: c.ch } : c; C[n].loop = loops(ref); const [, w, a] = /^lib:a:(\w+)\.(\w+)$/.exec(ref) || [], d = w && ARTS[w][a]; if (d?.h) C[n].hit = d.h; if (d?.slam) C[n].slam = 1; return n;
+    if (ref.startsWith('act:')) { const a = this.W.acts[ref.slice(4)]; if (!a) return null; if (!UID.has(a)) UID.set(a, ++uid); const b = body(model), n = `~${ref}:${UID.get(a)}${b}`; if (C[n]) return n; const c = bakeAct(model, a); if (!c) return null; for (const k in C) if (k.startsWith(`~${ref}:`) && (k.split('#')[1] || '') === b.slice(1)) delete C[k]; c.hit = a.hit / Math.max(c.dur, 0.05); c.loop = a.loop; if (a.gait) c.pace = paceOf(a.gait, c.dur, model); C[n] = c; return n; }
+    const n = '~' + ref + body(model); if (C[n]) return n; const gk = /^lib:g:(\w+)$/.exec(ref)?.[1]; if (gk) { const R = Object.hasOwn(GAITS, gk) && rigOf(model); if (!R) return null; const a = gaitAct({ kind: gk }, R), c = bakeAct(model, a); c.loop = true; c.pace = paceOf(a.gait, c.dur, model); C[n] = c; return n; } const o = this.origin(ref), R = rigOf(model); if (!o || !R) return null; if (rigOf(o.model).names === R.names && C[o.k]) return o.k; const c = retarget(o.model, o.clip, model); if (!c) return null; C[n] = c === o.clip ? { dur: c.dur, ch: c.ch } : c; C[n].loop = loops(ref); const [, w, a] = /^lib:a:(\w+)\.(\w+)$/.exec(ref) || [], d = w && ARTS[w][a]; if (d?.h) C[n].hit = d.h; if (d?.slam) C[n].slam = 1; return n;
   }
   /** ใส่ท่าประจำตัวทับตารางท่าปกติ */
   moves(c, model) {
     const few = c?.own && rigOf(model) && Object.keys(model.clips).filter((k) => k[0] !== '~').length < 3; let m;
     if (few) { const f = (k) => this.clip(model, 'lib:m:' + k), h = Object.fromEntries(Object.entries(HUMAN).map(([k, v]) => [k, f(v)])); m = { ...h, spawn: null, stop: this.clip(model, 'lib:a:fist.brake') || h.idle, kind: 'power', shield: false, combo: [[f('Jab'), 0.36, 1, 2], [f('Cross'), 0.42, 1, 2.1], [f('Hook'), 0.46, 2, 2.2]], sp: [f('Slam'), 0.95, 4, 3.4, -1, 'slam'] }; } else { m = movesOf(c, model); if (m.pace || m.lib) { for (const k in m) if (typeof m[k] === 'string' && m[k].startsWith('lib:')) m[k] = this.clip(model, m[k]) || m.idle; const use = (a) => { if (!a?.[0].startsWith('lib:')) return a; const n = this.clip(model, a[0]) || m.idle, q = model.clips[n]; return [n, clamp(q.dur, 0.25, 2.5), a[2], a[3], a[4], a[5], clamp((q.hit ?? 0.42) / 0.92, 0.05, 0.9)]; }; m.combo = m.combo.map(use); m.sp = use(m.sp); } }
     if (!c?.mv) return m; m = { ...m, combo: [...m.combo] };
-    for (const [k, ref] of Object.entries(c.mv)) { const n = this.clip(model, ref); if (!n) continue; if (!/^(a\d|sp)$/.test(k)) { m[k] = n; continue; } const q = model.clips[n], d = clamp(q.dur, 0.25, 2.5), i = +k[1], old = k === 'sp' ? m.sp || [n, d, 3, 2.6, 0] : m.combo[i] || m.combo.at(-1), e = [n, d, old[2], old[3] ?? 2.15, old[4] ?? 0.25, q.slam ? 'slam' : old[5], clamp((q.hit ?? 0.42) / 0.92, 0.05, 0.9)]; if (k === 'sp') m.sp = e; else { while (m.combo.length < i) m.combo.push(m.combo.at(-1)); m.combo[i] = e; } }
+    for (const [k, ref] of Object.entries(c.mv)) { const n = this.clip(model, ref); if (!n) continue; if (!/^(a\d|sp)$/.test(k)) { m[k] = n; const pi = ['walk', 'run', 'sprint'].indexOf(k), pv = model.clips[n].pace; if (pi >= 0 && pv) { m.pace = [...(m.pace || [1.55, 4.6, 6.2])]; m.pace[pi] = pv; } continue; } const q = model.clips[n], d = clamp(q.dur, 0.25, 2.5), i = +k[1], old = k === 'sp' ? m.sp || [n, d, 3, 2.6, 0] : m.combo[i] || m.combo.at(-1), e = [n, d, old[2], old[3] ?? 2.15, old[4] ?? 0.25, q.slam ? 'slam' : old[5], clamp((q.hit ?? 0.42) / 0.92, 0.05, 0.9)]; if (k === 'sp') m.sp = e; else { while (m.combo.length < i) m.combo.push(m.combo.at(-1)); m.combo[i] = e; } }
     return m;
   }
   /** ท่าที่ตัวละครนี้ใช้ได้ จัดกลุ่ม: [[ชื่อกลุ่ม, [{ ref, label }]]] */
