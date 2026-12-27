@@ -1,0 +1,24 @@
+{
+  "name": "naka3d",
+  "private": true,
+  "type": "module",
+  "version": "0.1.0",
+  "description": "WebGL2 3D game engine with an in-browser editor, written from scratch",
+  "license": "MIT",
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "start": "node server.mjs 8964",
+    "test": "node qa/all.mjs",
+    "pack": "node tools/pack.mjs"
+  },
+  "devDependencies": {
+    "@fontsource/chakra-petch": "^5",
+    "@fontsource/ibm-plex-sans-thai": "^5",
+    "@gltf-transform/core": "^4",
+    "@gltf-transform/extensions": "^4",
+    "@gltf-transform/functions": "^4",
+    "esbuild": "^0.25.0",
+    "playwright-core": "^1.50.0",
+    "sharp": "^0.34.0"
+  }
+}

@@ -1,0 +1,9 @@
+/* โชว์ท่า */
+#sw{position:fixed;inset:0;z-index:20;pointer-events:none;color:#fff;font-size:16px}
+#sw .stx{position:absolute;left:calc(14px + var(--sl));top:14px;width:44px;height:44px;display:grid;place-content:center;border:0;border-radius:8px;background:#141a24d9;color:#fff;pointer-events:auto;cursor:pointer}
+#sw .sbr{position:absolute;left:0;right:0;margin:0 auto;bottom:calc(16px + var(--sb));width:min(620px,calc(100vw - 28px));background:#141a24d9;border-radius:10px;padding:10px 14px 12px;pointer-events:auto;box-sizing:border-box}
+#sw .swp{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-bottom:6px}#sw .swp .bt{min-height:44px;padding:0 4px;white-space:nowrap}#sw .swp .bt[aria-pressed=true]{background:#2f8f7c;color:#fff}
+#sw .srg{display:flex;align-items:center;gap:12px}#sw .srg input{flex:1;min-width:0;height:28px;accent-color:#5fd6bd}#sw .sts{min-width:66px;text-align:right;font-variant-numeric:tabular-nums}
+#sw .sbt{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:8px}#sw .sbt .bt{min-height:44px;padding:0 6px;white-space:nowrap}
+@media (max-height:480px) and (orientation:landscape){#sw .sbr{bottom:calc(8px + var(--sb));padding:4px 12px 8px}#sw .sbt{margin-top:2px}#sw .swp{position:fixed;right:calc(12px + var(--sl));top:12px;width:76px;margin:0;grid-template-columns:1fr}}
+@media (max-width:560px){#sw .sbt{grid-template-columns:repeat(2,minmax(0,1fr))}#sw .sbt .cb{grid-column:1/-1}}

@@ -1,0 +1,8 @@
+node_modules/
+dist/
+dist.tmp/
+out/
+qa/shots/
+assets-src/
+*.log
+.env*

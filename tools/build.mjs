@@ -1,0 +1,6 @@
+import fs from 'fs'; import crypto from 'crypto'; import { build } from 'esbuild';
+import { execFileSync } from 'child_process'; execFileSync('node', ['tools/moves.mjs'], { stdio: 'inherit' });
+const D = 'dist.tmp'; fs.rmSync(D, { recursive: true, force: true }); fs.cpSync('web', D, { recursive: true });
+await build({ entryPoints: ['src/main.js'], bundle: true, minify: true, format: 'esm', target: 'es2022', outfile: D + '/game.js', define: {} });
+const h = crypto.createHash('sha1'), walk = (d) => fs.readdirSync(d, { withFileTypes: true }).sort((a, b) => (a.name < b.name ? -1 : 1)).forEach((e) => (e.isDirectory() ? walk(d + '/' + e.name) : h.update(fs.readFileSync(d + '/' + e.name)))); walk(D); const v = h.digest('hex').slice(0, 10);
+fs.writeFileSync(D + '/index.html', fs.readFileSync(D + '/index.html', 'utf8').replaceAll('__V__', v)); for (const f of ['style.css']) fs.writeFileSync(D + '/' + f, fs.readFileSync(D + '/' + f, 'utf8').replace(/url\((assets\/[^)]+)\)/g, `url($1?v=${v})`)); fs.writeFileSync(D + '/version.json', JSON.stringify({ v })); fs.rmSync('dist', { recursive: true, force: true }); fs.renameSync(D, 'dist'); console.log('build', v, (fs.statSync('dist/game.js').size / 1024) | 0, 'KB');
