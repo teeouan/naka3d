@@ -64,4 +64,4 @@ export class World {
   setEnv(v = {}) { const o = { ...ENV }; for (const k in o) o[k] = num(v[k], ENV[k], 0, k === 'hour' ? 24 : 3); this.env = o; }
   load(o) { if (!o || o.naka !== 1 || !Array.isArray(o.ents) || !o.terrain) throw new Error('ไฟล์นี้ไม่ใช่ฉากของนาคาเอนจิ้น'); if (o.ents.length > 5000) throw new Error('ฉากมีวัตถุเกิน 5,000 ชิ้น'); const t = new Terrain().load(o.terrain); this.terrain = t; this.name = String(o.name || 'ฉากที่นำเข้า').slice(0, 60); this.rules = cleanRules(o.rules); this.setEnv(o.env); this.acts = cleanActs(o.acts); this.setEnts(o.ents); }
 }
-export const ENV = { hour: 16.4, clouds: 0.5, fog: 1, wind: 1, exposure: 1, cycle: 0, paint: 0, pixel: 0, rain: 0 };
+export const ENV = { hour: 16.4, clouds: 0.5, fog: 1, wind: 1, exposure: 1, cycle: 0, paint: 0, pixel: 0, rain: 0, side: 0 };

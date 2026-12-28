@@ -14,9 +14,12 @@ import { loadCraft } from '../craft/gear.js';
 import { readAnime } from '../anime/pilot.js';
 import { makeFoes, makeNest } from '../horde/models.js';
 import { Alive, isAlive } from '../engine/alive.js';
+import { strands } from '../engine/strand.js';
 import { Cast, PRESETS, MONS, ANIME, SCULPT, cleanChar, playerBase, boneBase } from './cast.js';
 
 export const GROUPS = { game: 'ตัวเกม', cast: 'ตัวละคร', mech: 'กลไก', build: 'อาคาร', wall: 'กำแพง พื้น', prop: 'ของใช้', nature: 'ธรรมชาติ', town: 'ท่าเรือ', arena: 'สนามยิง', shape: 'รูปทรง', mine: 'ของฉัน' };
+/** ลายผิวของตัวละครปั้น ตามชื่อวัสดุ (เลขเดียวกับ uFab ใน shaders.js) */
+const FAB = { ผ้า: 1, หมวก: 1, โลหะ: 2, ทอง: 2, หนัง: 3, ฝักดาบ: 3, ผม: 4, ไม้: 5, ใบมีด: 6, ใบหอก: 6, ใบดาบ: 6 };
 const WARM = { c: '#ff9a3c', i: 14, r: 9 };
 // ชื่อในไฟล์ → [ชื่อไทย, กลุ่ม, ขนาด, ตัวเลือก]
 const LAND = {
@@ -61,7 +64,7 @@ export async function loadLibrary(W, R, fetchBuf, onStep) {
   await kit(bufs[0], LAND); await kit(bufs[1], KEEP); await kit(bufs[2], DUSK);
   const kits = { people: new Kit(bufs[3]) }; Object.keys(MONS).forEach((k, i) => { kits[k] = new Kit(bufs[4 + i]); }); kits.sup_m = new Kit(bufs[files.indexOf('sup_m.kit')]); kits.sup_f = new Kit(bufs[files.indexOf('sup_f.kit')]); kits.sup_f.borrow(kits.sup_m); if (R) await Promise.all(Object.values(kits).map(async (k) => { const b = k.image(); if (b) k.map = await R.picture(b); const l = k.pics(); if (l.length) { k.tx = {}; await Promise.all(l.map(async ([n, d]) => { k.tx[n] = await (n.startsWith('z_') ? R.zones(d) : R.picture(d)); })); } })); const cast = (W.cast = Object.assign(new Cast(kits, R), { arts: readArts(bufs[files.indexOf('moves.bin')]), anime: {} })), mk = (c) => { const m = cast.model(cleanChar(c)); m.keep = true; return m; };
   for (const k of Object.keys(ANIME)) { const m = (cast.anime[k] = readAnime(bufs[files.indexOf(k + '.bin')])); m.keep = true; await up(m); if (R) { m.anime.tx = {}; await Promise.all(Object.entries(m.anime.img).map(async ([n, d]) => { m.anime.tx[n] = await R.sheet(d); })); } }
-  for (const k of Object.keys(SCULPT)) { const m = (cast.anime[k] = buildModels(parseGLB(bufs[files.indexOf(k)]))); m.keep = true; for (const p of m.geo.parts) if (/^(ผม|ผิว|ตา|หมวก)$/.test(p.mat.name)) p.seen = true; if (SCULPT[k][2]) m.grip = SCULPT[k][2]; m.legs = SCULPT[k][3] || 1; if (isAlive(m)) m.extra = (a) => new Alive(m, a); await up(m); } // ผมและผิวไม่ทอดเงา ไม่งั้นหน้าเป็นปื้นดำ
+  for (const k of Object.keys(SCULPT)) { const m = (cast.anime[k] = buildModels(parseGLB(bufs[files.indexOf(k)]))); m.keep = true; for (const p of m.geo.parts) { p.mat.fab = FAB[p.mat.name] || 0; if (/^(ผม|ผิว|ตา|หมวก)$/.test(p.mat.name)) p.seen = true; } strands(m); if (SCULPT[k][2]) m.grip = SCULPT[k][2]; m.legs = SCULPT[k][3] || 1; if (isAlive(m)) m.extra = (a) => new Alive(m, a); await up(m); } // ผมและผิวไม่ทอดเงา ไม่งั้นหน้าเป็นปื้นดำ
   W.def('start', { label: 'จุดเริ่มเล่น', group: 'game', model: mk(playerBase), role: 'start', idle: 'Idle', col: 'none', char: playerBase, hp: 5 }); W.def('skeleton', { label: 'โครงกระดูก', group: 'game', model: mk(boneBase), role: 'enemy', idle: 'Idle_Combat', col: 'none', char: boneBase }); W.def('char', { label: 'ตัวละคร', group: 'none', model: mk(PRESETS.villager[2]), role: 'npc', idle: 'Idle', col: 'none', char: PRESETS.villager[2] });
   await loadRally(W, up);
   W.def('spike', { label: 'หนามผลึก', group: 'none', model: await up(lathe([[0.3, 0], [0.24, 0.45], [0, 1]], 5)), role: 'deco', col: 'none', tint: '#26406e', metal: 0.35, rough: 0.16 });

@@ -65,18 +65,43 @@ mat4 model(){
   return iM;
 #endif
 }`;
+// ลายผิวจากสูตร ยึดกับพิกัดก่อนขยับกระดูก ลายจึงติดผิวไปด้วยและไม่ต้องมีไฟล์ภาพ
+// uFab: 1 ผ้า 2 โลหะ 3 หนัง 4 ผม 5 ไม้ 6 ใบมีด · ลายเล็กกว่าพิกเซลจางหายเอง ไม่ระยิบ
+const FAB = `
+#if defined(SKIN)&&!defined(LITE)
+in vec3 vK; uniform vec2 uFab; // x ชนิด y ความแรง
+vec4 tri(vec3 p,vec3 w,vec2 s){ return texture(uNoise,p.zy*s)*w.x+texture(uNoise,p.xz*s)*w.y+texture(uNoise,p.xy*s)*w.z; }
+float twill(vec2 p){ return sin(p.x*1500.)*sin(p.y*1500.); }
+void fabric(inout vec3 N,inout vec3 c,inout float rough,vec3 P,vec3 L,vec3 K,vec2 U){
+  vec3 w=pow(abs(normalize(K)),vec3(4.)); w/=w.x+w.y+w.z; float px=max(length(dFdx(L)),length(dFdy(L))),h=0.,m; vec3 c0=c; float r0=rough;
+  if(uFab.x<1.5){ vec4 a=tri(L,w,vec2(1.7)); float fine=1.-smoothstep(.0006,.0015,px),v=(twill(L.zy)*w.x+twill(L.xz)*w.y+twill(L.xy)*w.z)*fine; float q=1.-.6*smoothstep(.25,.7,dot(c,vec3(.3,.6,.1))); m=a.r-.5; c*=1.+(m*.1+(a.b-.5)*.05+v*.05)*q; rough=clamp(rough+m*.08,.5,1.); h=(a.g-.5)*.0009*q; }
+  else if(uFab.x<2.5||uFab.x>5.5){ float e=uFab.x>5.5?.3:1.; vec4 a=tri(L,w,vec2(1.4)),b=tri(L,w,vec2(1.3,19.)); float s=smoothstep(.74,.88,b.b)*(1.-smoothstep(.0012,.0035,px)); m=a.r-.5; c*=1.+(m*.1-s*.05)*e; rough=clamp(rough+(m*.16+s*.05)*e,.12,.9); }
+  else if(uFab.x<3.5){ vec4 a=tri(L,w,vec2(2.4)),b=tri(L,w,vec2(15.)); float fine=1.-smoothstep(.0009,.0026,px),g=smoothstep(.34,.58,b.g); m=a.r-.5; c*=1.+m*.2+(g-.7)*.055*fine+smoothstep(.6,.78,a.g)*.07; rough=clamp(rough-m*.2+(1.-g)*.1*fine,.3,1.); h=g*.00007*fine; }
+  else if(uFab.x<4.5){ vec4 a=texture(uNoise,vec2(U.x*4.4,U.y*.13)),b=texture(uNoise,vec2(U.x*13.,U.y*.21)); float fine=1.-smoothstep(.0018,.005,px); m=(a.b-.5)*mix(.5,1.,fine)+(b.b-.5)*.6*fine; c*=1.+m*.3; rough=clamp(rough-m*.2,.3,1.); }
+  else { vec4 a=tri(L,w,vec2(7.,.7)),b=tri(L,w,vec2(1.9)); m=a.g-.5; c*=1.+m*.32+(b.r-.5)*.16; rough=clamp(rough+m*.16,.4,1.); }
+  vec3 dx=dFdx(P),dy=dFdy(P),r1=cross(dy,N),r2=cross(N,dx); float D=dot(dx,r1); vec3 g=sign(D)*(dFdx(h)*r1+dFdy(h)*r2); N=normalize(abs(D)*N-g*uFab.y); c=mix(c0,c,uFab.y); rough=mix(r0,rough,uFab.y);
+}
+#endif
+`;
 export const model = (skin) => {
   const D = skin ? '#define SKIN\n' : '';
   return [HEAD + D + VMODEL + `
 uniform float uSway,uLeaf; uniform vec2 uGrow; out vec3 vP,vN; out vec2 vUV; out vec4 vC,vT; out vec3 vB,vL;
+#if defined(SKIN)&&!defined(LITE)
+out vec3 vK;
+#endif
 void main(){ mat4 M=model(); vec4 p=M*vec4(beast(aP,aN),1.); vec3 a=M[0].xyz,b=M[1].xyz,c=M[2].xyz;
   if(uSway>0.){ float h=max(p.y-M[3].y,0.); p.xz+=vec2(sin(uCam.w*1.3+M[3].x*.7+p.y*.4),cos(uCam.w*1.1+M[3].z*.6))*h*h*uSway; if(uLeaf>1.5) p.xyz+=vec3(sin(uCam.w*2.6+p.x*2.1+p.y),cos(uCam.w*3.1+p.z*2.3)*.6,cos(uCam.w*2.2+p.z*1.9))*aC.a*.03*uMisc.z; }
   vN=mat3(M)*(aN/vec3(dot(a,a),dot(b,b),dot(c,c))); vUV=aUV;
   if(uLeaf>2.5&&aC.a>.05){ // ใบสีน้ำ: เลือกสีทั้งใบจากทิศแสงกับความลึก แล้วกางแผ่นใบให้หันหากล้องพอประมาณ
     vec3 n=normalize(vN),e=normalize(uCam.xyz-p.xyz); float q=aUV.y; vUV.x=(dot(n,uSunD.xyz)*.5+.5)*.74+aUV.x*.26+(aC.a>.9?(q-.5)*.07:-.1);
     vec3 f=normalize(mix(n,e,.62)+(vec3(fract(q*17.3),fract(q*41.7),fract(q*73.1))-.5)*.9),s=normalize(cross(f,vec3(.31,.9,.3))),t=cross(f,s); float w=aC.z+sin(uCam.w*1.9+q*40.+p.x*.6)*.22*uMisc.z,k=length(a)*uGrow.x; vec2 c=mat2(cos(w),sin(w),-sin(w),cos(w))*aC.xy*k; p.xyz+=s*c.x+t*c.y; }
-  vP=p.xyz; vC=aC; vT=iT; vB=iB; vL=aP; gl_Position=uVP*p; }`,
-  HEAD + LIGHT + `
+  vP=p.xyz; vC=aC; vT=iT; vB=iB; vL=aP;
+#if defined(SKIN)&&!defined(LITE)
+  vK=aN;
+#endif
+  gl_Position=uVP*p; }`,
+  HEAD + D + LIGHT + FAB + `
 in vec3 vP,vN,vB,vL; in vec2 vUV; in vec4 vC,vT; out vec4 o;
 uniform vec4 uBase; uniform vec4 uMat; uniform vec3 uEm; uniform sampler2D uMap,uNM,uMR; uniform vec3 uHas,uPal[4],uAir,uDusk; uniform vec2 uGrow; uniform float uExp; uniform float uTile,uLeaf,uClay;
 void main(){
@@ -91,7 +116,11 @@ void main(){
   if(uHas.y>.5){ vec3 px=dFdx(vP),py=dFdy(vP); vec2 ux=dFdx(uv),uy=dFdy(uv); vec3 T=normalize(px*uy.y-py*ux.y+1e-6),B=normalize(cross(N,T)); vec3 n=texture(uNM,uv).xyz*2.-1.; n.xy*=uMat.w; N=normalize(T*n.x+B*n.y+N*n.z); }
   // ผิวดินน้ำมัน: รอยบุบจากนิ้ว ผิวด้านไม่เท่ากัน
   float cl=0.; if(uClay>0.){ vec3 q=vL*.42; vec2 a=q.xy+q.z*vec2(.61,.43),b=q.yz+q.x*vec2(.47,.71)+.31,c=q.zx+q.y*vec2(.69,.52)+.67; vec3 k=vec3(texture(uNoise,a).g,texture(uNoise,b).g,texture(uNoise,c).g)-.5,f=vec3(texture(uNoise,b*3.1).b,texture(uNoise,c*3.1).b,texture(uNoise,a*3.1).b)-.5; N=normalize(N+(k*.42+f*.16)*uClay); cl=(k.x+k.y+k.z)*.33; }
-  float metal=uMat.x,rough=uMat.y; if(sg>.5){ float k=sg*2.-1.; metal=mix(metal,.62,k); rough=mix(rough,.34,k); } if(uHas.z>.5){ vec4 q=texture(uMR,uv); rough*=q.g; metal*=q.b; } if(vB.x>=0.) metal=vB.x; if(vB.y>=0.) rough=vB.y;
+  float metal=uMat.x,rough=uMat.y;
+#if defined(SKIN)&&!defined(LITE)
+  if(uFab.x>.5) fabric(N,t.rgb,rough,vP,vL,vK,vUV);
+#endif
+  if(sg>.5){ float k=sg*2.-1.; metal=mix(metal,.62,k); rough=mix(rough,.34,k); } if(uHas.z>.5){ vec4 q=texture(uMR,uv); rough*=q.g; metal*=q.b; } if(vB.x>=0.) metal=vB.x; if(vB.y>=0.) rough=vB.y;
   if(uTile>0.){ float m=texture(uNoise,uv*.083).r*.6+texture(uNoise,uv*.29).g*.4; t.rgb*=mix(.74,1.16,m); rough=clamp(rough+(m-.5)*.22,.05,1.); }
 #ifndef LITE
   { vec3 a=dFdx(N),b=dFdy(N); rough=sqrt(sqrt(min(1.,pow(rough,4.)+min((dot(a,a)+dot(b,b))*.25,.12)))); }
