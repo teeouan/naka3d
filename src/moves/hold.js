@@ -31,3 +31,26 @@ export function holdJump(R, { up, air, land }) {
 }
 /** ระยะห่างน้อยสุดของอาวุธจากตัวและพื้นตลอดท่า (หน่วยความยาวขา) ใช้ในเทสต์ */
 export function clearance(R, act) { const b = base(R); if (!b) return 9; const flr = -(R.model.lift || 0) / (R.model.scale || 1) / R.leg; return Math.min(...act.keys.map((k) => rate(R, [frame(R, k)], norm(qRot(k.q.slR, b.b0)), b.far, b.back, flr)[1])); }
+/** หมุนทิศ a ไปหา b ตามสัดส่วน u */
+const slerpDir = (a, b, u) => qRot(slerp(ID, between(a, b), u), a);
+/** ระยะห่างน้อยสุดของอาวุธทิศ d ในเฟรมเดียว = rate(R, [f], …)[1] แต่คิดด้วยตัวเลขล้วน เพราะถูกเรียกหลักหมื่นครั้งต่อคลิป */
+function roomAt(f, d, far, back, flr) {
+  const S = (f.seg ||= [[f.hips, f.neck, 0.2], ...f.legs.map(([a, b]) => [a, b, 0.11])].map(([a, b, r]) => { const x = b[0] - a[0], y = b[1] - a[1], z = b[2] - a[2]; return [a[0], a[1], a[2], x, y, z, x * x + y * y + z * z || 1, r]; })), h = f.hand, e = f.head; let room = 9;
+  for (let i = 0; i <= 7; i++) { const s = -back + (far + back) * i / 7; if (Math.abs(s) < 0.16) continue; const x = h[0] + d[0] * s, y = h[1] + d[1] * s, z = h[2] + d[2] * s; let g = Math.min(y - flr - 0.04, Math.sqrt((x - e[0]) ** 2 + (y - e[1]) ** 2 + (z - e[2]) ** 2) - 0.24);
+    for (const q of S) { const a = x - q[0], b = y - q[1], c = z - q[2]; let t = (a * q[3] + b * q[4] + c * q[5]) / q[6]; t = t < 0 ? 0 : t > 1 ? 1 : t; const u = a - q[3] * t, v = b - q[4] * t, w = c - q[5] * t, m = Math.sqrt(u * u + v * v + w * w) - q[7]; if (m < g) g = m; } if (g < room) room = g; } return room;
+}
+let NEAR = null;
+/** ท่าสำเร็จรูปจากที่อื่น: เบนอาวุธเฉพาะช่วงที่จะทะลุตัวหรือพื้น หาเส้นทางที่ใกล้ท่าเดิมและลื่นที่สุดทั้งคลิป จังหวะฟันจึงยังอยู่ · K = ท่ากลางรายเฟรม */
+export function holdClear(R, K, loop) {
+  const b = base(R); if (!b || K.length < 2) return K; const flr = -(R.model.lift || 0) / (R.model.scale || 1) / R.leg, F = K.map((k) => frame(R, k)), V = K.map((k) => norm(qRot(k.q.slR, b.b0))), room = V.map((v, i) => roomAt(F[i], v, b.far, b.back, flr)); if (Math.min(...room) > 0) return K;
+  NEAR ||= DIRS.map((d) => DIRS.map((e, i) => [i, dot(d, e)]).filter((x) => x[1] > 0.8).map(([i, c]) => [i, Math.acos(Math.min(1, c)) ** 2]));
+  const N = DIRS.length, step = Math.max(1, Math.round(K.length / 60)), T = []; for (let i = 0; i < K.length; i += step) T.push(i); if (T.at(-1) !== K.length - 1) T.push(K.length - 1);
+  const C = T.map((i) => Float64Array.from(DIRS, (d) => { const g = roomAt(F[i], d, b.far, b.back, flr); return Math.acos(clamp(dot(d, V[i]), -1, 1)) ** 2 * 0.5 + (g < 0.03 ? (0.03 - g) * 60 : 0); }));
+  const path = (first) => { let a = first === undefined ? C[0].slice() : new Float64Array(N).fill(1e9); if (first !== undefined) a[first] = C[0][first]; const from = []; for (let t = 1; t < T.length; t++) { const n = new Float64Array(N).fill(1e9), f = new Int16Array(N); for (let i = 0; i < N; i++) { for (const [j, c] of NEAR[i]) { const v = a[j] + c * 5; if (v < n[i]) { n[i] = v; f[i] = j; } } n[i] += C[t][i]; } from.push(f); a = n; } let e = first ?? 0; if (first === undefined) for (let i = 1; i < N; i++) if (a[i] < a[e]) e = i; const p = [e]; for (let t = from.length - 1; t >= 0; t--) p.unshift(e = from[t][e]); return p; };
+  let p = path(); if (loop) p = path(p.at(-1)); const at = (i) => { let t = 0; while (t < T.length - 2 && T[t + 1] < i) t++; const u = clamp((i - T[t]) / (T[t + 1] - T[t]), 0, 1); return norm(add(mul(DIRS[p[t]], 1 - u), mul(DIRS[p[t + 1]], u))); };
+  // เกลี่ยทิศและน้ำหนัก: เฟรมที่ท่าเดิมพ้นตัวอยู่แล้วใช้ท่าเดิม
+  const m = K.length - 1, ix = (i) => (loop ? ((i % m) + m) % m : clamp(i, 0, m)), w0 = room.map((g) => 1 - smooth(0, 0.1, g)), G = [1, 2, 3, 4, 3, 2, 1];
+  const dirs = K.map((_, i) => { let w = 0; for (let o = -5; o <= 5; o++) w = Math.max(w, w0[ix(i + o)] * (1 - Math.abs(o) / 6)); const D = norm(G.reduce((s, g, o) => add(s, mul(at(ix(i + o - 3)), g)), [0, 0, 0])), far = Math.acos(clamp(dot(D, V[i]), -1, 1)); return slerpDir(V[i], D, Math.max(w, smooth(1, 1.9, far))); });
+  // มุมบิดรอบด้ามต้องต่อเนื่อง: พาค่าจากเฟรมก่อนมา แล้วคลายกลับทีละน้อย ไม่งั้นอาวุธพลิกเมื่อทิศใหม่เกือบตรงข้ามทิศเดิม
+  let c = null; const go = () => K.map((k, i) => { const t = dirs[i], near = between(V[i], t); if (!c) c = near; else { const p = qMul(between(norm(qRot(c, V[i])), t), c), d = qMul(p, qConj(near)), a = 2 * Math.atan2(dot(d.slice(0, 3), t), d[3]), r = a > Math.PI ? a - 2 * Math.PI : a < -Math.PI ? a + 2 * Math.PI : a, e = Math.sign(r) * Math.max(0, Math.abs(r) - 0.12); c = qMul(qAxis(t, e), near); } return { ...k, q: { ...k.q, slR: qMul(c, k.q.slR) } }; }); let o = go(); if (loop) o = go(); return o;
+}

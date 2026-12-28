@@ -1,6 +1,7 @@
 // ต่อคลังตัวละคร OpenGame Game Character Database (opengame.io/gcd) ผ่าน API สาธารณะ · ไม่แตะ WebGL
 // สัญญาของคลัง: ใช้ในเกมของตัวเองได้ ห้ามแจกไฟล์ต่อ และห้ามรวมในเอนจิน → เบราว์เซอร์ของผู้ใช้โหลดตรงจาก OpenGame เท่านั้น ห้ามเก็บโมเดล ท่า ภาพ หรือรายชื่อไว้ใน repo นี้
 import { rigOf, reader, bakeClip } from '../engine/rig.js';
+import { holdClear } from '../moves/hold.js';
 const HOST = 'https://characters.opengame.io', ID = /^[a-z0-9-]{1,60}$/, MV = /^[a-z0-9_]{1,60}$/;
 export const LICENSE = 'https://github.com/opengamehq/game-character-database/blob/main/LICENSE.md', HOME = 'https://opengame.io/gcd';
 export const FILTER = { style: 'ลายเส้น', genre: 'แนวเกม', role: 'บทบาท', body: 'รูปร่าง' };
@@ -41,7 +42,7 @@ export function strideOf(cans, fps) { const v = [], lo = { L: Math.min(...cans.m
 export function moveFor(src, dst) {
   const a = src.model, clip = src.clip, R = rigOf(dst), rd = R && reader(a, clip); if (!rd) return null; const F = Math.max(2, Math.round(clip.dur * 30) + 1), f = (F - 1) / Math.max(clip.dur, 0.01), K = Array.from({ length: F }, (_, i) => rd(Math.min(clip.dur - 1e-4, i / f))), h0 = K[0].h, off = (k) => Math.hypot(k.h[0] - h0[0], k.h[2] - h0[2]), walk = src.group === 'Locomotion', far = src.loop ? (walk && Math.max(...K.map(off)) > 1) : src.group !== 'Hit & death' && off(K[F - 1]) > 0.3;
   if (far) for (const k of K) { const x = k.h[0] - h0[0], z = k.h[2] - h0[2]; k.h = [h0[0], k.h[1], h0[2]]; for (const s of ['L', 'R']) k.a[s] = [k.a[s][0] - x, k.a[s][1], k.a[s][2] - z]; }
-  const c = bakeClip(R, K, f, clip.dur); if (!c) return null; c.loop = src.loop; if (walk) { const v = Math.abs(strideOf(K, f)) * R.leg * (dst.scale || 1); if (v > 0.25) c.pace = v; }
+  const c = bakeClip(R, holdClear(R, K, src.loop), f, clip.dur); if (!c) return null; c.loop = src.loop; if (walk) { const v = Math.abs(strideOf(K, f)) * R.leg * (dst.scale || 1); if (v > 0.25) c.pace = v; }
   // โครงชื่อเดียวกันมีนิ้วครบ ใช้ท่านิ้วต้นฉบับ
   const fin = clip.ch.filter((q) => q.path === 'rotation' && /Hand(Thumb|Index|Middle|Ring|Pinky)/.test(q.node) && R.model.skin.names.has(q.node)); if (fin.length) { const s = new Set(fin.map((q) => q.node)); c.ch = [...c.ch.filter((q) => !s.has(q.node)), ...fin]; } return c;
 }
