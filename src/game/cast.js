@@ -16,7 +16,7 @@ export const MONS = { blob: ['ก้อนหนาม', 1.15, 'Idle'], imp: ['�
 /** ตัวละครอนิเมะ (ไฟล์ .bin อบจากโค้ด): [ชื่อ] */
 export const ANIME = { pilot: ['นักบินอนิเมะ'] };
 /** ตัวละครที่ปั้นด้วยโค้ดทั้งตัว (tools/sculpt/): [ชื่อ] · ไม่มีคลิปในไฟล์ ยืมท่าจากคลังทั้งหมด */
-export const SCULPT = { nara: ['นารา', 'lib:a:spear.idle'], kiri: ['คิริ', 'lib:a:sword.idle'] };
+export const SCULPT = { nara: ['นารา', 'lib:a:spear.idle'], kiri: ['คิริ', 'lib:a:sword.idle'], rin: ['ริน', 'lib:a:hamsh.idle', ['fist', 'fist']], vela: ['เวลา', 'lib:c:Idle', ['relax', 'fist']], tarn: ['ธาร', 'lib:a:bow.idle', ['fist', 'fist']], muk: ['มุก', 'lib:c:Idle', ['relax', 'fist']], ngao: ['เงา', 'lib:m:SwIdle', ['fist', 'fist']] };
 const OWNED = (k) => Object.hasOwn(ANIME, k ?? '') || Object.hasOwn(SCULPT, k ?? '');
 // ซูเปอร์ฮีโร่และซอมบี้: ร่างสัดส่วนคนจริง โครงกระดูกและท่าชุดของตัวเอง (sup_m / sup_f)
 export const SUPER = {
@@ -63,6 +63,11 @@ export const PRESETS = {
   pilot: ['นักบินอนิเมะ', 'npc', { mon: 'pilot', see: 13, talk: 'พร้อมออกบินทุกเมื่อ\nเหลือแค่รอคำสั่ง' }, 8],
   nara: ['นารา องครักษ์สายน้ำ', 'npc', { mon: 'nara', see: 12, talk: 'ผ้าทุกชิ้นบนตัวข้าเริ่มจากตัวเลขในโค้ด\nหอกเล่มนี้ก็ด้วย' }, 10],
   kiri: ['คิริ นินจาสายหมอก', 'npc', { mon: 'kiri', see: 14, spd: 1.12, talk: 'เจ้าเห็นข้า เพราะข้ายอมให้เห็น\nคราวหน้าลองฟังเสียงผ้าพันคอดู' }, 8],
+  rin: ['ริน นักดาบฝึกหัด', 'npc', { mon: 'rin', see: 12, fx: 'split-second', talk: 'วันนี้ฝึกฟันครบพันครั้งแล้ว\nเหลืออีกเก้าร้อยเก้าสิบเก้าวัน' }, 10],
+  vela: ['เวลา นักเวทดวงดาว', 'npc', { mon: 'vela', see: 14, fx: 'storm', talk: 'ดาวดวงนั้นเพิ่งกะพริบตอบข้า\nหรือว่าข้าอ่านหนังสือดึกเกินไป' }, 7],
+  tarn: ['ธาร นักธนูชายป่า', 'npc', { mon: 'tarn', see: 16, fx: 'choir-rail', talk: 'ลมเปลี่ยนทิศแล้ว\nรอสักครู่ ลูกนี้ต้องไม่พลาด' }, 8],
+  muk: ['มุก นักบวชดอกบัว', 'npc', { mon: 'muk', see: 12, fx: 'aegis', talk: 'เจ็บตรงไหนบอกได้เลยนะ\nไม่เจ็บก็แวะมาคุยได้' }, 9],
+  ngao: ['เงา โจรผ้าแดง', 'npc', { mon: 'ngao', see: 14, spd: 1.12, fx: 'razor-noon', talk: 'ข้าไม่ได้ขโมย\nข้าแค่ยืมโดยที่เจ้าของยังไม่รู้' }, 8],
 };
 const MVKEYS = ['idle', 'walk', 'run', 'sprint', 'jump', 'roll', 'a0', 'a1', 'a2', 'sp', 'hit', 'die', 'cheer', 'taunt', 'talk', 'stop'];
 const HEX = /^#[0-9a-f]{6}$/i, n = (v, d, a, b) => (v != null && Number.isFinite(+v) ? clamp(+v, a, b) : d);
@@ -119,7 +124,14 @@ const PILOT = { idle: 'Idle', walk: 'Walk', run: 'Jog', sprint: 'Sprint', pace: 
 // นารา: หอกสองมือ ท่าฟันจากคลังท่าอาวุธ ท่าเดินวิ่งจากร่างสัดส่วนจริง
 const NARA = { ...Object.fromEntries(Object.entries(SMOVE).map(([k, v]) => [k, v && 'lib:f:' + v])), lib: true, idle: 'lib:a:spear.idle', stop: 'lib:a:fist.brake', kind: 'spear', shield: false, blade: [1.0, 1.36], combo: [['lib:a:spear.hit0', 0.6, 1, 3.1, 0.3], ['lib:a:spear.hit1', 0.6, 1, 3.1, 0.3], ['lib:a:spear.hit2', 0.7, 2, 3.2, 0.1]], sp: ['lib:a:spear.leap', 0.95, 5, 3.6, -1, 'slam'] };
 // คิริ: ดาบมือเดียว ฟันเฉียง ตวัด แทงพุ่ง ไม้ตายชักดาบ
-const KIRI = { ...Object.fromEntries(Object.entries(SMOVE).map(([k, v]) => [k, v && 'lib:m:' + v])), lib: true, idle: 'lib:a:sword.idle', stop: 'lib:a:fist.brake', kind: 'one', shield: false, blade: [0.12, 0.78], combo: [['lib:a:sword.hit0', 0.5, 1, 2.5, 0.2], ['lib:a:sword.hit1', 0.5, 1, 2.5, 0.2], ['lib:a:sword.hit2', 0.6, 2, 2.9, 0.4]], sp: ['lib:a:sword.iai', 0.9, 5, 3.4, -0.2] }, SCMOVE = { nara: NARA, kiri: KIRI };
+const KIRI = { ...Object.fromEntries(Object.entries(SMOVE).map(([k, v]) => [k, v && 'lib:m:' + v])), lib: true, idle: 'lib:a:sword.idle', stop: 'lib:a:fist.brake', kind: 'one', shield: false, blade: [0.12, 0.78], combo: [['lib:a:sword.hit0', 0.5, 1, 2.5, 0.2], ['lib:a:sword.hit1', 0.5, 1, 2.5, 0.2], ['lib:a:sword.hit2', 0.6, 2, 2.9, 0.4]], sp: ['lib:a:sword.iai', 0.9, 5, 3.4, -0.2] }, RO = (s, o) => ({ ...Object.fromEntries(Object.entries(SMOVE).map(([k, v]) => [k, v && `lib:${s}:` + v])), lib: true, stop: 'lib:a:fist.brake', shield: false, ...o });
+// ชุดห้าอาชีพ: นักดาบคู่โล่ · นักเวทยิงลูกพลัง · นักธนู · นักบวชคทา · โจรมีดคู่
+const SCMOVE = { nara: NARA, kiri: KIRI,
+  rin: RO('f', { idle: 'lib:a:hamsh.idle', kind: 'one', shield: true, blade: [0.1, 0.68], combo: [['lib:a:swordsh.cut1', 0.5, 1, 2.4, 0.2], ['lib:a:sword.hit1', 0.5, 1, 2.4, 0.2], ['lib:a:swordsh.cut3', 0.6, 2, 2.6, 0.2]], sp: ['lib:a:swordsh.leap', 0.95, 5, 3.4, -1, 'slam'] }),
+  vela: RO('f', { idle: 'lib:c:Idle', walk: 'lib:c:Walk', kind: 'staff', combo: [['lib:a:axesh.hit1', 0.55, 1], ['lib:f:Blast', 0.5, 1], ['lib:a:sword.wave', 0.7, 2]], shot: ORB([1.2, 1.4, 4.2], 19, 1.2), sp: ['lib:a:spear.bell', 0.95, 4, 4.2, -1, 'slam'] }),
+  tarn: RO('m', { idle: 'lib:a:bow.idle', kind: 'bow2', combo: [['lib:a:bow.hit0', 0.62, 1], ['lib:a:bow.hit1', 0.58, 1], ['lib:a:bow.hit2', 0.66, 2]], shot: { k: 'arrow', v: 34 }, sp: ['lib:a:bow.multi', 0.8, 2, 0, 0, 'fan5'] }),
+  muk: RO('f', { idle: 'lib:c:Idle', walk: 'lib:c:Walk', kind: 'one', blade: [0.1, 0.46], combo: [['lib:a:hamsh.hit0', 0.55, 1, 2.2, 0.2], ['lib:a:hamsh.hit1', 0.55, 1, 2.2, 0.2], ['lib:a:hamsh.hit2', 0.65, 2, 2.4, 0.1]], sp: ['lib:a:hamsh.bell', 0.95, 4, 3.8, -1, 'slam'] }),
+  ngao: RO('m', { idle: 'lib:m:SwIdle', kind: 'dual', blade: [0.05, 0.34], combo: [['lib:p:Dualwield_Melee_Attack_Slice', 0.4, 1, 2.1, 0], ['lib:p:Dualwield_Melee_Attack_Stab', 0.38, 1, 2.2, 0.2], ['lib:p:Dualwield_Melee_Attack_Chop', 0.48, 2, 2.2, 0]], sp: ['lib:a:fist.flip', 0.8, 5, 2.8, -0.2] }) };
 /** ตารางท่าของตัวละคร · โมเดลที่นำเข้าเองจับคู่จากชื่อท่าในไฟล์ */
 export function movesOf(c, model) {
   if (ANIME[c?.mon]) return { ...PILOT, combo: [...PILOT.combo] };

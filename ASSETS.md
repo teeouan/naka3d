@@ -11,6 +11,7 @@ Licence texts for adapted code are in `web/licenses.txt`. Do not remove either f
 | `guns.glb` `moves.bin` | Made for this project (generated from code) | MIT |
 | `flora.glb` | Tropical plants generated with TreeGen Studio by SamG-Coder (https://github.com/SamG-Coder/ProcThreeTree), simplified and packed by `tools/flora.mjs` | MIT (`web/licenses.txt`) |
 | `nara.glb` | Made for this project. Body, face, hair, clothes, spear and skeleton are generated from code in `tools/sculpt/` | MIT |
+| `rin.glb` `vela.glb` `tarn.glb` `muk.glb` `ngao.glb` | Made for this project. Five original characters: bodies, faces, hair, clothes, weapons and skeletons are generated from code in `tools/sculpt/ro/` | MIT |
 | `kiri.glb` | Made for this project. Body, face, hair, clothes, katana and skeleton are generated from code in `tools/sculpt/` | MIT |
 | `pilot.bin` | anime-pilot by Andrew DiZenzo (https://github.com/andrewtdiz/anime-pilot), baked and simplified. Reference pictures in its `prompt/` folder are not included | MIT (`web/licenses.txt`) |
 | `tex/*` | AI-generated for this project (OpenAI image model), then edited | MIT, to the extent rights exist |

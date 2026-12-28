@@ -3,9 +3,10 @@
 #   sh tools/showcase.sh [ชื่อคลิป ...]
 set -e
 mkdir -p docs/showcase
-for c in ${*:-editor island lab dance zombie fps tennis craft village garden anime nara swarm pixel fist strike gait}; do
+for c in ${*:-editor island lab dance zombie fps tennis craft village garden anime nara swarm pixel fist strike gait ro}; do
   m=; [ "$c" = tennis ] && m="-frames:v 28" # หลังจากนี้เป็นช่วงรอระหว่างแต้ม
   n=0; [ "$c" = island ] && n=7 # ช่วงต้นกล้องยังตามไม่ทัน
-  ffmpeg -v error -y -framerate 12 -start_number $n -i "qa/shots/sc-$c-%03d.png" $m -vf "scale=640:-2:flags=lanczos" -c:v libwebp_anim -quality "${Q:-62}" -compression_level 6 -loop 0 -an "docs/showcase/$c.webp"
+  crop=; [ "$c" = ro ] && crop="crop=900:400:30:88,"
+  ffmpeg -v error -y -framerate 12 -start_number $n -i "qa/shots/sc-$c-%03d.png" $m -vf "${crop}scale=640:-2:flags=lanczos" -c:v libwebp_anim -quality "${Q:-62}" -compression_level 6 -loop 0 -an "docs/showcase/$c.webp"
   ls -l "docs/showcase/$c.webp" | awk '{print $NF, int($5/1024) " KB"}'
 done
