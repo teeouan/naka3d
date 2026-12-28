@@ -42,6 +42,10 @@ Merged, recentred and quantised from these models:
 
 The matching runtime is copied from the `@mediapipe/tasks-vision` npm package at build time. Both are fetched only when someone asks the pose studio to read a video.
 
+## Skill effects (`src/strike/`)
+
+No image, model or sound files. Shapes, shaders and sounds are generated from code adapted from Nightglass Afterstrike and VFX Forge by Kevin Ngo (MIT, `web/licenses.txt`).
+
 ## Sounds (`sfx/`)
 
 | Files | Source | Licence |

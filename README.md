@@ -13,17 +13,17 @@ The interface and code comments are in Thai.
 |---|---|
 | ![island](docs/showcase/island.webp) | ![zombie](docs/showcase/zombie.webp) |
 
-| ยิงปืน | เทนนิส |
+| ยิงปืน | สกิล 17 ท่า |
 |---|---|
-| ![fps](docs/showcase/fps.webp) | ![tennis](docs/showcase/tennis.webp) |
+| ![fps](docs/showcase/fps.webp) | ![strike](docs/showcase/strike.webp) |
 
 | สร้างเมือง | ท่าอาวุธ |
 |---|---|
 | ![craft](docs/showcase/craft.webp) | ![spear](docs/showcase/spear.webp) |
 
-| ตัวละครปั้นด้วยโค้ดทั้งตัว | ตัวละครอนิเมะ |
+| ตัวละครปั้นด้วยโค้ดทั้งตัว | ท่าเดินสร้างเป็นชั้น 8 แบบ |
 |---|---|
-| ![nara](docs/showcase/nara.webp) | ![anime](docs/showcase/anime.webp) |
+| ![nara](docs/showcase/nara.webp) | ![gait](docs/showcase/gait.webp) |
 
 **[ดูโชว์เคสทั้งหมด](docs/SHOWCASE.md)**
 
@@ -59,12 +59,15 @@ npm start        # http://127.0.0.1:8964
 | `rally` | ด่านฝน ขี่มอเตอร์ไซค์วิบากมุมมองคนขี่ แข่งกับเวลา |
 | `clay` | กองดินปั้น เทของเล่นลงถาด แตะดึงออกแล้วกองถล่ม |
 | `glide` | ร่อนเหนือหมู่เกาะ ลอดห่วง 9 วง |
+| `strike` | ลานลองสกิล 17 ท่า แตะพื้นเพื่อปล่อย |
 | `blank` | ฉากว่าง |
 
 ## มีอะไรบ้าง
 
 - **ภาพ:** PBR, เงา, GTAO, bloom, หมอก, น้ำ, พื้นปั้นได้, ต้นไม้ปั้นด้วยโค้ด (มีแบบสีน้ำ), ตัวละครแบบอนิเมะ, ภาพพิกเซล, ขยายภาพด้วย FSR 1
 - **ตัวละคร:** ประกอบชิ้นส่วนและเปลี่ยนสี, ย้ายท่าข้ามโครงกระดูก, ห้องจัดท่า, IK
+- **ห้องจัดท่า:** วางคีย์เองหรือให้ AI อ่านท่าจากวิดีโอในเบราว์เซอร์ (วิดีโอไม่ออกจากเครื่อง), ท่ามือ, จัดสมดุล, สร้างท่าเดิน 8 แบบที่เปิดปิดทีละชั้นได้ ขา สะโพก อก แขน หัว (`gait.js`)
+- **สกิล:** เอฟเฟกต์ 17 ท่าพร้อมจังหวะโดน แสง และเสียงสังเคราะห์ ใช้เป็นไม้ตายของตัวละครหรือสั่งจากบล็อกคำสั่งได้ (`src/strike/`)
 - **พรรณไม้เมืองร้อน:** 15 พันธุ์ เช่น มะพร้าว กล้วย ไทร หางนกยูง ทองกวาว บัวหลวง ต้นละสามระยะ โหลดเมื่อใช้ อบเพิ่มจากสูตรของ TreeGen ได้ด้วย `tools/flora.mjs`
 - **ปั้นตัวละครด้วยโค้ด:** `node tools/sculpt/nara.mjs` หรือ `kiri.mjs` (นินจา) สร้างตัวละครพร้อมกระดูกเป็น `.glb` จากสมการล้วน (`tools/sculpt/kit.mjs`) แล้วใช้ท่าจากคลังได้ทันที
 - **ดินปั้น:** ปั้นโมเดลจากทรงง่าย ๆ ด้วยโค้ด (`clay.js`), กองของที่ล้มทับกันได้ (`pile.js`), แตะเลือกของชิ้นเล็กบนจอสัมผัส (`pick.js`)
@@ -77,7 +80,7 @@ npm start        # http://127.0.0.1:8964
 ## โครงโค้ด
 
 - `src/engine/` แกนเอนจิ้น · `src/editor/` หน้า editor
-- `src/game/` โหมดผจญภัยและคลังของ · `src/fps/` ยิงปืน · `src/horde/` ยิงฝูง · `src/tennis/` เทนนิส · `src/show/` โชว์ท่า · `src/craft/` สร้างเมือง · `src/swarm/` ฝ่าฝูง · `src/rally/` แรลลี่ · `src/clay/` กองดินปั้น · `src/glide/` ร่อน
+- `src/game/` โหมดผจญภัยและคลังของ · `src/fps/` ยิงปืน · `src/horde/` ยิงฝูง · `src/tennis/` เทนนิส · `src/show/` โชว์ท่า · `src/craft/` สร้างเมือง · `src/swarm/` ฝ่าฝูง · `src/rally/` แรลลี่ · `src/clay/` กองดินปั้น · `src/glide/` ร่อน · `src/strike/` สกิล
 - `src/moves/` ท่าอาวุธ อบเป็น `web/assets/moves.bin` ตอน build
 - `tools/` สคริปต์ build และแพ็กแอสเซ็ต (`pack` ต้องมีไฟล์ต้นฉบับใน `ASSETS` แต่ build ปกติไม่ต้องใช้)
 
@@ -95,3 +98,4 @@ node qa/shot.mjs 1280 720 "fresh&strict&lock&tiny&q=low" qa/ui.js        # edito
 โค้ดเป็น [MIT](LICENSE) ยกเว้น `src/craft/hex.js` `gen.js` `sim.js` ที่ดัดแปลงจากซอร์สโค้ด [BitCraft](https://github.com/clockworklabs/BitCraftPublic) ของ Clockwork Laboratories อยู่ใต้ Apache License 2.0 (ไม่ได้ใช้ภาพ โมเดล หรือข้อมูลเกมของเขา และไม่เกี่ยวข้องกับ Clockwork Labs)
 ส่วนโมเดล เสียง ภาพ และฟอนต์มีสัญญาของแต่ละชิ้นใน [ASSETS.md](ASSETS.md)
 บางชิ้นเป็น CC BY ต้องคงเครดิตไว้ โค้ดที่ดัดแปลงจากโครงการอื่นอยู่ใน [web/licenses.txt](web/licenses.txt)
+เอฟเฟกต์สกิลดัดแปลงจาก [Nightglass Afterstrike](https://github.com/kevintngo/nightglass-afterstrike) และ [VFX Forge](https://github.com/kevintngo/vfx-forge) ของ Kevin Ngo (MIT)

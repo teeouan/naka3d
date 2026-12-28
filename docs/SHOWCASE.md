@@ -46,7 +46,15 @@
 
 ![pixel](showcase/pixel.webp)
 
+ลานลองสกิล `?scene=strike` 17 ท่า แตะพื้นเพื่อปล่อย ตั้งเป็นไม้ตายของตัวละครได้ในแผงหน้าตา หรือใช้บล็อก "ปล่อยสกิล" ในฉาก ดัดแปลงจาก [Nightglass Afterstrike](https://github.com/kevintngo/nightglass-afterstrike) และ [VFX Forge](https://github.com/kevintngo/vfx-forge) ของ Kevin Ngo (MIT)
+
+![strike](showcase/strike.webp)
+
 ## ตัวละครและท่าทาง
+
+ท่าเดิน 8 แบบจากตัวสร้างท่าเดิน ผู้หญิง ผู้ชาย ร่าเริง ย่อง สวนสนาม ตัวใหญ่ เหนื่อย วิ่งเหยาะ สร้างทีละชั้นจากขาขึ้นไปถึงหัว เท้าไม่ไถล ใช้กับโครงกระดูกไหนก็ได้
+
+![gait](showcase/gait.webp)
 
 ตัวละครสำเร็จรูปในคลัง เปลี่ยนชิ้นส่วน สี และอาวุธได้
 
