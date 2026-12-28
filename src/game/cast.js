@@ -3,6 +3,7 @@ import { STRIKE } from '../strike/names.js';
 import { MAXTALK } from './talk.js';
 import { hex3, clamp } from '../engine/math.js';
 import { SLOT } from '../engine/kit.js';
+import { slots, dyed } from '../engine/dye.js';
 const F = { knight: 'อัศวิน', barb: 'นักรบเถื่อน', mage: 'นักเวท', rogue: 'นักย่องเบา', war: 'โครงกระดูกนักรบ', smage: 'โครงกระดูกนักเวท', srogue: 'โครงกระดูกย่องเบา', minion: 'โครงกระดูกลูกน้อง' };
 export const PARTS = {
   head: ['หัว', { knight: 'ผมทอง', barb: 'หนวดเครา', mage: 'ผมดำ', rogue: 'ผมน้ำตาล', hood: 'ฮู้ด', war: 'กะโหลกนักรบ', smage: 'กะโหลกร้าว', srogue: 'กะโหลกเรียบ', minion: 'กะโหลกเล็ก' }], hat: ['หมวก', { '': 'ไม่ใส่', helm: 'หมวกเหล็ก', bear: 'หมวกขนสัตว์', wizard: 'หมวกพ่อมด', shelm: 'หมวกมีเขา', shat: 'หมวกพ่อมดขาด', shood: 'ฮู้ดเก่า' }], body: ['ลำตัว', F], arms: ['แขน', F], legs: ['ขา', F],
@@ -88,14 +89,22 @@ export function cleanChar(o, base) {
   if (!o || typeof o !== 'object') o = {}; const q = { ...(base || PRESETS.knight[2]), ...o }, r = {}; if (q.own) r.own = typeof q.own === 'string' ? q.own.slice(0, 80) : 1; else if (Object.hasOwn(MONS, q.mon ?? '') || OWNED(q.mon)) r.mon = q.mon; else { if (Object.hasOwn(SUPER, q.hero ?? '')) r.hero = q.hero; for (const k in PARTS) r[k] = Object.hasOwn(PARTS[k][1], q[k]) ? q[k] : PRESETS.knight[2][k]; }
   r.c = {}; for (const k in COLORS) if (HEX.test(q.c?.[k])) r.c[k] = q.c[k]; if (!r.own && !r.mon) r.b = BLIM.map(([a, b], i) => n(q.b?.[i], 1, a, b)); r.dmg = n(q.dmg, 1, 0, 20); r.spd = n(q.spd, 1, 0.3, 2.5); r.ai = Object.hasOwn(MINDS, q.ai) ? q.ai : 'stand'; r.see = n(q.see, 9.5, 1, 40); r.go = Array.isArray(q.go) && q.go.length === 3 ? q.go.map((v) => n(v, 0, -200, 200)) : [6, 0, 0]; r.talk = typeof q.talk === 'string' ? q.talk.slice(0, MAXTALK) : ''; if (q.mv && typeof q.mv === 'object') { const m = {}; for (const k of MVKEYS) if (typeof q.mv[k] === 'string' && /^(act|lib|own):.{1,80}$/.test(q.mv[k])) m[k] = q.mv[k]; if (Object.keys(m).length) r.mv = m; } if (Object.hasOwn(STRIKE, q.fx ?? '')) r.fx = q.fx; return r;
 }
+/** ชุดสีสำเร็จรูปของตัวละครปั้น [ชื่อ, สีที่เปลี่ยน] */
+export const SCHEMES = [['สีเดิม', {}], ['คราม', { main: '#27458f', alt: '#d9dfe8' }], ['ชาด', { main: '#a3262a', alt: '#2b2426' }], ['มรกต', { main: '#1f7050', alt: '#e4d9b4' }], ['ม่วงเม็ดมะปราง', { main: '#5f2f78', alt: '#e6dccb' }], ['ทองคำ', { main: '#b98a34', alt: '#3a2b2a' }], ['รัตติกาล', { main: '#24262e', alt: '#7d1f2b' }], ['หิมะ', { main: '#e3e8ee', alt: '#6f94b8' }]];
+export const isSculpt = (c) => Object.hasOwn(SCULPT, c?.mon ?? '');
 export const isBone = (c) => !c?.hero && /^(war|smage|srogue|minion)$/.test(c?.head || '');
 /** โรงประกอบ: คืนโมเดลจากข้อมูลตัวละคร จำผลไว้ใช้ซ้ำ */
 export class Cast {
-  constructor(kits, R) { this.kits = kits; this.R = R; this.m = new Map(); }
+  constructor(kits, R) { this.kits = kits; this.R = R; this.m = new Map(); this.dy = new Map(); }
   /** สีเฉลี่ยของแต่ละส่วนที่ตัวละครนี้มีจริง ใช้โชว์ในช่องเลือกสี */
-  swatch(model, c) { if (OWNED(c.mon)) return {}; if (isSuper(c)) return { skin: '#b98463', ...SUPER[c.hero].c }; const kit = this.kits[c.mon || 'people'], s = {}; for (const k of model.parts || []) { const p = kit.part(k); if (!p) continue; for (let i = 0; i < p.n; i++) { const n = SLOT[p.c[i * 4 + 3]]; if (n === 'keep') continue; const q = (s[n] ||= [0, 0, 0, 0]); for (let j = 0; j < 3; j++) q[j] += p.c[i * 4 + j]; q[3]++; } } return Object.fromEntries(Object.entries(s).filter(([, q]) => q[3] > 8).map(([k, q]) => [k, '#' + [0, 1, 2].map((j) => Math.round(q[j] / q[3]).toString(16).padStart(2, '0')).join('')])); }
+  swatch(model, c) { if (Object.hasOwn(SCULPT, c.mon ?? '')) return Object.fromEntries(Object.entries(slots(this.anime[c.mon]).avg).map(([k, q]) => [k, '#' + q.map((x) => Math.round(255 * Math.min(1, x) ** (1 / 2.2)).toString(16).padStart(2, '0')).join('')])); if (OWNED(c.mon)) return {}; if (isSuper(c)) return { skin: '#b98463', ...SUPER[c.hero].c }; const kit = this.kits[c.mon || 'people'], s = {}; for (const k of model.parts || []) { const p = kit.part(k); if (!p) continue; for (let i = 0; i < p.n; i++) { const n = SLOT[p.c[i * 4 + 3]]; if (n === 'keep') continue; const q = (s[n] ||= [0, 0, 0, 0]); for (let j = 0; j < 3; j++) q[j] += p.c[i * 4 + j]; q[3]++; } } return Object.fromEntries(Object.entries(s).filter(([, q]) => q[3] > 8).map(([k, q]) => [k, '#' + [0, 1, 2].map((j) => Math.round(q[j] / q[3]).toString(16).padStart(2, '0')).join('')])); }
+  /** ตัวละครปั้นที่ย้อมสี: จำไว้ 24 แบบล่าสุด ตัวที่ยังมีคนใช้ไม่ทิ้ง */
+  tinted(c, used) {
+    const m = this.anime[c.mon]; if (!Object.hasOwn(SCULPT, c.mon) || !Object.keys(c.c || {}).length) return m; const key = JSON.stringify([c.mon, c.c]); let q = this.dy.get(key); if (q) { this.dy.delete(key); this.dy.set(key, q); return q; }
+    q = dyed(m, Object.fromEntries(Object.entries(c.c).map(([k, v]) => [k, hex3(v)]))); this.R?.share(q); this.dy.set(key, q); if (this.dy.size > 24 && used) for (const [k, x] of this.dy) { if (this.dy.size <= 18) break; if (x !== q && !x.keep && !used(x)) { this.dy.delete(k); this.R?.free(x); } } return q;
+  }
   model(c, used) {
-    if (OWNED(c.mon)) return this.anime[c.mon];
+    if (OWNED(c.mon)) return this.tinted(c, used);
     const key = JSON.stringify([c.mon, c.hero, ...Object.keys(PARTS).map((k) => c[k]), c.c, c.b]); let m = this.m.get(key); if (m) { this.m.delete(key); this.m.set(key, m); return m; } const colors = {}; for (const k in c.c) colors[k] = hex3(c.c[k]);
     if (c.mon) { const [, h, idle] = MONS[c.mon]; m = this.kits[c.mon].build(['all'], { colors, height: h, idle, base: idle === 'Idle' ? 0 : 0.35 }); m.mon = c.mon; } else if (isSuper(c)) { const S = SUPER[c.hero], K = this.kits['sup_' + S.sex], col = {}; for (const k in S.c) col[k] = hex3(S.c[k]); m = K.build([K.j.who[c.hero], 'x.' + c.hero], { colors: { ...col, ...colors }, b: c.b, glowEye: true, idle: 'Idle', suit: c.hero, ext: { kit: this.kits.people, keys: ['r', 'l'].map((k) => c[k] && k + '.' + c[k]).filter(Boolean) } }); } else { const hat = c.hat && c.head !== 'hood' ? c.hat : ''; m = this.kits.people.build(Object.keys(PARTS).map((k) => (k === 'hat' ? hat && 'hat.' + hat : c[k] && k + '.' + c[k])).filter(Boolean), { colors, b: c.b, scale: 0.74, glowEye: isBone(c), idle: 'Idle' }); }
     this.R?.upload(m); this.m.set(key, m); if (this.m.size > 90 && used) for (const [k, x] of this.m) { if (this.m.size <= 70) break; if (x !== m && !x.keep && !used(x)) { this.m.delete(k); this.R?.free(x); } } return m;

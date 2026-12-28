@@ -24,7 +24,7 @@ export const newActId = () => Math.random().toString(36).slice(2, 10).padEnd(8, 
 export function cleanActs(o) { const r = {}; if (o && typeof o === 'object') for (const k of Object.keys(o).slice(0, 80)) { const a = ID.test(k) ? cleanAct(o[k]) : null; if (a) r[k] = a; } return r; }
 /** ความเร็วจริงของท่าเดิน (ม./วิ ที่สเกล 1) เท้าจะไม่ไถลเมื่อเล่นตามนี้ */
 const paceOf = (g, dur, model) => gaitSpeed({ ...g, time: dur }, rigOf(model).leg * (model.scale || 1));
-let uid = 0; const OWN = new WeakMap(), body = (m) => { let l = OWN.get(m.clips); if (!l) OWN.set(m.clips, (l = [])); let i = l.indexOf(m); if (i < 0) i = l.push(m) - 1; return i ? '#' + i : ''; }, UID = new WeakMap(), HUMAN = { idle: 'Idle', walk: 'Walk', run: 'Run', sprint: 'Sprint', jump: 'Jump', fall: 'Fall', land: 'Land', roll: 'Roll', hit: 'Hit', die: 'Die', cheer: 'Cheer', taunt: 'Fold', sit: 'Kneel', lie: 'Lie', talk: 'Talk', pick: 'Pick', use: 'Use', cast: 'Cast', block: 'Block', blockHit: 'BlockHit' };
+let uid = 0; const OWN = new WeakMap(), body = (m) => { m = m.of || m; let l = OWN.get(m.clips); if (!l) OWN.set(m.clips, (l = [])); let i = l.indexOf(m); if (i < 0) i = l.push(m) - 1; return i ? '#' + i : ''; }, UID = new WeakMap(), HUMAN = { idle: 'Idle', walk: 'Walk', run: 'Run', sprint: 'Sprint', jump: 'Jump', fall: 'Fall', land: 'Land', roll: 'Roll', hit: 'Hit', die: 'Die', cheer: 'Cheer', taunt: 'Fold', sit: 'Kneel', lie: 'Lie', talk: 'Talk', pick: 'Pick', use: 'Use', cast: 'Cast', block: 'Block', blockHit: 'BlockHit' };
 export class MoveLib {
   constructor(W) { this.W = W; }
   src(s) { const m = (k) => this.W.sets.get(k)?.model; return s === 'p' ? m('p_knight') : s === 'f' || s === 'c' ? m('p_gale') : m('p_volt'); }

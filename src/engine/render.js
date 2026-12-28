@@ -72,6 +72,11 @@ export class Renderer {
       for (const p of g.parts) { const a = p.mat; if (a.gl) continue; a.gl = {}; [a.gl.map, a.gl.nm, a.gl.mr] = await Promise.all([load(a.map), load(a.nm), load(a.mr)]); } }
     for (const p of g.parts) p.mat.gl ||= {}; return m;
   }
+  /** โมเดลย้อมสี: ใช้บัฟเฟอร์ร่วมกับตัวเดิม (m.of) สร้างใหม่แค่สี */
+  share(m) {
+    const gl = this.gl, B = m.of.buf, g = m.geo, vao = (m.vao = gl.createVertexArray()); gl.bindVertexArray(vao); const on = (loc, b, n, type = gl.FLOAT, int = false) => { gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.enableVertexAttribArray(loc); if (int) gl.vertexAttribIPointer(loc, n, type, 0, 0); else gl.vertexAttribPointer(loc, n, type, false, 0, 0); };
+    on(0, B[0], 3); on(1, B[1], 3); on(2, B[2], 2); on(3, B[3], 4, gl.UNSIGNED_SHORT, true); on(4, B[4], 4); const b = gl.createBuffer(); m.buf = [b]; gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, g.col, gl.STATIC_DRAW); on(5, b, 4); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, B[6]); this.instAttr(); gl.bindVertexArray(null); this.models.add(m); return m;
+  }
   /** แผนที่โซนชุด: เก็บแค่สองช่อง ไม่ย่อ ไม่ผสมจุดข้างเคียง */
   async zones(bytes) { const gl = this.gl, im = await createImageBitmap(new Blob([bytes], { type: 'image/webp' }), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' }), t = gl.createTexture(); gl.activeTexture(gl.TEXTURE15); gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RG8, gl.RG, gl.UNSIGNED_BYTE, im); for (const k of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, k, gl.NEAREST); im.close(); return t; }
   /** ประกอบสีชุดของโมเดลให้พร้อมวาด ทำครั้งเดียวต่อโมเดล */

@@ -38,7 +38,7 @@ export class Alive {
   /** วางกระดูกต่อจากแม่: q = หมุนเฉพาะที่ t = เลื่อนเพิ่ม s = สเกล */
   put(i, q, t = null, s = [1, 1, 1], at = i) { const J = this.m.skin.joints[at], W = this.a.world; mTRS(t ? add(J.t, qRot(J.r, t)) : J.t, qMul(J.r, q), s, this.L); mMulTo(W, i * 16, W, J.parent * 16, this.L, 0); }
   cloth(M, s, dt, time, fresh) {
-    if (!(dt > 0)) return; const W = this.a.world, C = {}, balls = (l) => l.map(([a, b, r, q]) => [this.pt(M, a), this.pt(M, b), r * s, q * s]); C.legs = balls(this.legs); C.body = balls(this.body); C.head = []; C.bob = []; if (this.iH != null) { const at = (y, z) => { const v = this.a.bone('Head', [0, y, z]); return [0, 1, 2].map((i) => M[i] * v[0] + M[4 + i] * v[1] + M[8 + i] * v[2] + M[12 + i]); }, q = at(this.hy, -0.004), h = this.hr * s; C.head = [[q, mad(q, [0, 1, 0], 1e-3), h, h]]; C.bob = [[at(this.hy * 0.95, -0.01), at(-this.hy * 0.3, -0.02), h * 1.56, h * 1.42]]; } // bob = ทรงผมใต้ผ้าคลุมหัว
+    if (!(dt > 0)) return; const W = this.a.world, C = {}, balls = (l) => l.map(([a, b, r, q]) => [this.pt(M, a), this.pt(M, b), r * s, q * s]); C.legs = balls(this.legs); C.body = balls(this.body); this.up2 ||= [0, 0]; C.lap = C.legs.slice(0, 2).map(([A, B, ra, rb], i) => { const d = sub(B, A), L = len(d) || 1, hl = Math.hypot(d[0], d[2]); const flat = hl / L > 0.9; this.up2[i] = !flat ? 0 : fresh ? 1 : this.up2[i] + dt; return this.up2[i] > 0.22 ? { A, d, L, hl, ra, rb, ax: mul(d, 1 / L) } : null; /* ยกค้างเท่านั้น จังหวะวิ่งไม่นับ */ }).filter(Boolean); C.head = []; C.bob = []; if (this.iH != null) { const at = (y, z) => { const v = this.a.bone('Head', [0, y, z]); return [0, 1, 2].map((i) => M[i] * v[0] + M[4 + i] * v[1] + M[8 + i] * v[2] + M[12 + i]); }, q = at(this.hy, -0.004), h = this.hr * s; C.head = [[q, mad(q, [0, 1, 0], 1e-3), h, h]]; C.bob = [[at(this.hy * 0.95, -0.01), at(-this.hy * 0.3, -0.02), h * 1.56, h * 1.42]]; } // bob = ทรงผมใต้ผ้าคลุมหัว
     const cache = new Map(), RM = rot(M), P = (i) => { if (!cache.has(i)) cache.set(i, qMul(RM, rot(W, i * 16))); return cache.get(i); }, pel = this.pel == null ? RM : P(this.pel), up = [0, 1, 0]; for (const c of this.ch) { c.R = P(c.par); c.o = (() => { const J = this.m.skin.joints[c.b[0]], o = c.par * 16, t = J.t, x = W[o] * t[0] + W[o + 4] * t[1] + W[o + 8] * t[2] + W[o + 12], y = W[o + 1] * t[0] + W[o + 5] * t[1] + W[o + 9] * t[2] + W[o + 13], z = W[o + 2] * t[0] + W[o + 6] * t[1] + W[o + 10] * t[2] + W[o + 14]; return [M[0] * x + M[4] * y + M[8] * z + M[12], M[1] * x + M[5] * y + M[9] * z + M[13], M[2] * x + M[6] * y + M[10] * z + M[14]]; })(); }
     { const z = qRot(pel, [0, 0, 1]), a = Math.hypot(z[0], z[2]) > 0.2 ? Math.atan2(z[0], z[2]) : this.yaw || 0; this.yaw = a; this.head = [0, Math.sin(a / 2), 0, Math.cos(a / 2)]; } for (const c of this.ch) c.v = c.oo && !fresh ? mul(sub(c.o, c.oo), 1 / dt) : [0, 0, 0];
     if (fresh) for (const c of this.ch) { let b = c.o; c.x = c.l.map((v) => (b = add(b, mul(qRot(c.R, v), s)))); c.p = c.x.map((v) => [...v]); c.oo = c.o; }
@@ -55,6 +55,8 @@ export class Alive {
   /** กระโปรงระหว่างเส้นกระดูก: ถ้าต้นขาโผล่กลางผืน ดันเส้นสองข้างออกพร้อมกัน ผ้าจึงพาดบนขาทั้งผืน */
   drape(C, pel) {
     for (const c of this.ch) if (c.kind === 'coat') c.ow = qRot(pel, c.out);
+    // กลางผืนยังค้างใต้ต้นขาแม้เส้นสองข้างพ้นแล้ว: ทอดทั้งสองเส้น
+    for (const g of C.lap) for (const c of this.ch) { const n = c.kind === 'coat' && c.side[0]?.[0]; if (!n) continue; const o = [(c.ow[0] + n.ow[0]) / 2, 0, (c.ow[2] + n.ow[2]) / 2]; for (let j = 0; j < c.x.length && j < n.x.length; j++) { const b1 = j ? c.x[j - 1] : c.o, b2 = j ? n.x[j - 1] : n.o, m = mul(add(c.x[j], n.x[j]), 0.5); if (!this.lap(m, mul(add(b1, b2), 0.5), 0, o, g)) continue; for (const [e, b] of [[c, b1], [n, b2]]) { const q = this.lap(e.x[j], b, len(sub(e.x[j], b)), o, g, 0.12); if (q) { e.x[j] = q; e.p[j] = [...q]; } } } }
     for (const [A, B, ra, rb] of C.legs) {
       const dx = B[0] - A[0], dy = B[1] - A[1], dz = B[2] - A[2], L = dx * dx + dy * dy + dz * dz || 1e-9, iL = 1 / L;
       for (const c of this.ch) { if (c.kind !== 'coat') continue; const n = c.side[0]?.[0];
@@ -69,6 +71,12 @@ export class Alive {
       }
     }
   }
+  /** ต้นขาเกือบขนานพื้น (นั่ง คุกเข่า): จุดผ้าด้านหน้าที่ค้างอยู่ใต้ต้นขา ให้ทอดไปตามต้นขาแทน · b = จุดก่อนหน้า r = ความยาวท่อน · ไม่ต้องย้ายคืน null */
+  lap(q, b, r, out, g, wide = 0) {
+    const { A, d, L, hl, ax } = g, H = hl * hl; if ((out[0] * d[0] + out[2] * d[2]) / hl < 0.2) return null; const U = (p) => ((p[0] - A[0]) * d[0] + (p[2] - A[2]) * d[2]) / H, u = U(q); if (u < 0 || u > 1.05 || U(b) > 0.9) return null;
+    const R0 = g.ra + (g.rb - g.ra) * Math.min(u, 1), side = Math.abs((q[0] - A[0]) * d[2] - (q[2] - A[2]) * d[0]) / hl; if (side >= R0 + wide) return null; const top = (v, m) => A[1] + d[1] * v + Math.sqrt(Math.max(0, m * m - Math.min(side, m) ** 2)) * L / hl; if (q[1] >= top(u, R0) - R0 * 0.25) return null;
+    const p = mad(b, ax, r), v = Math.min(1, Math.max(0, U(p))); p[1] = Math.max(p[1], top(v, g.ra + (g.rb - g.ra) * v)); return p;
+  }
   swing(c, h, s, time, f, C, pel, up) {
     const K = c.K, n = c.x.length, o = c.oo ? mad(c.oo, sub(c.o, c.oo), f) : c.o, out = qRot(pel, c.out), hits = c.kind === 'coat' ? C.legs : c.kind === 'veil' ? C.bob : c.kind === 'hair' ? [...C.head, ...C.body] : [...C.body, ...C.legs]; let b = o, R = c.R;
     const p = time * 1.7 + o[0] * 0.6 + o[2] * 0.5 + this.seed, gust = 0.55 + 0.45 * Math.sin(time * 0.43 + this.seed), wind = [Math.sin(p) * 0.5 + Math.sin(p * 2.3 + 1) * 0.25, 0.12 * Math.sin(p * 1.6), Math.cos(p * 0.8) * 0.45];
@@ -78,6 +86,7 @@ export class Alive {
       const fall = norm(add(mul(DOWN, 0.35), mul(qRot(this.head, norm(c.l[j])), 0.65))), sp = len(v), a = [0, 1, 2].map((i) => (goal[i] - x[i]) * k + fall[i] * K.g * s - (v[i] - c.v[i]) * K.c - v[i] * K.air * (0.6 + 0.3 * sp / s) + (wind[i] * gust + out[i] * wob * gust) * K.air * s * (0.3 + 0.7 * e)); c.p[j] = x; let y = [0, 1, 2].map((i) => x[i] + v[i] * h + a[i] * h * h);
       // ชนร่างกาย: ดันออกเท่าที่จม และตัดความเร็วที่พุ่งเข้าหา ผ้าจึงพาดนิ่งบนต้นขาเวลานั่ง
       for (const [A, B, ra, rb] of hits) for (const m of [1, 0.6]) { const q = m === 1 ? y : mad(b, sub(y, b), m), d = sub(B, A), L = dot(d, d) || 1e-9, t = clamp(dot(sub(q, A), d) / L), g = mad(A, d, t), R0 = ra + (rb - ra) * t, w = sub(q, g), l = len(w); if (l >= R0) continue; let to = mul(w, 1 / (l || 1)); if (c.kind === 'coat' || c.kind === 'cloak') { const ax = mul(d, 1 / Math.sqrt(L)), bias = c.kind === 'coat' ? mad(out, up, 0.45) : qRot(c.R, [0, 0, -1]), z = mad(bias, ax, -dot(bias, ax)); to = norm(mad(mul(to, l / R0), norm(z), 0.8)); } const push = mul(to, R0 - l); y = add(y, push); c.p[j] = add(c.p[j], push); const vn = dot(sub(y, c.p[j]), to); if (vn < 0) c.p[j] = mad(c.p[j], to, vn); c.p[j] = mad(c.p[j], sub(y, c.p[j]), 0.06); }
+      if (c.kind === 'coat') for (const g of C.lap) { const q = this.lap(y, b, r, out, g); if (q) { y = q; c.p[j] = [...q]; } }
       let d = norm(sub(y, b)); const cs = clamp(dot(d, rest), -1, 1), an = Math.acos(cs); if (an > K.max) { const q = norm(mad(d, rest, -cs)); d = add(mul(rest, Math.cos(K.max)), mul(q, Math.sin(K.max))); } y = mad(b, d, r); c.x[j] = y; R = qMul(between(rest, d), R); b = y;
     }
   }

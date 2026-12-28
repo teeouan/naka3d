@@ -20,7 +20,7 @@ export function boneName(n) { let s = ''; n = n.replace(/^.*[:|]/, '').replace(/
 export function fk(J, t, r, s) { const P = [], G = [], S = []; for (let i = 0; i < J.length; i++) { const p = J[i].parent, T = [t[i * 3], t[i * 3 + 1], t[i * 3 + 2]], Q = [r[i * 4], r[i * 4 + 1], r[i * 4 + 2], r[i * 4 + 3]], K = [s[i * 3], s[i * 3 + 1], s[i * 3 + 2]]; if (p < 0) { P[i] = T; G[i] = Q; S[i] = K; } else { P[i] = add(P[p], qRot(G[p], T.map((v, c) => v * S[p][c]))); G[i] = qMul(G[p], Q); S[i] = K.map((v, c) => v * S[p][c]); } } return { P, G, S }; }
 const RIGS = new WeakMap();
 /** ริกของโมเดล หรือ null ถ้าไม่ใช่ร่างคนที่มีแขนสองขาสอง */
-export function rigOf(model) { if (!model?.skin) return null; if (!RIGS.has(model)) RIGS.set(model, make(model)); return RIGS.get(model); }
+export function rigOf(model) { if (!model?.skin) return null; model = model.of || model; /* ตัวย้อมสีใช้โครงเดิม */ if (!RIGS.has(model)) RIGS.set(model, make(model)); return RIGS.get(model); }
 function make(model) {
   const J = model.skin.joints, n = J.length, j = {}, up = (i) => { const o = []; for (; i >= 0; i = J[i].parent) o.push(i); return o; };
   J.forEach((x, i) => { if (/_end$/i.test(x.name)) return; const [b, s] = boneName(x.name); if (!s) { if (b === 'head' && j.head === undefined) j.head = i; if (/^neck\d*$/.test(b) && j.neck === undefined) j.neck = i; return; } for (const k in LIMB) if (LIMB[k].test(b) && j[k + s] === undefined) j[k + s] = i; });
