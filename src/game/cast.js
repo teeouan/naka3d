@@ -16,8 +16,8 @@ export const MONS = { blob: ['ก้อนหนาม', 1.15, 'Idle'], imp: ['�
 /** ตัวละครอนิเมะ (ไฟล์ .bin อบจากโค้ด): [ชื่อ] */
 export const ANIME = { pilot: ['นักบินอนิเมะ'] };
 /** ตัวละครที่ปั้นด้วยโค้ดทั้งตัว (tools/sculpt/): [ชื่อ, ท่ายืน, [มือซ้าย, มือขวา], ความหนาขาที่ผ้าชน] · ไม่มีคลิปในไฟล์ ยืมท่าจากคลังทั้งหมด */
-export const SCULPT = { nara: ['นารา', 'lib:a:spear.idle'], kiri: ['คิริ', 'lib:a:sword.idle'], rin: ['ริน', 'lib:a:hamsh.idle', ['fist', 'fist']], vela: ['เวลา', 'lib:c:Idle', ['relax', 'fist']], tarn: ['ธาร', 'lib:a:bow.idle', ['fist', 'fist']], muk: ['มุก', 'lib:c:Idle', ['relax', 'fist']], ngao: ['เงา', 'lib:m:SwIdle', ['fist', 'fist']],
-  kla: ['กล้า', 'lib:a:axe.idle', ['fist', 'fist'], 1.2], akki: ['อัคคี', 'lib:m:Idle', ['fist', 'fist']], phupha: ['ภูผา', 'lib:m:Idle', ['fist', 'fist'], 1.22], singh: ['สิงห์', 'lib:c:Idle', ['relax', 'fist'], 1.2], yod: ['ยอด', 'lib:c:Idle', ['relax', 'fist'], 1.15],
+export const SCULPT = { nara: ['นารา', 'lib:a:spear.idle'], kiri: ['คิริ', 'lib:a:sword.idle'], rin: ['ริน', 'lib:a:hamsh.idle', ['fist', 'fist']], vela: ['เวลา', 'lib:c:Idle', ['relax', 'fist']], tarn: ['ธาร', 'lib:a:bow.idle', ['fist', 'fist'], 0.88], muk: ['มุก', 'lib:c:Idle', ['relax', 'fist']], ngao: ['เงา', 'lib:m:SwIdle', ['fist', 'fist']],
+  kla: ['กล้า', 'lib:a:axe.idle', ['fist', 'fist'], 0.92], akki: ['อัคคี', 'lib:m:Idle', ['fist', 'fist'], 0.86], phupha: ['ภูผา', 'lib:m:Idle', ['fist', 'fist'], 1.05], singh: ['สิงห์', 'lib:c:Idle', ['relax', 'fist'], 1], yod: ['ยอด', 'lib:c:Idle', ['relax', 'fist'], 0.84],
   nuan: ['นวล', 'lib:c:Idle', ['relax', 'fist'], 1.25], thian: ['เทียน', 'lib:c:Idle', ['relax', 'fist'], 1.25], mung: ['มั่งมี', 'lib:m:Idle', ['relax', 'relax'], 1.25], yaibua: ['ใยบัว', 'lib:f:Idle', ['fist', 'relax']], tonhom: ['ต้นหอม', 'lib:a:hamsh.idle', ['fist', 'fist']] };
 const OWNED = (k) => Object.hasOwn(ANIME, k ?? '') || Object.hasOwn(SCULPT, k ?? '');
 // ซูเปอร์ฮีโร่และซอมบี้: ร่างสัดส่วนคนจริง โครงกระดูกและท่าชุดของตัวเอง (sup_m / sup_f)
