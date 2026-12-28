@@ -1,6 +1,6 @@
 // ถ่ายเฟรมของโชว์เคสใน README ทีละเฟรม (ไม่ขึ้นกับความเร็วเครื่อง) แล้วรวมด้วย tools/showcase.py
 //   CLIP=island node qa/shot.mjs 960 540 "scene=demo&fresh&strict&lock&q=high" qa/showcase.js
-//   CLIP: editor island lab dance cast zombie fps tennis craft village garden anime nara swarm pixel fist
+//   CLIP: editor island lab dance cast zombie fps tennis craft village garden anime nara swarm pixel fist strike gait
 export default async ({ page, ev, shot, wait }) => {
   const name = process.env.CLIP, FPS = 12, only = process.env.ONLY ? process.env.ONLY.split(',').map(Number) : null;
   await ev(`(() => { const a = __naka; a.pause = true; window.dt = 1 / 60; window.inp = () => ({});
@@ -50,6 +50,10 @@ export default async ({ page, ev, shot, wait }) => {
     pixel: async () => { await ev(`go(); adv(20); (() => { const G = __naka.G; G.warp([0, __naka.W.terrain.height(0, 15) + .1, 15]); adv(30); inp = () => ({ y: 1 }); })()`); await roll(48, (i) => i === 24 ? '__naka.G.spin(1)' : '0'); },
     // มือเปล่า: คอมโบสามท่า ทิ้งส้น แล้ววิ่งเบรก
     fist: async () => { await ev(`(() => { const A = __naka, W = A.W; A.load(A.SC.blank[0](W)); const s = W.ents.find((e) => e.role === 'start'), y = W.terrain.height(0, 0); s.p = [0, y, 0]; s.char = JSON.parse(JSON.stringify(W.sets.get('p_fighter').items[0].char)); W.touch(s); W.env.hour = 13; W.env.paint = .6; go(); adv(20); const G = A.G; G.yaw = 1.5; G.pitch = .1; window.k = 0; inp = () => { k++; if (k < 150) return { hit: { attack: 1 } }; if (k < 200) return { atk: true }; if (k < 290) return {}; if (k < 350) return { x: 1, sprint: true }; return {}; }; })()`); await roll(76); },
+    // สกิล: ตัดต่อช่วงเด่นของหกท่า
+    strike: async () => { await page.addStyleTag({ content: '#sk{visibility:hidden!important}#sk *{visibility:hidden!important}' }); await ev(`go(); adv(5)`); let n = 0; for (const [id, at, len] of [['storm', 1.1, 18], ['ray', 1.1, 14], ['frost', 0.6, 11], ['gate', 1.7, 15], ['crownfall', 2.2, 14], ['blaze', 0.8, 16]]) { await ev(`__naka.G.pick('${id}'); adv(${Math.round(at * 60)})`); for (let i = 0; i < len; i++, n++) { await ev(`adv(${60 / FPS})`); if (only && !only.includes(n)) continue; await ev('draw()'); await shot(`sc-${name}-${String(n).padStart(3, '0')}`); } } },
+    // ท่าเดินแปดแบบจากตัวสร้างท่าเดิน เดินพร้อมกัน
+    gait: async () => { await ev(`(() => { const A = __naka; A.load(A.SC.blank[0](A.W)); const y = A.W.terrain.height(0, 0), L = [['gale', 'woman'], ['volt', 'man'], ['nara', 'happy'], ['kiri', 'sneak'], ['star', 'march'], ['knight', 'giant'], ['volt', 'tired'], ['gale', 'jog']]; L.forEach(([k, g], i) => { const e = A.W.addSet(A.W.sets.get('p_' + k).items.map((o) => ({ ...o, p: [(i - 3.5) * 1.35, y, 0], rot: [0, 35, 0] })))[0]; e.anim.play(A.W.lib.clip(e.model, 'lib:g:' + g), { force: true, loop: true }); }); A.W.env.hour = 9.5; A.ed.piv = [0, y + .95, 0]; A.ed.dist = 7.6; A.ed.yaw = 0; A.ed.pitch = .08; })()`); await bare(); await roll(40); },
     // เทนนิส: ผู้เล่นจำลองตีโต้
     tennis: async () => { await ev(`go()`); for (let i = 0; i < 90 && !(await ev('!!__naka.G.fans')); i++) await wait(1000); await ev("document.querySelector('#tn .pri').click()"); await ev(`(() => { const G = __naka.G; G.opt.len = 6; inp = () => { const M = G.M, p = M.P[0]; let press = null; if (M.sv === 0 && M.phase === 'serve' && M.wait > .6) press = 'top'; if (M.sv === 0 && M.phase === 'toss' && M.tt > .73) press = 'top'; if (M.phase === 'rally' && M.last === 1 && !p.ch && !p.sw) { const q = M.plan(p); if (q && q[0] - M.t < .6) press = p.en >= 1 ? 'super' : 'top'; } return { x: p.ch || p.sw ? .6 : 0, y: 0, press }; }; for (let i = 0; i < 1500 && !(G.M.phase === 'rally' && G.M.rally >= 2); i++) adv(1); })()`); await roll(60); },
   };

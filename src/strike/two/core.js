@@ -33,7 +33,7 @@ export function instances(base, count, rng) {
 }
 const include = (source) => source.replace(/#include "([\w.-]+)"/g, (_, key) => include(src[key]))
 const shared = include(src.shared) + '\n'
-const shader = (name) => shared + include(src[name])
+const shader = (name, lib) => shared + include(lib?.[name] ?? src[name])
 
 export function kit(name, opt, spec) {
   const root = new T.Group(),
@@ -53,8 +53,8 @@ export function kit(name, opt, spec) {
     const uniforms = { ...uni }
     for (const key in extras) uniforms[key] = uniform(extras[key])
     const mat = new T.ShaderMaterial({
-      vertexShader: shader(vert),
-      fragmentShader: shader(frag),
+      vertexShader: shader(vert, opt.lib),
+      fragmentShader: shader(frag, opt.lib),
       uniforms,
       side: T.DoubleSide,
       transparent: mode !== 'solid',
