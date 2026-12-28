@@ -1,0 +1,17 @@
+// ตัวต่อคลัง OpenGame โดยไม่ใช้เน็ตและไม่มีไฟล์ของ OpenGame ใน repo   node qa/gcd.test.mjs
+import fs from 'fs'; import assert from 'assert'; import { execFileSync } from 'child_process';
+import { World } from '../src/engine/world.js'; import { loadLibrary } from '../src/game/library.js'; import { parseGLB, buildModels } from '../src/engine/gltf.js'; import { slim } from '../src/engine/slim.js'; import { rigOf } from '../src/engine/rig.js'; import * as G from '../src/game/gcd.js';
+const rd = (f) => { const b = fs.readFileSync(f); return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength); }, W = new World(); await loadLibrary(W, null, async (f) => rd('web/assets/' + (f.includes('.') ? f : f + '.glb')));
+// อ้างถึงของในฉาก
+const sc = { ents: [{ k: 'gcd:a-1', char: { own: 'gcd:a-1', mv: { run: 'lib:o:fast_run' } } }, { k: 'gcd:b-2' }, { k: 'char', char: { own: 'gcd:c-3', mv: { walk: 'lib:m:Walk' } } }] }; assert.deepEqual(G.refsIn(sc), { chars: ['a-1', 'b-2', 'c-3'], moves: ['fast_run'] }); assert.deepEqual(G.refsIn(null), { chars: [], moves: [] });
+// รับเฉพาะที่อยู่ของ OpenGame
+const F = globalThis.fetch, seen = []; globalThis.fetch = async (u) => { seen.push(String(u)); return new Response(JSON.stringify({ total: 2, results: [{ id: 'ok-1', name: 'A', picture: 'https://characters.opengame.io/i/x.1024.webp' }, { id: '../bad', name: 'B', picture: '' }], model: { glb: 'https://evil.example/x.glb' } })); };
+const r = await G.search({ q: 'a&b', style: 'anime' }); assert.equal(r.list.length, 1); assert(r.list[0].pic.endsWith('.480.webp')); assert(seen[0].includes('q=a%26b')); await assert.rejects(G.detail('ok-1')); await assert.rejects(G.detail('../x')); await assert.rejects(G.grab('https://evil.example/x.glb')); globalThis.fetch = F;
+// เขียนโมเดลที่ลดแล้วกลับเป็น .glb แล้วอ่านได้เท่าเดิม
+const m = buildModels(parseGLB(rd('web/assets/nara.glb'))); assert.equal(G.repack({ ...m, geo: { ...m.geo, parts: [...m.geo.parts, m.geo.parts[0]] } }, []), null); m.geo.parts = [{ mat: m.geo.parts[0].mat, start: 0, count: m.geo.idx.length }]; await slim(m, 9000); /* ขอบเขตเดิมวัดก่อนลด จึงคลาดได้เล็กน้อย */ const buf = G.repack(m, []); let n = 0;
+if (buf) { const q = buildModels(parseGLB(buf)); assert.equal(q.geo.idx.length, m.geo.idx.length); assert.equal(q.skin.pal.length, m.skin.pal.length); for (const a of ['min', 'max']) q.bounds[a].forEach((v, i) => assert(Math.abs(v - m.bounds[a][i]) < 0.03, `${a}${i} ${v} ${m.bounds[a][i]}`)); assert(rigOf(q)); n = buf.byteLength; }
+// ท่าจากคลังใส่ข้ามโครงได้ และท่าเดินได้ความเร็วจากเท้าจริง
+const src = W.lib.src('m'), put = (id, k, group, loop) => W.lib.og.set(id, { id, name: id, group, loop, model: src, clip: src.clips[k] }); put('t_walk', 'Walk', 'Locomotion', true); put('t_hit', 'Jab', 'Martial arts', false);
+for (const k of ['kla', 'tonhom', 'nara']) { const d = W.cast.model(W.sets.get('p_' + k).items[0].char), a = W.lib.clip(d, 'lib:o:t_walk'), b = W.lib.clip(d, 'lib:o:t_hit'); assert(a && b && d.clips[a].loop && !d.clips[b].loop); assert(d.clips[a].pace > 0.3 && d.clips[a].pace < 3, k + ' ' + d.clips[a].pace); assert.equal(W.lib.clip(d, 'lib:o:nope'), null); assert(W.lib.list(d).some(([g]) => g === 'OpenGame · เดิน วิ่ง')); console.log(k, 'เดิน', d.clips[a].pace.toFixed(2), 'ม./วิ'); }
+// สัญญาของคลังห้ามแจกไฟล์ต่อ: ห้ามมีไฟล์ของเขาใน repo
+const bad = fs.readdirSync('web/assets').filter((f) => /istra|opengame|gcd/i.test(f)); assert.deepEqual(bad, []); console.log('ผ่าน ต่อคลัง OpenGame', n ? `repack ${n >> 10} KB` : 'repack ข้าม');

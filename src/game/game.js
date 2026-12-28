@@ -29,7 +29,7 @@ export class Game {
     this.camT = add(p, [0, 1.45 * s, 0]); this.place(P); this.hud?.reset(this); this.snapCam(); this.sc = new Script(this); this.ready(); this.sc.begin();
   }
   /** ให้ผู้เล่นใช้ร่างนี้ (เริ่มเกมหรือแปลงร่างกลางเกม) */
-  wear(c, model) { const P = this.P, m = model || this.W.cast.model(c, () => true); P.char = c; P.model = m; P.mv = this.W.lib.moves(c, m); P.brk = 0; if (!P.mv.stop && !P.mv.fly && !/^(ZIdle|Hover)$/.test(P.mv.idle) && !c.mon && !c.own) P.mv.stop = this.W.lib.clip(m, 'lib:a:fist.brake'); P.anim = new Animator(m); P.anim.play(P.mv.idle); P.anim.update(0); if (P.st !== 'dead') { P.st = 'move'; P.t = 0; } P.combo = 0; P.fly = false; this.hud?.gear?.(P); }
+  wear(c, model) { const P = this.P, m = model || (typeof c.own === 'string' && this.W.defs.get(c.own)?.model) || this.W.cast.model(c, () => true); P.char = c; P.model = m; P.mv = this.W.lib.moves(c, m); P.brk = 0; if (!P.mv.stop && !P.mv.fly && !/^(ZIdle|Hover)$/.test(P.mv.idle) && !c.mon && !c.own) P.mv.stop = this.W.lib.clip(m, 'lib:a:fist.brake'); P.anim = new Animator(m); P.anim.play(P.mv.idle); P.anim.update(0); if (P.st !== 'dead') { P.st = 'move'; P.t = 0; } P.combo = 0; P.fly = false; this.hud?.gear?.(P); }
   /** ผู้เล่นที่ฉากตั้งไว้ ถ้าฉากเปลี่ยนตัวนี้ ตัวที่เลือกลองเล่นค้างไว้จะถูกล้าง */
   mark() { return JSON.stringify(this.st0?.char || null); }
   /** สีชุดที่ผู้เล่นเลือกทับสีของแบบในคลัง */

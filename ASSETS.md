@@ -57,3 +57,10 @@ No image, model or sound files. Shapes, shaders and sounds are generated from co
 | `boot0` `boot1` `boot2` `land` | Footsteps by GboxMikeFozzy, edited. https://opengameart.org/content/footsteps-0 | CC0 |
 | `case` | Synthesised for this project | MIT |
 | all others | 400 Sounds Pack by Chequered Ink, trimmed. https://ci.itch.io/400-sounds-pack | CC0 |
+
+## Not included: OpenGame Game Character Database
+
+The editor can search https://opengame.io/gcd and the user's browser downloads the chosen characters and animations directly from OpenGame.
+No OpenGame file is stored in this repository or served from our site. Their licence allows use in your own games and forbids redistribution,
+including in engines, templates and asset packs: https://github.com/opengamehq/game-character-database/blob/main/LICENSE.md
+Do not commit those files here. Scene files only store the character and animation ids.
