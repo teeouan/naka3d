@@ -14,14 +14,14 @@ export const isAlive = (model) => !!model.skin?.joints.some((j) => CHAIN.test(j.
 let born = 0;
 export class Alive {
   constructor(model, anim) {
-    this.m = model; this.a = anim; const J = model.skin.joints, N = model.skin.names, B = this.bind(J), map = new Map(); this.seed = ++born * 7.31; this.t = null; this.L = new Float32Array(16); this.w = new Float32Array(16);
+    this.m = model; this.a = anim; const J = model.skin.joints, N = model.skin.names, B = this.bind(J), map = new Map(); this.seed = ++born * 7.31; this.t = null; this.tick = born; this.L = new Float32Array(16); this.w = new Float32Array(16);
     J.forEach((x, i) => { const q = CHAIN.exec(x.name); if (!q) return; const id = q[1] + q[2]; if (!map.has(id)) map.set(id, { kind: q[1], n: +q[2], b: [] }); map.get(id).b[+q[3]] = i; });
     const hub = N.has('pelvis') ? B[N.get('pelvis')] : [0, 0, 0];
     this.ch = [...map.values()].map((c) => { const l = c.b.map((i, j) => (j + 1 < c.b.length ? J[c.b[j + 1]].t : J[i].t)), o = B[c.b[0]], out = norm([o[0] - hub[0], 0, o[2] - hub[2]]); return { ...c, K: KIND[c.kind], par: J[c.b[0]].parent, l: l.map((v) => [...v]), r: l.map((v) => len(v)), out, x: [], p: [], q: c.b.map(() => [0, 0, 0, 1]), side: [] }; });
     for (const kd of ['coat', 'cloak']) { const l = this.ch.filter((c) => c.kind === kd).sort((a, b) => a.n - b.n); l.forEach((c, i) => { const n = l[i + 1] || (kd === 'coat' ? l[0] : null); if (!n || n === c) return; const e = (q) => { let p = B[q.b[0]]; return q.l.map((v) => (p = add(p, v))); }, a = e(c), b = e(n); c.side.push([n, a.map((p, j) => (b[j] ? len(sub(p, b[j])) : 0))]); }); }
     // ร่างกายที่ผ้าชน: [ต้น, ปลาย, รัศมีต้น, รัศมีปลาย]
     const S = B[N.get('Head')]?.[1] ? B[N.get('Head')][1] / 1.2 : 1, cap = (a, b, r, s = r) => { const i = N.get(a), j = N.get(b); return i == null || j == null ? null : [i, j, r * S, s * S]; };
-    this.legs = [cap('thigh_l', 'calf_l', 0.09, 0.078), cap('thigh_r', 'calf_r', 0.09, 0.078), cap('calf_l', 'foot_l', 0.06, 0.066), cap('calf_r', 'foot_r', 0.06, 0.066)].filter(Boolean); this.body = [cap('pelvis', 'spine_02', 0.088, 0.08), cap('spine_02', 'neck_01', 0.086, 0.045)].filter(Boolean);
+    const g0 = model.legs || 1; this.legs = [cap('thigh_l', 'calf_l', 0.09 * g0, 0.078 * g0), cap('thigh_r', 'calf_r', 0.09 * g0, 0.078 * g0), cap('calf_l', 'foot_l', 0.06, 0.066), cap('calf_r', 'foot_r', 0.06, 0.066)].filter(Boolean); this.body = [cap('pelvis', 'spine_02', 0.088, 0.08), cap('spine_02', 'neck_01', 0.086, 0.045)].filter(Boolean);
     this.iH = N.get('Head'); this.hr = 0.1 * S; this.hy = 0.15 * S; this.pel = N.get('pelvis'); const g = (k) => ['l', 'r'].map((s) => N.get(k + '_' + s)); this.face = N.has('eye_l') ? { eye: g('eye'), iris: g('iris'), lash: g('lash'), brow: g('brow'), mouth: N.get('mouth') } : null; this.eyeH = 0.031 * S; this.shut = 0; this.next = 1.2 + (this.seed % 2.3); this.say = 0; this.frown = 0; this.glee = 0; this.gx = 0; this.gy = 0;
     this.nock = N.get('nock'); this.nv = 0; this.nz = 0; this.hl = N.get('middle_01_l') ?? N.get('hand_l');
   }
@@ -31,7 +31,8 @@ export class Alive {
   /** ก่อนวาดทุกเฟรม · M = ตำแหน่งในโลก · eye = กล้อง · time = เวลาของภาพ */
   dress(M, eye, time) {
     const gap = this.t == null ? 0 : time - this.t, first = this.t == null || gap < 0 || gap > 0.4, s = Math.hypot(M[0], M[1], M[2]) || 1, at = [M[12], M[13], M[14]], jump = this.at && len(sub(at, this.at)) > 1.2 * s; this.t = time; this.at = at;
-    if (this.ch.length) this.cloth(M, s, first ? 1 / 60 : Math.min(gap, 0.05), time, first || jump);
+    // ตัวไกลคำนวณผ้าห่างลง: เกิน 14 ม. เฟรมเว้นเฟรม เกิน 28 ม. หนึ่งในสาม
+    if (this.ch.length) { const far = len(sub(at, eye)) / s, skip = far > 28 ? 3 : far > 14 ? 2 : 1; this.wait = (this.wait || 0) + (first ? 0 : gap); if (first || jump || ++this.tick % skip === 0) { this.cloth(M, s, first ? 1 / 60 : Math.min(this.wait, 0.05), time, first || jump); this.wait = 0; } }
     for (const c of this.ch) c.b.forEach((i, j) => this.put(i, c.q[j])); if (this.face) this.look(first ? 0 : Math.min(gap, 0.1), time); if (this.nock != null) this.string(first ? 0 : Math.min(gap, 0.05)); this.a.skin();
   }
   /** วางกระดูกต่อจากแม่: q = หมุนเฉพาะที่ t = เลื่อนเพิ่ม s = สเกล */
@@ -45,9 +46,28 @@ export class Alive {
     for (let n = 1; n <= N; n++) {
       const f = fresh ? 1 : n / N; for (const c of this.ch) this.swing(c, h, s, time, f, C, pel, up);
       for (const c of this.ch) for (const [q, d] of c.side) for (let j = 0; j < d.length && j < q.x.length; j++) { const v = sub(q.x[j], c.x[j]), l = len(v), want = clamp(l, d[j] * s * 0.62, d[j] * s * 1.22); if (l < 1e-6 || l === want) continue; const k = mul(v, (l - want) / l * 0.35); c.x[j] = add(c.x[j], k); q.x[j] = sub(q.x[j], k); }
+      this.drape(C, pel);
       for (const c of this.ch) { let b = c.oo ? mad(c.oo, sub(c.o, c.oo), f) : c.o; for (let j = 0; j < c.x.length; j++) { const v = sub(c.x[j], b), l = len(v) || 1; c.x[j] = mad(b, v, c.r[j] * s / l); b = c.x[j]; } }
+      if (n === N) { this.drape(C, pel); for (const c of this.ch) if (c.kind === 'coat') { let b = c.o; for (let j = 0; j < c.x.length; j++) { const v = sub(c.x[j], b), l = len(v) || 1; c.x[j] = mad(b, v, c.r[j] * s / l); b = c.x[j]; } } }
     }
     for (const c of this.ch) { let b = c.o, R = c.R; c.x.forEach((x, j) => { if (!x.every(Number.isFinite)) { c.x[j] = x = add(b, mul(qRot(R, c.l[j]), s)); c.p[j] = [...x]; } const q = qMul(between(norm(qRot(R, c.l[j])), norm(sub(x, b))), R); c.q[j] = qNorm(qMul(inv(R), q)); R = q; b = x; }); c.oo = c.o; }
+  }
+  /** กระโปรงระหว่างเส้นกระดูก: ถ้าต้นขาโผล่กลางผืน ดันเส้นสองข้างออกพร้อมกัน ผ้าจึงพาดบนขาทั้งผืน */
+  drape(C, pel) {
+    for (const c of this.ch) if (c.kind === 'coat') c.ow = qRot(pel, c.out);
+    for (const [A, B, ra, rb] of C.legs) {
+      const dx = B[0] - A[0], dy = B[1] - A[1], dz = B[2] - A[2], L = dx * dx + dy * dy + dz * dz || 1e-9, iL = 1 / L;
+      for (const c of this.ch) { if (c.kind !== 'coat') continue; const n = c.side[0]?.[0];
+        for (let j = 0; j < c.x.length; j++) for (let k = 0; k < 4; k++) {
+          const two = k === 1 || k === 2, m = k > 1 ? 0.5 : 0, q = two ? n?.x[j] : null; if (two && !q) continue; const y = c.x[j], u = m ? (j ? c.x[j - 1] : c.o) : y; let px = y[0] + (u[0] - y[0]) * m, py = y[1] + (u[1] - y[1]) * m, pz = y[2] + (u[2] - y[2]) * m;
+          if (q) { const w = m ? (j ? n.x[j - 1] : n.o) : q; px = (px + q[0] + (w[0] - q[0]) * m) / 2; py = (py + q[1] + (w[1] - q[1]) * m) / 2; pz = (pz + q[2] + (w[2] - q[2]) * m) / 2; }
+          const t = clamp(((px - A[0]) * dx + (py - A[1]) * dy + (pz - A[2]) * dz) * iL), R0 = ra + (rb - ra) * t, wx = px - A[0] - dx * t, wy = py - A[1] - dy * t, wz = pz - A[2] - dz * t, l2 = wx * wx + wy * wy + wz * wz; if (l2 >= R0 * R0) continue;
+          // ทิศดันออก: ผสมทิศจากแกนขากับทิศออกนอกตัวและขึ้นบน
+          let bx = c.ow[0], by = c.ow[1] + 0.45, bz = c.ow[2]; if (q) { bx = (bx + n.ow[0]) / 2; by = (by + n.ow[1] + 0.45) / 2; bz = (bz + n.ow[2]) / 2; } const b = (bx * dx + by * dy + bz * dz) * iL; bx -= dx * b; by -= dy * b; bz -= dz * b; const bl = 0.8 / (Math.hypot(bx, by, bz) || 1), vx = wx / R0 + bx * bl, vy = wy / R0 + by * bl, vz = wz / R0 + bz * bl, g = (R0 - Math.sqrt(l2)) * (m ? 1.3 : 1) / (Math.hypot(vx, vy, vz) || 1);
+          const r = c.p[j]; y[0] += vx * g; y[1] += vy * g; y[2] += vz * g; r[0] += vx * g; r[1] += vy * g; r[2] += vz * g; if (q) { const z = n.p[j]; q[0] += vx * g; q[1] += vy * g; q[2] += vz * g; z[0] += vx * g; z[1] += vy * g; z[2] += vz * g; }
+        }
+      }
+    }
   }
   swing(c, h, s, time, f, C, pel, up) {
     const K = c.K, n = c.x.length, o = c.oo ? mad(c.oo, sub(c.o, c.oo), f) : c.o, out = qRot(pel, c.out), hits = c.kind === 'coat' ? C.legs : c.kind === 'veil' ? C.bob : c.kind === 'hair' ? [...C.head, ...C.body] : [...C.body, ...C.legs]; let b = o, R = c.R;

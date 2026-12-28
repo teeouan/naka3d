@@ -15,8 +15,10 @@ export const BODY = ['ความล่ำ', 'ขนาดหัว', 'ขน�
 export const MONS = { blob: ['ก้อนหนาม', 1.15, 'Idle'], imp: ['ปีศาจแดง', 1.6, 'Idle'], oni: ['ปีศาจน้ำเงิน', 1.9, 'Idle'], golem: ['โกเลมจิ๋ว', 1.5, 'Flying_Idle'], ghost: ['ผีกะโหลก', 1.6, 'Flying_Idle'], squid: ['ปลาหมึกลอย', 1.7, 'Flying_Idle'], horse: ['ม้า', 2.35, 'Idle'], donkey: ['ลา', 1.85, 'Idle'], stag: ['กวางเขาใหญ่', 2.75, 'Idle'], wolf: ['หมาป่ายักษ์', 1.75, 'Idle'] };
 /** ตัวละครอนิเมะ (ไฟล์ .bin อบจากโค้ด): [ชื่อ] */
 export const ANIME = { pilot: ['นักบินอนิเมะ'] };
-/** ตัวละครที่ปั้นด้วยโค้ดทั้งตัว (tools/sculpt/): [ชื่อ] · ไม่มีคลิปในไฟล์ ยืมท่าจากคลังทั้งหมด */
-export const SCULPT = { nara: ['นารา', 'lib:a:spear.idle'], kiri: ['คิริ', 'lib:a:sword.idle'], rin: ['ริน', 'lib:a:hamsh.idle', ['fist', 'fist']], vela: ['เวลา', 'lib:c:Idle', ['relax', 'fist']], tarn: ['ธาร', 'lib:a:bow.idle', ['fist', 'fist']], muk: ['มุก', 'lib:c:Idle', ['relax', 'fist']], ngao: ['เงา', 'lib:m:SwIdle', ['fist', 'fist']] };
+/** ตัวละครที่ปั้นด้วยโค้ดทั้งตัว (tools/sculpt/): [ชื่อ, ท่ายืน, [มือซ้าย, มือขวา], ความหนาขาที่ผ้าชน] · ไม่มีคลิปในไฟล์ ยืมท่าจากคลังทั้งหมด */
+export const SCULPT = { nara: ['นารา', 'lib:a:spear.idle'], kiri: ['คิริ', 'lib:a:sword.idle'], rin: ['ริน', 'lib:a:hamsh.idle', ['fist', 'fist']], vela: ['เวลา', 'lib:c:Idle', ['relax', 'fist']], tarn: ['ธาร', 'lib:a:bow.idle', ['fist', 'fist']], muk: ['มุก', 'lib:c:Idle', ['relax', 'fist']], ngao: ['เงา', 'lib:m:SwIdle', ['fist', 'fist']],
+  kla: ['กล้า', 'lib:a:axe.idle', ['fist', 'fist'], 1.2], akki: ['อัคคี', 'lib:m:Idle', ['fist', 'fist']], phupha: ['ภูผา', 'lib:m:Idle', ['fist', 'fist'], 1.22], singh: ['สิงห์', 'lib:c:Idle', ['relax', 'fist'], 1.2], yod: ['ยอด', 'lib:c:Idle', ['relax', 'fist'], 1.15],
+  nuan: ['นวล', 'lib:c:Idle', ['relax', 'fist'], 1.25], thian: ['เทียน', 'lib:c:Idle', ['relax', 'fist'], 1.25], mung: ['มั่งมี', 'lib:m:Idle', ['relax', 'relax'], 1.25], yaibua: ['ใยบัว', 'lib:f:Idle', ['fist', 'relax']], tonhom: ['ต้นหอม', 'lib:a:hamsh.idle', ['fist', 'fist']] };
 const OWNED = (k) => Object.hasOwn(ANIME, k ?? '') || Object.hasOwn(SCULPT, k ?? '');
 // ซูเปอร์ฮีโร่และซอมบี้: ร่างสัดส่วนคนจริง โครงกระดูกและท่าชุดของตัวเอง (sup_m / sup_f)
 export const SUPER = {
@@ -68,6 +70,16 @@ export const PRESETS = {
   tarn: ['ธาร นักธนูชายป่า', 'npc', { mon: 'tarn', see: 16, fx: 'choir-rail', talk: 'ลมเปลี่ยนทิศแล้ว\nรอสักครู่ ลูกนี้ต้องไม่พลาด' }, 8],
   muk: ['มุก นักบวชดอกบัว', 'npc', { mon: 'muk', see: 12, fx: 'aegis', talk: 'เจ็บตรงไหนบอกได้เลยนะ\nไม่เจ็บก็แวะมาคุยได้' }, 9],
   ngao: ['เงา โจรผ้าแดง', 'npc', { mon: 'ngao', see: 14, spd: 1.12, fx: 'razor-noon', talk: 'ข้าไม่ได้ขโมย\nข้าแค่ยืมโดยที่เจ้าของยังไม่รู้' }, 8],
+  kla: ['กล้า อัศวินดาบใหญ่', 'npc', { mon: 'kla', see: 13, fx: 'fault-engine', talk: 'ดาบเล่มนี้หนักกว่าที่เห็น\nคำสัญญาที่ให้ไว้หนักกว่า' }, 12],
+  akki: ['อัคคี นักปราชญ์เพลิง', 'npc', { mon: 'akki', see: 14, fx: 'blaze', talk: 'หน้านี้ไหม้ไปครึ่งหนึ่ง\nข้ากำลังเขียนใหม่ให้ถูกกว่าเดิม' }, 7],
+  phupha: ['ภูผา นักสู้หมัดเหล็ก', 'npc', { mon: 'phupha', see: 12, spd: 1.08, fx: 'afterbell', talk: 'เช้าชกลม บ่ายชกหิน\nเย็นขอโทษหิน' }, 11],
+  singh: ['สิงห์ ช่างตีเหล็ก', 'npc', { mon: 'singh', ai: 'stand', talk: 'วางของไว้ตรงนั้น เดี๋ยวดูให้\n? ดาบข้าซ่อมได้ไหม\nซ่อมได้ ขอแค่อย่าเอาไปงัดหีบอีก\n? ตีเหล็กมากี่ปีแล้ว\nนับเป็นค้อนง่ายกว่า นี่ด้ามที่สิบเจ็ด' }, 12],
+  yod: ['ยอด ทหารยามหน้าประตู', 'npc', { mon: 'yod', ai: 'patrol', go: [0, 0, 6], see: 14, talk: 'ประตูเมืองปิดตอนฟ้ามืด\n? คืนนี้มีอะไรแปลกไหม\nมีแมวตัวหนึ่งเดินผ่านสามรอบ ข้าจดไว้แล้ว\n! หยุดอยู่ตรงนั้น' }, 9],
+  nuan: ['ป้านวล เจ้าของครัว', 'npc', { mon: 'nuan', ai: 'stand', talk: 'มาพอดี แกงเพิ่งเดือด\n? วันนี้มีอะไรกินบ้าง\nแกงฟักทอง กับข้าวที่ปู่เทียนแอบชิมไปแล้วครึ่งหม้อ\n? ขอฝากท้องได้ไหม\nได้ แต่กินเสร็จล้างชามเองนะ' }, 6],
+  thian: ['ปู่เทียน ผู้เฒ่าประจำเมือง', 'npc', { mon: 'thian', ai: 'wander', spd: 0.6, talk: 'เดินช้า ๆ ก็ถึงเหมือนกัน\n? เมืองนี้เก่าแค่ไหน\nเก่ากว่าเคราปู่สองเท่า\n? มีคำแนะนำไหม\nอย่าชมแกงป้านวลดัง เดี๋ยวได้ตักเพิ่มจนลุกไม่ไหว' }, 5],
+  mung: ['มั่งมี พ่อค้าเร่', 'npc', { mon: 'mung', ai: 'stand', talk: 'ของดีจากเจ็ดเมือง เลือกดูก่อนได้\n? ในเป้มีอะไร\nทุกอย่าง ยกเว้นของที่ข้าหาไม่เจอ\n? ลดราคาได้ไหม\nลดได้ แต่น้ำตาข้าคิดแยก' }, 6],
+  yaibua: ['ใยบัว สาวขายดอกไม้', 'npc', { mon: 'yaibua', ai: 'wander', spd: 0.85, talk: 'ดอกไม้สดเพิ่งตัดเมื่อเช้า\n? ดอกสีเหลืองชื่ออะไร\nยังไม่มีชื่อเลย ตั้งให้หน่อยสิ' }, 5],
+  tonhom: ['ต้นหอม เด็กชายดาบไม้', 'npc', { mon: 'tonhom', ai: 'wander', spd: 1.15, talk: 'โตขึ้นข้าจะเป็นอัศวิน\n? ดาบนั่นคมไหม\nไม่คม แต่เจ็บนะ ถามพี่ยอดได้\n! ย้าก' }, 5],
 };
 const MVKEYS = ['idle', 'walk', 'run', 'sprint', 'jump', 'roll', 'a0', 'a1', 'a2', 'sp', 'hit', 'die', 'cheer', 'taunt', 'talk', 'stop'];
 const HEX = /^#[0-9a-f]{6}$/i, n = (v, d, a, b) => (v != null && Number.isFinite(+v) ? clamp(+v, a, b) : d);
@@ -131,7 +143,19 @@ const SCMOVE = { nara: NARA, kiri: KIRI,
   vela: RO('f', { idle: 'lib:c:Idle', walk: 'lib:c:Walk', kind: 'staff', combo: [['lib:a:axesh.hit1', 0.55, 1], ['lib:f:Blast', 0.5, 1], ['lib:a:sword.wave', 0.7, 2]], shot: ORB([1.2, 1.4, 4.2], 19, 1.2), sp: ['lib:a:spear.bell', 0.95, 4, 4.2, -1, 'slam'] }),
   tarn: RO('m', { idle: 'lib:a:bow.idle', kind: 'bow2', combo: [['lib:a:bow.hit0', 0.62, 1], ['lib:a:bow.hit1', 0.58, 1], ['lib:a:bow.hit2', 0.66, 2]], shot: { k: 'arrow', v: 34 }, sp: ['lib:a:bow.multi', 0.8, 2, 0, 0, 'fan5'] }),
   muk: RO('f', { idle: 'lib:c:Idle', walk: 'lib:c:Walk', kind: 'one', blade: [0.1, 0.46], combo: [['lib:a:hamsh.hit0', 0.55, 1, 2.2, 0.2], ['lib:a:hamsh.hit1', 0.55, 1, 2.2, 0.2], ['lib:a:hamsh.hit2', 0.65, 2, 2.4, 0.1]], sp: ['lib:a:hamsh.bell', 0.95, 4, 3.8, -1, 'slam'] }),
-  ngao: RO('m', { idle: 'lib:m:SwIdle', kind: 'dual', blade: [0.05, 0.34], combo: [['lib:p:Dualwield_Melee_Attack_Slice', 0.4, 1, 2.1, 0], ['lib:p:Dualwield_Melee_Attack_Stab', 0.38, 1, 2.2, 0.2], ['lib:p:Dualwield_Melee_Attack_Chop', 0.48, 2, 2.2, 0]], sp: ['lib:a:fist.flip', 0.8, 5, 2.8, -0.2] }) };
+  ngao: RO('m', { idle: 'lib:m:SwIdle', kind: 'dual', blade: [0.05, 0.34], combo: [['lib:p:Dualwield_Melee_Attack_Slice', 0.4, 1, 2.1, 0], ['lib:p:Dualwield_Melee_Attack_Stab', 0.38, 1, 2.2, 0.2], ['lib:p:Dualwield_Melee_Attack_Chop', 0.48, 2, 2.2, 0]], sp: ['lib:a:fist.flip', 0.8, 5, 2.8, -0.2] }),
+  // นักสู้ชาย: ดาบใหญ่สองมือ · ลูกไฟ · หมัดเหล็ก
+  kla: RO('m', { idle: 'lib:a:axe.idle', walk: 'lib:g:man', kind: 'two', slow: 1, blade: [0.12, 0.96], combo: [['lib:a:axe.hit0', 0.72, 2, 2.8, 0], ['lib:a:axe.hit1', 0.74, 2, 2.8, 0], ['lib:a:axe.hit2', 0.85, 3, 2.9, -0.2]], sp: ['lib:a:axe.quake', 1, 6, 4, -1, 'slam'] }),
+  akki: RO('m', { kind: 'wand', combo: [['lib:m:Blast', 0.46, 1], ['lib:a:hamsh.hit1', 0.52, 1], ['lib:m:Throw', 0.6, 2]], shot: ORB([4, 1.25, 0.2], 19, 1.2), sp: ['lib:a:hamsh.cry', 0.9, 3, 0, 0, 'fan5'] }),
+  phupha: RO('m', { walk: 'lib:g:man', kind: 'fist', combo: [['lib:a:fist.cross', 0.4, 1, 2.1], ['lib:m:Hook', 0.44, 1, 2.1], ['lib:a:fist.high', 0.56, 3, 2.3]], sp: ['lib:a:fist.drop', 0.9, 6, 3.4, -1, 'slam'] }),
+  // ชาวเมือง: ทุกคนสู้ได้เมื่อผู้เล่นเลือกเล่น
+  singh: RO('m', { idle: 'lib:c:Idle', walk: 'lib:c:Walk', kind: 'two', slow: 1, blade: [0.42, 0.74], combo: [['lib:a:hammer.hit0', 0.78, 2, 2.6, 0], ['lib:a:hammer.hit1', 0.8, 2, 2.6, 0], ['lib:a:hammer.hit2', 0.9, 4, 2.7, -0.2]], sp: ['lib:a:hammer.aftershock', 1.05, 6, 4.2, -1, 'slam'] }),
+  yod: RO('m', { idle: 'lib:c:Idle', walk: 'lib:c:Walk', kind: 'spear', blade: [0.76, 1.08], combo: [['lib:a:spear.hit0', 0.55, 1, 3.1, 0.6], ['lib:a:spear.hit1', 0.55, 1, 3.1, 0.5], ['lib:a:spear.hit2', 0.65, 2, 3.2, 0.5]], sp: ['lib:a:spear.lunge', 0.85, 4, 4, 0.5] }),
+  nuan: RO('f', { idle: 'lib:c:Idle', walk: 'lib:c:Walk', kind: 'one', blade: [0.1, 0.36], combo: [['lib:p:1H_Melee_Attack_Chop', 0.5, 1, 1.9, 0.2], ['lib:p:1H_Melee_Attack_Slice_Diagonal', 0.5, 1, 1.9, 0.2], ['lib:p:1H_Melee_Attack_Slice_Horizontal', 0.55, 2, 2, 0]], sp: ['lib:a:hamsh.bell', 0.95, 3, 3, -1, 'slam'] }),
+  thian: RO('m', { idle: 'lib:c:Idle', walk: 'lib:c:Walk', kind: 'staff', combo: [['lib:a:spear.hit0', 0.62, 1], ['lib:m:Blast', 0.56, 1], ['lib:a:axesh.hit1', 0.62, 2]], shot: ORB([0.7, 3.4, 2.2], 16, 1), sp: ['lib:a:spear.bell', 1, 4, 4, -1, 'slam'] }),
+  mung: RO('m', { walk: 'lib:g:happy', kind: 'fist', combo: [['lib:p:Unarmed_Melee_Attack_Punch_A', 0.48, 1, 1.9], ['lib:p:Unarmed_Melee_Attack_Punch_B', 0.48, 1, 1.9], ['lib:p:Unarmed_Melee_Attack_Kick', 0.6, 2, 2.1]], sp: ['lib:m:Slam', 1, 4, 3.2, -1, 'slam'] }),
+  yaibua: RO('f', { walk: 'lib:g:woman', kind: 'wand', combo: [['lib:f:Throw', 0.52, 1], ['lib:f:Blast', 0.5, 1], ['lib:p:Spellcast_Raise', 0.7, 2]], shot: ORB([4, 1.5, 2.4], 15, 0.8), sp: ['lib:f:Cast', 0.9, 2, 0, 0, 'fan5'] }),
+  tonhom: RO('m', { idle: 'lib:a:hamsh.idle', walk: 'lib:g:happy', kind: 'one', shield: true, blade: [0.08, 0.45], combo: [['lib:a:swordsh.cut1', 0.44, 1, 1.9, 0.2], ['lib:a:sword.hit1', 0.44, 1, 1.9, 0.2], ['lib:a:swordsh.cut3', 0.52, 2, 2, 0.2]], sp: ['lib:a:swordsh.leap', 0.9, 3, 2.8, -1, 'slam'] }) };
 /** ตารางท่าของตัวละคร · โมเดลที่นำเข้าเองจับคู่จากชื่อท่าในไฟล์ */
 export function movesOf(c, model) {
   if (ANIME[c?.mon]) return { ...PILOT, combo: [...PILOT.combo] };

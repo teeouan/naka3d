@@ -2,8 +2,9 @@
 import assert from 'assert'; import fs from 'fs';
 export default async ({ ev }) => {
   fs.mkdirSync('qa/shots', { recursive: true });
+  const MEN = ['akki', 'phupha', 'kla', 'singh', 'yod'], TOWN = ['yaibua', 'nuan', 'mung', 'thian', 'tonhom'], base = JSON.stringify([...MEN, ...TOWN]);
   await ev(`(() => { const A = __naka, W = A.W; A.pause = true; document.getElementById('ui').hidden = true; A.ed.giz.svg.style.display = 'none'; A.ed.sel = []; W.ents.filter((x) => x.role === 'start').forEach((x) => { x.hidden = true; }); A.layout(); Object.assign(A.canvas.style, { left: 0, top: 0, width: innerWidth + 'px', height: innerHeight + 'px' }); A.ed.rect = { x: 0, y: 0, w: innerWidth, h: innerHeight }; W.env.hour = 9.5; A.ed.update = () => {}; const y = W.terrain.height(0, 0);
-    window.C = {}; for (const k of ['rin', 'vela', 'tarn', 'muk', 'ngao']) { const e = W.addSet(W.sets.get('p_' + k).items.map((o) => ({ ...o, p: [0, y, 0], rot: [0, 0, 0] })))[0]; e.hold = true; e.hidden = true; C[k] = e; }
+    window.C = {}; for (const k of ['rin', 'vela', 'tarn', 'muk', 'ngao', ...${base}]) { const e = W.addSet(W.sets.get('p_' + k).items.map((o) => ({ ...o, p: [0, y, 0], rot: [0, 0, 0] })))[0]; e.hold = true; e.hidden = true; C[k] = e; }
     // เล่นท่าไปจนถึงเวลา t แล้วตรึงผ้ากับหน้าไว้ถ่าย · set = บังคับค่าหน้า
     window.pic = (list, w, h) => { const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = w * list.length; c.height = h; list.forEach(([k, m, t, deg, at, dist, fov, set], i) => { const e = C[k], X = e.anim.extra, n = m.includes(':') ? W.lib.clip(e.model, m) : m[0] === '#' ? e.mv.combo[+m[1]][0] : e.mv[m]; for (const q in C) C[q].hidden = q !== k; delete X.cloth; delete X.look; X.t = null; e.anim.play(n, { force: true, loop: true, fade: 0.001 }); e.anim.prev = null; e.anim.fade = 1; e.anim.cur.t = 0; const N = Math.round(t * 60); for (let j = 0; j <= N; j++) { e.anim.update(j ? 1 / 60 : 0); X.dress(e.M, [0, 1, 5], j / 60); } if (set) { Object.assign(X, set); X.look(0, 1); } const L = X.look; X.cloth = () => {}; X.look = () => { Object.assign(X, set || {}); L.call(X, 0, 1); };
       const b = Array.isArray(at) ? at : e.anim.bone(at), a = deg * Math.PI / 180, p0 = [b[0], b[1] + y, b[2]], p = [p0[0] + Math.sin(a) * dist, p0[1] + 0.04, p0[2] + Math.cos(a) * dist], l = Math.hypot(...p.map((v, q) => p0[q] - v)); Object.assign(A.ed.cam, { p, dir: p.map((v, q) => (p0[q] - v) / l), fov }); A.step(0.0001); A.R.gl.finish(); const q = A.canvas.width, r = A.canvas.height, cw = Math.min(q, r * w / h), ch = cw * h / w; g.drawImage(A.canvas, (q - cw) / 2, (r - ch) / 2, cw, ch, i * w, 0, w, h); }); return c.toDataURL('image/png'); }; })()`);
@@ -12,5 +13,7 @@ export default async ({ ev }) => {
   await save('ro-bow', [['idle', 0.5, 70], ['#0', 0.2, 70], ['#0', 0.24, 160], ['#0', 0.4, 70]].map(([m, t, d]) => ['tarn', m, t, d, 'spine_03', 2.6, 0.5]), 480, 480);
   await save('ro-cast', ['tarn', 'vela', 'rin', 'muk', 'ngao'].map((k) => [k, 'idle', 0.6, 18, [k === 'rin' ? -0.12 : 0, 0.8, 0], 4.6, 0.42, { next: 2 }]), 480, 760);
   await save('ro-port', ['tarn', 'vela', 'rin', 'muk', 'ngao'].map((k) => [k, 'idle', 0.6, 14, 'Head', 1.45, 0.36, { next: 2 }]), 480, 480);
+  const wide = { kla: -0.2, singh: -0.1, yod: -0.12 }, look = async (n, l) => save(n, l.map((k) => [k, 'idle', 0.6, 18, [wide[k] || 0, k === 'yod' ? 0.95 : 0.82, 0], k === 'yod' ? 5.4 : 4.8, 0.42, { next: 2 }]), 480, 760); await look('folk-men', MEN); await look('folk-town', TOWN);
+  await save('folk-port', [...MEN, ...TOWN].map((k) => [k, 'idle', 0.6, 14, 'Head', 1.45, 0.36, { next: 2 }]), 360, 360);
   assert.equal(await ev('__naka.R.gl.getError()'), 0); console.log('ผ่าน แผ่นภาพสีหน้าและธนู');
 };

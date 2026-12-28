@@ -10,6 +10,7 @@ import { Animator } from './engine/anim.js';
 import { loadLibrary, importGLB, addCast } from './game/library.js';
 import { cleanChar } from './game/cast.js';
 import { villageScene } from './game/village.js';
+import { squareScene } from './game/square.js';
 import { gardenScene } from './game/garden.js';
 import { needsFlora, loadFlora } from './game/flora.js';
 import { demoScene, blankScene, labScene, heroScene, zombieScene } from './game/level.js';
@@ -49,7 +50,7 @@ const V = new URL(import.meta.url).searchParams.get('v') || '', $ = (i) => docum
 // โมเดลที่นำเข้าเก็บใน IndexedDB ของเครื่องนี้
 const idb = () => new Promise((ok, no) => { const r = indexedDB.open('naka', 1); r.onupgradeneeded = () => r.result.createObjectStore('models'); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); }), store = async (mode, fn) => { const d = await idb(); return new Promise((ok, no) => { const q = fn(d.transaction('models', mode).objectStore('models')); q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error); }); };
 
-const SC = { demo: [demoScene, [2, 4, 34], 62], lab: [labScene, [0, 3, 2], 46], hero: [heroScene, [0, 3, 1], 34], zombie: [zombieScene, [0, 3, 8], 40], fps: [dockScene, [0, 3, 0], 74], tennis: [() => tennisScene(), [0, 3, 0], 44], show: [() => showScene(), [0, 3, 0], 30], craft: [() => craftScene(), [0, 2, 0], 74], swarm: [() => swarmScene(), [0, 3, 0], 50], rally: [() => rallyScene(), [0, 6, 0], 120], village: [villageScene, [0, 4, 6], 52], garden: [gardenScene, [0, 3, 2], 50], pixel: [() => ({ ...villageScene(), name: 'หมู่บ้านพิกเซล', env: { ...villageScene().env, hour: 14.6, clouds: 0.3, pixel: 1 } }), [0, 4, 6], 52], horde: [() => baseScene(), [0, 3, 0], 62], clay: [() => claySceneData(), [0, 2, 0], 26], strike: [() => strikeScene(), [0, 2, 0], 40], glide: [() => glideScene(), [0, 20, 200], 190], blank: [blankScene, [0, 2, 0], 34] };
+const SC = { demo: [demoScene, [2, 4, 34], 62], lab: [labScene, [0, 3, 2], 46], hero: [heroScene, [0, 3, 1], 34], zombie: [zombieScene, [0, 3, 8], 40], fps: [dockScene, [0, 3, 0], 74], tennis: [() => tennisScene(), [0, 3, 0], 44], show: [() => showScene(), [0, 3, 0], 30], craft: [() => craftScene(), [0, 2, 0], 74], swarm: [() => swarmScene(), [0, 3, 0], 50], rally: [() => rallyScene(), [0, 6, 0], 120], village: [villageScene, [0, 4, 6], 52], square: [squareScene, [0, 4, 5], 40], garden: [gardenScene, [0, 3, 2], 50], pixel: [() => ({ ...villageScene(), name: 'หมู่บ้านพิกเซล', env: { ...villageScene().env, hour: 14.6, clouds: 0.3, pixel: 1 } }), [0, 4, 6], 52], horde: [() => baseScene(), [0, 3, 0], 62], clay: [() => claySceneData(), [0, 2, 0], 26], strike: [() => strikeScene(), [0, 2, 0], 40], glide: [() => glideScene(), [0, 20, 200], 190], blank: [blankScene, [0, 2, 0], 34] };
 // ลิงก์ ?scene=lab เปิดฉากตัวอย่างโดยเก็บงานแยกจากฉากหลักของผู้ใช้
 const FIRST = Object.hasOwn(SC, Q.get('scene')) ? Q.get('scene') : 'demo', SKEY = Q.has('scene') ? 'scene.' + FIRST : 'scene';
 
