@@ -8,7 +8,10 @@ const TH = { 'stylized-3d': 'การ์ตูน 3 มิติ', photoreal: '
 const GR = { 'Idle & stance': 'ยืน', Locomotion: 'เดิน วิ่ง', 'Emotes & social': 'ท่าทาง', 'Dance & fun': 'เต้น', 'Melee & sword': 'ดาบ', 'Martial arts': 'หมัดมวย', 'Jump & parkour': 'กระโดด', 'Magic & powers': 'เวท', 'Ranged & combat': 'ยิง', 'Hit & death': 'โดนตี ล้ม' };
 export const labelOf = (x) => TH[x.key] || x.label, groupOf = (g) => 'OpenGame · ' + (GR[g] || g);
 const own = (u) => { try { return new URL(u).origin === HOST ? u : null; } catch { return null; } };
-async function json(path, signal) { let r; try { r = await fetch(HOST + '/v1/' + path, { signal }); } catch (e) { if (e.name === 'AbortError') throw e; throw new Error('ต่อ OpenGame ไม่ได้ ตรวจอินเทอร์เน็ตแล้วลองใหม่'); } if (!r.ok) throw new Error('OpenGame ตอบกลับ ' + r.status); return r.json(); }
+const WAIT = [200, 400, 800, 1200], nap = (t) => new Promise((r) => setTimeout(r, t));
+/** ต้นทางตอบ 5xx เป็นพัก ๆ (วัดได้ราว 3 ใน 10 ครั้ง) จึงลองซ้ำให้เองก่อนบอกผู้ใช้ */
+async function ask(url, signal) { for (let i = 0; ; i++) { let r = null; try { r = await fetch(url, { signal }); } catch (e) { if (signal?.aborted || i >= WAIT.length) throw e; } if (r && ((r.status < 500 && r.status !== 429) || i >= WAIT.length)) return r; r?.body?.cancel().catch(() => { }); await nap(WAIT[i]); signal?.throwIfAborted(); } }
+async function json(path, signal) { let r; try { r = await ask(HOST + '/v1/' + path, signal); } catch (e) { if (e.name === 'AbortError') throw e; throw new Error('ต่อ OpenGame ไม่ได้ ตรวจอินเทอร์เน็ตแล้วลองใหม่'); } if (!r.ok) throw new Error('OpenGame ตอบกลับ ' + r.status); return r.json(); }
 /** ค้นตัวละคร → { total, list: [{ id, name, pic, page }] } */
 export async function search(o = {}, signal) { const q = new URLSearchParams({ limit: 24, offset: o.offset || 0 }); for (const k of ['q', ...Object.keys(FILTER)]) if (o[k]) q.set(k, o[k]); const d = await json('characters?' + q, signal); return { total: +d.total || 0, list: (d.results || []).filter((x) => ID.test(x.id)).map((x) => ({ id: x.id, name: String(x.name).slice(0, 60), pic: own(String(x.picture).replace('.1024.webp', '.480.webp')), page: `${HOME}/${x.id}` })) }; }
 export const types = (signal) => json('types', signal);
@@ -18,7 +21,7 @@ let LIST = null;
 export async function moveList() { return (LIST ||= json('animations?limit=500').then((d) => d.results.filter((x) => MV.test(x.id) && own(x.glb)).map((x) => ({ id: x.id, name: String(x.name).slice(0, 60), group: String(x.group), loop: !!x.loops, url: x.glb }))).catch((e) => { LIST = null; throw e; })); }
 /** โหลดไฟล์พร้อมบอกความคืบหน้า 0..1 */
 export async function grab(url, { onp, signal, max = 6e7 } = {}) {
-  if (!own(url)) throw new Error('ที่อยู่ไฟล์ไม่ใช่ของ OpenGame'); const r = await fetch(url, { signal }); if (!r.ok) throw new Error('โหลดไฟล์ไม่สำเร็จ ' + r.status); const all = +r.headers.get('content-length') || 0, rd = r.body.getReader(), l = []; let n = 0;
+  if (!own(url)) throw new Error('ที่อยู่ไฟล์ไม่ใช่ของ OpenGame'); const r = await ask(url, signal); if (!r.ok) throw new Error('โหลดไฟล์ไม่สำเร็จ ' + r.status); const all = +r.headers.get('content-length') || 0, rd = r.body.getReader(), l = []; let n = 0;
   if (all > max) throw new Error('ไฟล์ใหญ่เกินไป'); for (;;) { const { done, value } = await rd.read(); if (done) break; n += value.length; if (n > max) { rd.cancel(); throw new Error('ไฟล์ใหญ่เกินไป'); } l.push(value); onp?.(all ? n / all : 0); } const o = new Uint8Array(n); let k = 0; for (const c of l) { o.set(c, k); k += c.length; } return o.buffer;
 }
 /** ตัวละครและท่าจากคลังที่ฉากอ้างถึง */
