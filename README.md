@@ -25,6 +25,10 @@ The interface and code comments are in Thai.
 |---|---|
 | ![nara](docs/showcase/nara.webp) | ![gait](docs/showcase/gait.webp) |
 
+| คิริ นินจาที่ปั้นด้วยโค้ด | ห้องจัดท่า |
+|---|---|
+| ![kiri](docs/showcase/kiri.webp) | ![studio](docs/showcase/studio.webp) |
+
 **[ดูโชว์เคสทั้งหมด](docs/SHOWCASE.md)**
 
 > สถานะ: รุ่นทดลอง (0.1) รูปแบบไฟล์และ API ยังเปลี่ยนได้
