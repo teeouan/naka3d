@@ -3,8 +3,11 @@
 import { MeshoptSimplifier as M } from 'meshoptimizer/simplifier';
 export const trisOf = (m) => m.geo.idx.length / 3;
 /** ลด m.geo ให้เหลือราว target สามเหลี่ยม (ต้องเรียกก่อนส่งขึ้นการ์ดจอ) คืนจำนวนที่เหลือ */
-export async function slim(m, target) {
-  await M.ready; const g = m.geo, total = g.idx.length / 3; if (!(target > 0) || total <= target) return total;
+export async function slim(m, target) { await M.ready; return slimNow(m, target); }
+export const slimReady = M.ready;
+/** เหมือน slim แต่ทำทันที ต้องรอ slimReady ก่อน */
+export function slimNow(m, target) {
+  const g = m.geo, total = g.idx.length / 3; if (!(target > 0) || total <= target) return total;
   const nv = g.pos.length / 3, K = 5, at = new Float32Array(nv * K); for (let i = 0; i < nv; i++) { at.set(g.nrm.subarray(i * 3, i * 3 + 3), i * K); at[i * K + 3] = g.uv[i * 2]; at[i * K + 4] = g.uv[i * 2 + 1]; }
   const out = [], parts = []; let n = 0; for (const p of g.parts) {
     const src = g.idx.slice(p.start, p.start + p.count), want = Math.max(12, Math.floor(p.count / 3 * target / total) * 3); let r = src;
