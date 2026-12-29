@@ -13,6 +13,11 @@ export const LIGHT = SKY + `
 uniform sampler2DArrayShadow uSM; uniform sampler2DArray uSR; uniform sampler2D uNoise; float gLeaf=0.;
 float ign(){ return fract(52.98*fract(dot(gl_FragCoord.xy,vec2(.0671,.00584)))); }
 vec2 disc(float i,float n,float a){ float r=sqrt((i+.5)/n),t=i*2.39996+a; return vec2(cos(t),sin(t))*r; }
+#ifdef TORCH
+// ไฟฉายแทนดวงอาทิตย์: ทุกผิวที่ถามเงาแดดได้ลำแสงคูณเงาจากตัวไฟ
+float cone(vec3 P,out vec3 L){ vec3 l=uPl.xyz-P; float d=length(l); L=l/d; float c=dot(L,uSunD.xyz); return (smoothstep(.905,.975,c)+smoothstep(.76,.93,c)*.2+smoothstep(.993,.999,c)*.35)/(1.+d*d*.05)*smoothstep(27.,15.,d)*smoothstep(.1,1.,d); }
+float shadow(vec3 P,vec3 N){ vec3 L; float k=cone(P,L); if(k<.0008) return 0.; vec4 h=uShad[0]*vec4(P+N*(.018+.004*length(uPl.xyz-P)),1.); vec3 q=h.xyz/h.w*.5+.5; return min(k,1.)*texture(uSM,vec4(q.xy,0.,q.z-.00025)); }
+#else
 float shadow(vec3 P,vec3 N){
   float d=length(P-uCam.xyz); if(d>uCas.z||uSunC.w<.01) return 1.;
   int c=d<uCas.x?0:d<uCas.y?1:2; float k=float(c); vec3 q=(uShad[c]*vec4(P+N*(.035+.07*k+.09*k*k),1.)).xyz*.5+.5;
@@ -27,6 +32,7 @@ float shadow(vec3 P,vec3 N){
   { for(int x=-1;x<=1;x++) for(int y=-1;y<=1;y++) s+=texture(uSM,vec4(q.xy+vec2(x,y)*t,k,z)); s/=9.; }
   return mix(s,1.,smoothstep(uCas.z*.85,uCas.z,d));
 }
+#endif
 float cloudShade(vec3 P){ float n=texture(uNoise,P.xz*.0035+uCam.w*.0022).r; return mix(1.,.62,smoothstep(.5,.68,n)*uMisc.w); }
 vec3 ambient(vec3 N){ return mix(uGnd.rgb*(.8+uSunC.rgb*.09*max(uSunD.y,0.)),mix(uHor.rgb,uZen.rgb,.68)*.95,N.y*.5+.5)*uGnd.w; }
 vec3 brdf(vec3 N,vec3 V,vec3 L,vec3 al,vec3 f0,float metal,float a){
@@ -34,9 +40,17 @@ vec3 brdf(vec3 N,vec3 V,vec3 L,vec3 al,vec3 f0,float metal,float a){
   float D=a2/(3.14159*d*d+1e-5),k=(a+1.)*(a+1.)/8.,G=1./((nl*(1.-k)+k)*(nv*(1.-k)+k)*4.); vec3 F=f0+(1.-f0)*pow(1.-max(dot(H,V),0.),5.);
   return (al*(1.-metal)*(1.-F)/3.14159+min(D*G,40.)*F)*nl;
 }
+#ifdef TORCH
+// ไฟฉาย: uPl = ตำแหน่ง uSunD = ทิศย้อนลำแสง uSunC = สี
+vec3 torch(vec3 P,vec3 N,out vec3 L){ float k=cone(P,L); if(k<.0008||uSunC.g<.001||dot(N,L)<-.02) return vec3(0.); vec4 h=uShad[0]*vec4(P+N*(.018+.004*length(uPl.xyz-P)),1.); vec3 q=h.xyz/h.w*.5+.5; float s=0.; for(int x=-1;x<=1;x++) for(int y=-1;y<=1;y++) s+=texture(uSM,vec4(q.xy+vec2(x,y)*uMisc.y*1.3,0.,q.z-.00025)); return uSunC.rgb*k*s/9.; }
+#endif
 vec3 shade(vec3 P,vec3 N,vec3 V,vec3 al,float metal,float rough,float ao,vec3 em){
   float a=max(rough*rough,.02); vec3 f0=mix(vec3(.04),al,metal); float nv=max(dot(N,V),0.);
+#ifdef TORCH
+  float sh=0.; vec3 tl,tc=torch(P,N,tl),c=brdf(N,V,tl,al,f0,metal,max(a,.06))*tc;
+#else
   float sh=gLeaf>0.||dot(N,uSunD.xyz)>-.05?shadow(P,N)*cloudShade(P):0.; vec3 c=brdf(N,V,uSunD.xyz,al,f0,metal,a)*uSunC.rgb*sh;
+#endif
   if(gLeaf>0.) c+=al*uSunC.rgb*sh*(pow(max(dot(-V,uSunD.xyz),0.),4.)*.17+.012)*gLeaf; vec3 R=reflect(-V,N),amb=ambient(N),fr=f0+(max(vec3(1.-rough),f0)-f0)*pow(1.-nv,5.);
   c+=al*(1.-metal)*amb*ao+mix(skyCol(R),amb,rough*rough)*fr*ao*mix(.35,1.,ao);
   for(int i=0;i<${MAXL};i++){ if(i>=int(uMisc.x)) break; vec3 l=uLP[i].xyz-P; float r=uLP[i].w,d2=dot(l,l); if(d2>r*r) continue; float w=1.-d2/(r*r); c+=brdf(N,V,normalize(l),al,f0,metal,max(a,.08))*uLC[i].rgb*w*w/(d2+.6); }
@@ -117,6 +131,9 @@ void main(){
   // ผิวดินน้ำมัน: รอยบุบจากนิ้ว ผิวด้านไม่เท่ากัน
   float cl=0.; if(uClay>0.){ vec3 q=vL*.42; vec2 a=q.xy+q.z*vec2(.61,.43),b=q.yz+q.x*vec2(.47,.71)+.31,c=q.zx+q.y*vec2(.69,.52)+.67; vec3 k=vec3(texture(uNoise,a).g,texture(uNoise,b).g,texture(uNoise,c).g)-.5,f=vec3(texture(uNoise,b*3.1).b,texture(uNoise,c*3.1).b,texture(uNoise,a*3.1).b)-.5; N=normalize(N+(k*.42+f*.16)*uClay); cl=(k.x+k.y+k.z)*.33; }
   float metal=uMat.x,rough=uMat.y;
+#ifdef TORCH
+  float eye=0.; if(uClay<0.){ vec3 q=vL*1.7; vec3 a=texture(uNoise,q.xy+q.z*.37).rgb,b=texture(uNoise,q.zy*2.3+q.x*.51).rgb; float br=smoothstep(.42,.66,a.r*.6+b.g*.4),bl=smoothstep(.56,.68,a.g*.55+b.r*.45),ve=smoothstep(.09,.0,abs(b.b-.5))*smoothstep(.45,.6,a.b); eye=sg<.2?1.:0.; if(eye<.5){ t.rgb=mix(t.rgb,t.rgb*vec3(.36,.30,.36),br*.85); t.rgb=mix(t.rgb,t.rgb*vec3(.45,.42,.55),ve*.5); t.rgb=mix(t.rgb,vec3(.045,.006,.005),bl*.9); rough=mix(rough,.22,bl*.7); } }
+#endif
 #if defined(SKIN)&&!defined(LITE)
   if(uFab.x>.5) fabric(N,t.rgb,rough,vP,vL,vK,vUV);
 #endif
@@ -126,7 +143,16 @@ void main(){
   { vec3 a=dFdx(N),b=dFdy(N); rough=sqrt(sqrt(min(1.,pow(rough,4.)+min((dot(a,a)+dot(b,b))*.25,.12)))); }
 #endif
   if(uClay>0.){ t.rgb*=1.+cl*.22*uClay; rough=clamp(rough+cl*.3*uClay,.3,1.); }
-  vec3 al=t.rgb*vT.rgb,V=normalize(uCam.xyz-vP); if(uSunD.w>0.){ float w=uSunD.w*max(N.y*.6+.4,0.); al*=1.-.24*w; rough*=1.-.36*w; } if(uLeaf>1.5?vC.a>.05:uLeaf>0.&&al.g>al.b*1.25&&al.g+al.r*.3>al.r){ gLeaf=1.; rough=max(rough,.74); } vec3 em=uEm+al*vT.a+al*max(0.,1.-sg*2.)*2.2; if(uLeaf>1.5&&uLeaf<2.5&&vC.a>.05) em+=al*uSunC.rgb*vec3(.05,.055,.026); if(vB.z>0.&&vB.z<1.) em+=vec3(1.6,.55,.12)*smoothstep(.09,0.,dn-vB.z)*2.5;
+  vec3 al=t.rgb*vT.rgb,V=normalize(uCam.xyz-vP); if(uSunD.w>0.){ float w=uSunD.w*max(N.y*.6+.4,0.); al*=1.-.24*w; rough*=1.-.36*w; } if(uLeaf>1.5?vC.a>.05:uLeaf>0.&&al.g>al.b*1.25&&al.g+al.r*.3>al.r){ gLeaf=1.; rough=max(rough,.74); }
+#ifdef TORCH
+  vec3 em=uEm+al*vT.a; if(eye>.5){ vec3 tl; float k=cone(vP,tl); em+=vec3(.9,1.,.8)*k*uSunC.g*.10*pow(max(dot(N,V),0.),2.); }
+#else
+  vec3 em=uEm+al*vT.a+al*max(0.,1.-sg*2.)*2.2;
+#endif
+  if(uLeaf>1.5&&uLeaf<2.5&&vC.a>.05) em+=al*uSunC.rgb*vec3(.05,.055,.026); if(vB.z>0.&&vB.z<1.) em+=vec3(1.6,.55,.12)*smoothstep(.09,0.,dn-vB.z)*2.5;
+#ifdef TORCH
+  if(uTer.w>.5){ float hv=max(dot(N,V),0.); o=vec4(vec3((vT.a>0.?vT.a*(.5+.5*hv)*(.82+.3*smoothstep(.95,1.5,vL.y)):.06+.13*dot(al,vec3(.33))+.05*hv)*exp(-length(vP-uCam.xyz)*.03)),1.); return; }
+#endif
   float ao=mix(.72,1.,smoothstep(-.1,.9,vL.y*2.+N.y)); o=vec4(fog(shade(vP,N,V,al,metal,clamp(rough,.06,1.),ao,em),vP),1.); }`];
 };
 export const depth = (skin) => [HEAD + (skin ? '#define SKIN\n' : '') + VMODEL + `
@@ -189,6 +215,9 @@ HEAD + LIGHT + `in vec3 vP,vN,vC; in float vH; out vec4 o; void main(){ vec3 N=n
 const FSQ = `#version 300 es
 precision highp float; out vec2 vUV; void main(){ vec2 p=vec2(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.); vUV=p*.5+.5; gl_Position=vec4(p,1.,1.); }`;
 export const sky = [FSQ, HEAD + SKY + `
+#ifdef TORCH
+#define uSunC vec4(0.)
+#endif
 in vec2 vUV; out vec4 o; uniform mat4 uIVP; uniform sampler2D uNoise; uniform float uStars;
 float hh(vec3 p){ return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453); }
 void main(){
@@ -245,13 +274,32 @@ void main(){ vec3 c=(tap(vec2(-1,-1))+tap(vec2(1,-1))+tap(vec2(-1,1))+tap(vec2(1
 export const up = [FSQ, F + `uniform sampler2D uT; uniform vec3 uS; void main(){ vec2 s=uS.xy; vec3 c=texture(uT,vUV).rgb*4.; c+=(texture(uT,vUV+vec2(s.x,0)).rgb+texture(uT,vUV-vec2(s.x,0)).rgb+texture(uT,vUV+vec2(0,s.y)).rgb+texture(uT,vUV-vec2(0,s.y)).rgb)*2.; c+=texture(uT,vUV+s).rgb+texture(uT,vUV-s).rgb+texture(uT,vUV+vec2(s.x,-s.y)).rgb+texture(uT,vUV+vec2(-s.x,s.y)).rgb; o=vec4(c/16.*uS.z,1.); }`];
 export const comp = [FSQ, F + `uniform sampler2D uT,uB,uA,uD,uVol; uniform float uVk; uniform vec4 uP; uniform vec4 uRay,uLens; uniform vec3 uRC;
 vec3 aces(vec3 x){ return clamp(x*(2.51*x+.03)/(x*(2.43*x+.59)+.14),0.,1.); }
-void main(){ vec2 U=vUV; float edge=0.;
+#ifdef BODYCAM
+// กล้องติดตัว: ภาพโค้ง ขอบมืด สีเหลื่อม เม็ดรบกวน · uBody = จอความร้อน, บาดเจ็บ, สัญญาณรวน, เร่งแสง
+uniform vec4 uBody; vec2 rUV,bUV; float h2(vec2 p){ vec3 q=fract(vec3(p.xyx)*.1031); q+=dot(q,q.yzx+33.33); return fract((q.x+q.y)*q.z); }
+void lens(){ rUV=vUV; vec2 q=vUV*2.-1.; if(uBody.z>0.){ float l=floor(vUV.y*60.),t=floor(uLens.z*18.); q.x+=(h2(vec2(l,t))-.5)*step(1.-uBody.z*.5,h2(vec2(floor(vUV.y*9.),t+3.)))*uBody.z*.5; } bUV=.5+.5*q*(.82+.11*dot(q*vec2(1.,.8),q*vec2(1.,.8))); }
+vec3 heat(float t){ t=clamp(t,0.,1.); return clamp(vec3(smoothstep(.12,.55,t),smoothstep(.42,.92,t),smoothstep(0.,.24,t)*.55-smoothstep(.36,.6,t)*.5+smoothstep(.82,1.,t)*.95),0.,1.); }
+#define vUV bUV
+#endif
+void main(){
+#ifdef BODYCAM
+  lens(); if(uBody.x>.5){ vec2 a=(rUV-.5)*vec2(uLens.w,1.),h=min(vec2(.56,.37),vec2(uLens.w*.46)),e=abs(a)-h; float b=max(e.x,e.y),t=floor(uLens.z*14.); vec3 k=vec3(.004); if(b<0.){ vec2 px=vec2(240.*uLens.w/1.78,135.),g=(floor(rUV*px)+.5)/px; float v=texture(uT,.5+(g-.5)*.9).r; v+=(h2(g*px+t)-.5)*.05; k=heat(v)*(.86+.14*step(.5,fract(rUV.y*px.y)))*(1.-.35*dot(a/h,a/h)*.5); } else if(b<.05) k=vec3(.03,.032,.034)*(1.+.9*smoothstep(.012,.0,b)); k+=(h2(gl_FragCoord.xy+t)-.5)*.02; o=vec4(k,dot(k,vec3(.3,.59,.11))); return; }
+#endif
+  vec2 U=vUV; float edge=0.;
   // หยดน้ำบนกระจก: หักเหภาพข้างหลัง · uLens = เบลอตามความเร็ว, หยดน้ำ, เวลา, สัดส่วนจอ
   if(uLens.y>0.){ vec2 g=vUV*vec2(uLens.w,1.)*5.; for(int k=0;k<3;k++){ vec2 i=floor(g); vec3 h=fract(sin(vec3(dot(i,vec2(127.1,311.7)),dot(i,vec2(269.5,183.3)),dot(i,vec2(419.2,371.9)))+float(k)*17.)*43758.5453); float t=fract(h.z*9.+uLens.z*(.1+.16*h.x)),r=(.07+.17*h.x)*(1.-t*.5); vec2 d=fract(g)-.5-(h.xy-.5)*.5; d.y*=.85; float m=smoothstep(r,r*.55,length(d))*step(1.-uLens.y*.42,h.z)*smoothstep(1.,.75,t)*smoothstep(.0,.05,t); U-=d*m*.55/(3.+float(k)*2.); edge=max(edge,m*smoothstep(r*.45,r,length(d))); g=g*1.7+vec2(3.7,9.1); } }
-  vec3 c=texture(uT,U).rgb; if(uLens.x>0.&&textureLod(uD,vUV,0.).r>.031){ vec2 q=vUV-vec2(.5,.56),d=q*uLens.x*smoothstep(.1,.6,length(q)); float j=fract(52.98*fract(dot(gl_FragCoord.xy,vec2(.0671,.00584)))),w=1.; for(int i=1;i<8;i++){ vec2 p=U-d*(float(i)-j)/7.; float k=step(.031,textureLod(uD,p,0.).r); c+=texture(uT,p).rgb*k; w+=k; } c/=w; } c*=1.-edge*.28;
+  vec3 c=texture(uT,U).rgb;
+#ifdef BODYCAM
+  { vec2 q=(U-.5)*dot(U-.5,U-.5)*.022*(1.+uBody.z*4.); c=vec3(texture(uT,U+q).r,c.g,texture(uT,U-q).b); }
+#endif
+  if(uLens.x>0.&&textureLod(uD,vUV,0.).r>.031){ vec2 q=vUV-vec2(.5,.56),d=q*uLens.x*smoothstep(.1,.6,length(q)); float j=fract(52.98*fract(dot(gl_FragCoord.xy,vec2(.0671,.00584)))),w=1.; for(int i=1;i<8;i++){ vec2 p=U-d*(float(i)-j)/7.; float k=step(.031,textureLod(uD,p,0.).r); c+=texture(uT,p).rgb*k; w+=k; } c/=w; } c*=1.-edge*.28;
   c*=mix(1.,texture(uA,vUV).r,uP.x*(1.-.45*smoothstep(.5,2.2,dot(c,vec3(.33))*uP.z))); if(uVk>0.) c+=texture(uVol,vUV).rgb*uVk; c+=texture(uB,vUV).rgb*uP.y;
   if(uRay.z>0.){ vec2 d=(uRay.xy-vUV)/14.; float j=fract(52.98*fract(dot(gl_FragCoord.xy,vec2(.0671,.00584)))),s=0.; vec2 q=vUV+d*j; for(int i=0;i<14;i++){ s+=step(.99999,textureLod(uD,q,0.).r)*(1.-float(i)/18.); q+=d; } float a=length((uRay.xy-vUV)*vec2(uRay.w,1.)); c+=uRC*s/14.*uRay.z*exp(-a*2.6); }
-  c*=uP.z; c=aces(c*.92); c=pow(c,vec3(1./2.2)); float l=dot(c,vec3(.3,.59,.11)); c=mix(vec3(l),c,1.1); c=mix(c,c*c*(3.-2.*c),.22); vec2 v=vUV-.5; c*=1.-dot(v,v)*uP.w; o=vec4(c,dot(c,vec3(.3,.59,.11))); }`];
+  c*=uP.z; c=aces(c*.92); c=pow(c,vec3(1./2.2)); float l=dot(c,vec3(.3,.59,.11)); c=mix(vec3(l),c,1.1); c=mix(c,c*c*(3.-2.*c),.22); vec2 v=vUV-.5; c*=1.-dot(v,v)*uP.w;
+#ifdef BODYCAM
+  { vec2 w=rUV-.5; float y=dot(c,vec3(.3,.59,.11)),t=floor(uLens.z*24.); c=mix(vec3(y),c,.8)*vec3(.97,1.02,.98); float n=h2(gl_FragCoord.xy*.5+t*7.3)+h2(floor(gl_FragCoord.xy*.5)+t*3.1)-1.; c+=n*(.016+.05*uBody.w)*(1.-.6*y); c*=smoothstep(.86,.36,length(w*vec2(1.,.92))); c=mix(c,vec3(y*.5+.10,.0,.0),uBody.y*smoothstep(.12,.62,length(w))*.85); c=mix(c,vec3(h2(floor(gl_FragCoord.xy*.5)+t)),clamp(uBody.z*2.-1.4,0.,.6)); }
+#endif
+  o=vec4(c,dot(c,vec3(.3,.59,.11))); }`];
 // ภาพพิกเซล: เรนเดอร์ที่ความละเอียดต่ำ แล้วขยายเป็นจำนวนเต็มเท่าพร้อมเส้นขอบ 1 พิกเซลและสีเป็นขั้น
 // uS = เท่าที่ขยาย, เลื่อนเศษพิกเซล x y, 1 = ตกแต่ง (0 = ภาพเรียบสำหรับส่งออก) · uZ = ระยะลึกทั้งหมดเป็นเมตร
 export const pix = [FSQ, F + `uniform sampler2D uT,uD; uniform vec4 uS; uniform float uZ;
@@ -270,8 +318,13 @@ export const fxaa = [FSQ, F + `uniform sampler2D uT,uM; uniform vec4 uS; void ma
 export const vol = [FSQ, HEAD + LIGHT + `in vec2 vUV; out vec4 o; uniform sampler2D uD; uniform mat4 uIVP; uniform vec4 uVp;
 void main(){
   vec4 q=uIVP*vec4(vec3(vUV,textureLod(uD,vUV,0.).r)*2.-1.,1.); vec3 r=q.xyz/q.w-uCam.xyz; float far=length(r); r/=far; float L=min(far,45.),n=uVp.y,s=0.,j=ign();
+#ifdef TORCH
+  L=min(L,16.); float tb=0.; for(int i=0;i<32;i++){ if(float(i)>=n) break; float d=(float(i)+j)/n*L; vec3 P=uCam.xyz+r*d,tl; float k=cone(P,tl); if(k<.001) continue; vec4 h=uShad[0]*vec4(P,1.); vec3 w=h.xyz/h.w*.5+.5; float du=texture(uNoise,P.xz*.21+vec2(P.y*.3,uCam.w*.02)).r; tb+=k*texture(uSM,vec4(w.xy,0.,w.z))*(.35+1.3*du*du); }
+  vec3 c=uSunC.rgb*tb/max(n,1.)*L*.0030,g2=vec3(0.);
+#else
   for(int i=0;i<32;i++){ if(float(i)>=n) break; float u=(float(i)+j)/n,d=u*u*L; vec3 P=uCam.xyz+r*d; int c=d<uCas.x?0:d<uCas.y?1:2; vec3 k=(uShad[c]*vec4(P,1.)).xyz*.5+.5; s+=texture(uSM,vec4(k.xy,float(c),k.z-.001))*u*2.*exp(-max(P.y,0.)*.09); }
   float m=dot(r,uSunD.xyz),g=.7,ph=(1.-g*g)/(12.566*pow(1.+g*g-2.*g*m,1.5)); s/=max(n,1.); vec3 c=uSunC.rgb*s*s*L*ph*uVp.x,g2=vec3(0.);
+#endif
   for(int i=0;i<${MAXL};i++){ if(i>=int(uMisc.x)) break; vec3 l=uLP[i].xyz-uCam.xyz; float b=dot(l,r),R=uLP[i].w,h2=dot(l,l)-b*b,w=1.-h2/(R*R); if(w<=0.) continue; float h=sqrt(h2+.12); g2+=uLC[i].rgb*w*w*w*(atan((far-b)/h)+atan(b/h))/h*uVp.z; } c+=g2/(1.+dot(g2,vec3(.33))*1.6);
   o=vec4(min(c,vec3(8.)),1.); }`];
 export const blurc = [FSQ, F + `uniform sampler2D uT,uD; uniform vec2 uS; void main(){ float d=1./(1.0001-textureLod(uD,vUV,0.).r),w=0.; vec3 s=vec3(0.); for(int x=-2;x<2;x++) for(int y=-2;y<2;y++){ vec2 q=vUV+(vec2(x,y)+.5)*uS; float e=1./(1.0001-textureLod(uD,q,0.).r),k=1./(.05+abs(e-d)/d*12.); s+=textureLod(uT,q,0.).rgb*k; w+=k; } o=vec4(s/w,1.); }`];

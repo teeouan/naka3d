@@ -1,0 +1,7 @@
+// ไฟฉายและกล้องติดตัว: ฉากเก่าไม่เปลี่ยน ค่าถูกจำกัด และธงเชเดอร์ประกอบถูก
+import assert from 'assert'; import { World, ENV } from '../src/engine/world.js'; import { Renderer } from '../src/engine/render.js'; import * as S from '../src/engine/shaders.js';
+const w = Object.create(World.prototype); w.setEnv({ hour: 3 }); assert.equal(w.env.torch, 0); assert.equal(w.env.body, 0); w.setEnv({ torch: 9, body: 1 }); assert.equal(w.env.torch, 3); assert.equal(w.env.body, 1); assert.equal(ENV.torch, 0);
+const r = Object.create(Renderer.prototype), log = []; Object.assign(r, { q: 'mid', xd: '', xb: '', defs: 'STD', P: {}, gl: { deleteProgram() { } }, program(k) { log.push(k); return { p: 1 }; } }); for (const k of ['st', 'sk', 'ter', 'grass', 'water', 'vol', 'sky', 'comp']) r.P[k] = { p: 1 };
+r.extra(''); assert.equal(log.length, 0, 'ค่าเดิมต้องไม่คอมไพล์ใหม่'); r.extra('TORCH BODYCAM'); assert.equal(r.defs, 'STD TORCH BODYCAM'); assert(log.includes('comp') && log.includes('sky')); log.length = 0; r.build(r.flags('low')); assert.equal(r.defs, 'LITE TORCH BODYCAM'); assert(!log.includes('comp'), 'เปลี่ยนคุณภาพไม่ต้องคอมไพล์ภาพสุดท้ายใหม่'); r.extra(''); assert.equal(r.defs, 'STD');
+for (const [k, v] of Object.entries({ st: S.model(0), ter: S.terrain, grass: S.grass, vol: S.vol, sky: S.sky, comp: S.comp })) { const t = v.join('\n'); assert.equal((t.match(/^#if/gm) || []).length, (t.match(/^#endif/gm) || []).length, k + ' ธงเปิดปิดไม่ครบคู่'); }
+console.log('ALL OK');

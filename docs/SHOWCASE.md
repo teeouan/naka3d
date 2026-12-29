@@ -20,6 +20,10 @@
 | ![zombie](showcase/zombie.webp) | ![fps](showcase/fps.webp) |
 | ซูเปอร์ฮีโร่กับศัตรูเป็นระลอก | สองทีม ซื้อของ วางระเบิด เล่นกับบอท |
 
+ท่าเรือคืนไฟดับ `?scene=dark` ไฟฉายมีเงาและกล้องติดตัว
+
+![dark](showcase/dark.webp)
+
 เทนนิส `?scene=tennis`
 
 ![tennis](showcase/tennis.webp)
