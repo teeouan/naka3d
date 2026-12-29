@@ -27,6 +27,8 @@ export async function grab(url, { onp, signal, max = 6e7 } = {}) {
 }
 /** ตัวละครและท่าจากคลังที่ฉากอ้างถึง */
 export function refsIn(o) { const s = JSON.stringify(o?.ents || []), f = (re) => [...new Set([...s.matchAll(re)].map((m) => m[1]))]; return { chars: f(/"(?:own|k)":"gcd:([a-z0-9-]{1,60})"/g), moves: f(/"lib:o:([a-z0-9_]{1,60})"/g) }; }
+/** จำนวนสามเหลี่ยมหลังลด และรุ่นของวิธีลด (เปลี่ยนวิธีแล้วเพิ่มเลข ของเก่าในเบราว์เซอร์จะถูกโหลดใหม่) */
+export const TRIS = 40000, VER = 2;
 /** เขียนโมเดลที่ลดแล้วกลับเป็น .glb ก้อนเล็ก · imgs = [{ type, data }] ตามลำดับภาพเดิม · คืน null ถ้าไฟล์ซับซ้อนกว่าหนึ่งวัสดุ */
 export function repack(m, imgs) {
   const g = m.geo, j = m.glb.json, nm = (j.nodes || []).filter((n) => n.mesh != null); if (!g.jo || g.parts.length !== 1 || j.skins?.length !== 1 || nm.length !== 1 || nm[0].skin == null) return null;
