@@ -88,6 +88,7 @@ npm start        # http://127.0.0.1:8964
 - **ลายผิว:** ผ้า โลหะ หนัง ผม และไม้ของตัวละครปั้น มีลายจากสูตรในเชเดอร์ ไม่ใช้ไฟล์ภาพ ปิดเองในโหมดประหยัด
 - **สกิล:** เอฟเฟกต์ 17 ท่าพร้อมจังหวะโดน แสง และเสียงสังเคราะห์ ใช้เป็นไม้ตายของตัวละครหรือสั่งจากบล็อกคำสั่งได้ (`src/strike/`)
 - **แรงโน้มถ่วงและจังหวะปะทะ:** ยก โคจร บีบรวม และขว้างก้อนหิน, สนามแรงดึงและกด, ถังเก็บแรงที่ปล่อยคืนได้ (`src/engine/gravity.js`), ภาพหมึกขาวดำตอนชนกับคลื่นบิดอากาศ (`src/engine/impact.js`), พื้นยุบเป็นหลุมจริง (`Terrain.dent`)
+- **ธีมหน้าจอเกม:** เลือกได้ 12 แบบต่อฉากในแผงฉาก ใช้กับทุกแนวเกม เปลี่ยนกรอบ จังหวะปุ่ม เสียงปุ่ม สีเน้นและสีแผงได้ สีตัวหนังสือปรับให้อ่านออกเอง เปิดไฟล์ `gdt.project.json` จาก [Game Design Tokens](https://github.com/Imeamangryang/GameDesignTokens) ได้ ลองเร็ว ๆ ด้วย `?scene=duel&ui=iron-gothic&play` (`src/ui/`)
 - **พรรณไม้เมืองร้อน:** 15 พันธุ์ เช่น มะพร้าว กล้วย ไทร หางนกยูง ทองกวาว บัวหลวง ต้นละสามระยะ โหลดเมื่อใช้ อบเพิ่มจากสูตรของ TreeGen ได้ด้วย `tools/flora.mjs`
 - **ปั้นตัวละครด้วยโค้ด:** `node tools/sculpt/nara.mjs` `kiri.mjs` (นินจา) หรือ `ro/jobs.mjs all` (นักดาบ นักเวท นักธนู นักบวช โจร) หรือ `ro/folk.mjs all` (นักสู้ชายและชาวเมืองสิบคน) สร้างตัวละครพร้อมกระดูกเป็น `.glb` จากสมการล้วน (`tools/sculpt/kit.mjs`) แล้วใช้ท่าจากคลังได้ทันที
 - **ผ้า ผม และสีหน้า:** ตั้งชื่อกระดูกตามแบบใน `src/engine/alive.js` แล้วกระโปรง ผ้าคลุม ผม จะแกว่งและชนขาเอง นั่งแล้วผ้าหน้าพาดบนต้นขา ตากะพริบ ปากขยับ สายธนูตามมือ
@@ -121,4 +122,5 @@ node qa/shot.mjs 1280 720 "fresh&strict&lock&tiny&q=low" qa/ui.js        # edito
 โค้ดเป็น [MIT](LICENSE) ยกเว้น `src/craft/hex.js` `gen.js` `sim.js` ที่ดัดแปลงจากซอร์สโค้ด [BitCraft](https://github.com/clockworklabs/BitCraftPublic) ของ Clockwork Laboratories อยู่ใต้ Apache License 2.0 (ไม่ได้ใช้ภาพ โมเดล หรือข้อมูลเกมของเขา และไม่เกี่ยวข้องกับ Clockwork Labs)
 ส่วนโมเดล เสียง ภาพ และฟอนต์มีสัญญาของแต่ละชิ้นใน [ASSETS.md](ASSETS.md)
 บางชิ้นเป็น CC BY ต้องคงเครดิตไว้ โค้ดที่ดัดแปลงจากโครงการอื่นอยู่ใน [web/licenses.txt](web/licenses.txt)
+ธีมหน้าจอและเสียงปุ่มดัดแปลงจาก [Game Design Tokens](https://github.com/Imeamangryang/GameDesignTokens) ของ Imeamangryang (MIT)
 เอฟเฟกต์สกิลดัดแปลงจาก [Nightglass Afterstrike](https://github.com/kevintngo/nightglass-afterstrike) และ [VFX Forge](https://github.com/kevintngo/vfx-forge) ของ Kevin Ngo (MIT)

@@ -14,6 +14,9 @@
   "devDependencies": {
     "@fontsource/chakra-petch": "^5",
     "@fontsource/ibm-plex-sans-thai": "^5",
+    "@fontsource/kanit": "^6.0.1",
+    "@fontsource/mali": "^6.0.1",
+    "@fontsource/trirong": "^6.0.1",
     "@gltf-transform/core": "^4",
     "@gltf-transform/extensions": "^4",
     "@gltf-transform/functions": "^4",

@@ -1,0 +1,60 @@
+/* ธีมหน้าจอเกม (src/ui) มีผลเฉพาะตอนเล่นฉากที่เลือกธีม · ค่า --u-* มาจาก skin() */
+@font-face{font-family:Trirong;font-weight:700;src:url(assets/trirong-thai-700.woff2);unicode-range:U+0E00-0E7F}
+@font-face{font-family:Trirong;font-weight:700;src:url(assets/trirong-latin-700.woff2);unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:Mali;font-weight:700;src:url(assets/mali-thai-700.woff2);unicode-range:U+0E00-0E7F}
+@font-face{font-family:Mali;font-weight:700;src:url(assets/mali-latin-700.woff2);unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:Kanit;font-weight:700;src:url(assets/kanit-thai-700.woff2);unicode-range:U+0E00-0E7F}
+@font-face{font-family:Kanit;font-weight:700;src:url(assets/kanit-latin-700.woff2);unicode-range:U+0000-00FF,U+2000-206F}
+body.ui :is(#hud,#fh,#hd,#hz,#cf,#ra,#tn,#du,#sk,#sw,#cl,#gli){--bg:var(--u-pn);--p1:var(--u-in);--p2:var(--u-cd);--p3:var(--u-el);--ln:var(--u-bs);--tx:var(--u-tx);--mu:var(--u-mu);--ac:var(--u-ac);--ink:var(--u-on);--bad:var(--u-bad);--pa:var(--u-hb);color:var(--u-tx);text-shadow:0 0 3px var(--u-ha),0 0 6px var(--u-ha)}
+body.ui :is(#hud,#fh,#hd,#hz,#cf,#ra,#tn,#du) :is(h2,h3,.bn b,.dn b,.dlb>b){font-family:var(--u-font),Chakra,sans-serif;font-weight:700}
+/* ป้ายบนฉาก */
+body.ui :is(#hud :is(.bk,.who,.sy),#hud :is(.ft,.ob:not(:empty)),#hud.hz .en,#fh :is(.ca,.sc,.hv,.am>div:last-child,.am em,.sl2 span,.fd div,.bn,.ps:not(:empty),.pz),#hd :is(.tp,.sc,.vt,.mt div,.mg,.gs span,.sk div,.bn,.fd div,.ti:not(:empty),.pz),#hz .ht,#cf :is(.cgo,.cmn button,.civ div,.cbr button,.cms,.cfd div,.ctk),#ra :is(.rc,.rn>div,.rm,.rt,.rp),#tn :is(.tsc,.tms,.tkm,.ten,.tmt,.ttp,.tpz,.trl,.trp),#du :is(.stx,.dt),#sk :is(.stx,.skb),#sw :is(.stx,.sbr),#cl :is(.stx,.clb),#gli :is(.stx,.gtx span,.gnm)),body.ui:not(.touch) #du .db{border:1px solid transparent;border-image:var(--u-fh) var(--u-fhs) fill/calc(var(--u-fhs)*1px) stretch;background:none;color:var(--u-tx);text-shadow:none}
+/* แผงใหญ่ */
+body.ui :is(#hud .wi,#hud .dlb,#fh .dl .bx,#fh .sb,#hd .bx,#ra .bx,#tn .bx,#cf .cbx,#du .dx){border:1px solid transparent;border-image:var(--u-fp) var(--u-fps) fill/calc(var(--u-fps)*1px) stretch;background:none;box-shadow:none;color:var(--u-tx);text-shadow:none;animation:uin var(--u-d2) var(--u-e2)}
+@keyframes uin{from{scale:.94;opacity:0}}
+body.ui :is(#hud .wi,#cf .cbx){padding:8px}
+body.ui :is(#hud .wb,#hud .big,#fh .dl,#hd .dl,#hz .hc,#ra .rd,#tn .tdl:not(.lobby)){background:color-mix(in srgb,var(--u-cv) 72%,transparent)}
+body.ui #fh .buy{background:color-mix(in srgb,var(--u-cv) 45%,transparent)}
+/* การ์ดกดได้ */
+body.ui :is(#hz .hc button,#fh .co button,#hud .wg button,#hud .wd button,#cf .cgr button,#cf .crw,#cf .cts div,#hd .rz div){border:1px solid transparent;border-image:var(--u-fk) var(--u-fks) fill/calc(var(--u-fks)*1px) stretch;background:none;color:var(--u-tx);text-shadow:none}
+body.ui :is(#hz .hc button,#fh .co button,#hud .wg button,#hud .wd button,#cf .cgr button):is(:hover,:focus-visible):enabled{filter:brightness(1.18);outline:2px solid var(--u-act);outline-offset:-2px}body.ui-light :is(#hz .hc button,#fh .co button,#hud .wg button,#hud .wd button,#cf .cgr button):is(:hover,:focus-visible):enabled{filter:brightness(.95)}
+/* ปุ่ม */
+body.ui :is(#hud,#fh,#hd,#cf,#ra,#tn,#du,#sk,#sw,#cl,#gli) .bt,body.ui #cf :is(.crw>button,.cbs button){border:1px solid transparent;border-image:var(--u-fb) 10 fill/10px stretch;background:var(--u-fbb);color:var(--u-tx);text-shadow:none;border-radius:0;clip-path:var(--u-bk);box-shadow:none}
+body.ui :is(#hud,#fh,#hd,#cf,#ra,#tn,#du,#sk,#sw,#cl,#gli) .bt:hover{filter:brightness(1.2)}body.ui-light :is(#hud,#fh,#hd,#cf,#ra,#tn,#du,#sk,#sw,#cl,#gli) .bt:hover{filter:brightness(.94)}
+body.ui :is(#hud,#fh,#hd,#cf,#ra,#tn,#du,#sk,#sw,#cl,#gli) :is(.bt.pri,.bt[aria-pressed=true]),body.ui :is(#fh .sg .on,#hd .sg .on,#ra .sg .on,#tn .sg .on,#fh .by,#hud .pr),body.ui #cf :is(.crw>button:not(.sec):enabled,.cbs .pri){border:1px solid transparent;border-image:var(--u-fa) 10 fill/10px stretch;background:var(--u-fab);color:var(--u-on);text-shadow:none;border-radius:0;clip-path:var(--u-bk);box-shadow:none}
+body.ui :is(#hd .gs .on,#hud .wg button.on,#hud .wd button.on,#cf .cbr button.on),body.ui:not(.touch) #du .db.dn{border:1px solid transparent;border-image:var(--u-fa) 10 fill/10px stretch;background:var(--u-fab);color:var(--u-on);border-radius:0;clip-path:var(--u-bk)}
+body.ui :is(#hud,#fh,#hd,#hz,#cf,#ra,#tn,#du,#sk,#sw,#cl,#gli) button{transition:scale var(--u-d) var(--u-e)}body.ui :is(#hud,#fh,#hd,#hz,#cf,#ra,#tn,#du,#sk,#sw,#cl,#gli) button:active:enabled{scale:.95}
+body.ui :is(#hud,#fh,#hd,#cf,#ra,#tn,#du,#sk,#sw,#cl,#gli) button:focus-visible{outline:2px solid var(--u-fc);outline-offset:-4px}body.ui :is(#hud,#fh,#hd,#cf,#ra,#tn,#du,#sk,#sw,#cl,#gli) .bt:not(.pri,[aria-pressed=true]):focus-visible{outline:none;border-image-source:var(--u-fo);background:color-mix(in srgb,var(--u-fob),var(--u-ac) 16%)}body.ui #du .dx .bt:focus-visible span{color:var(--u-tx)}
+body.ui :is(#fh .sg,#hd .sg,#ra .sg,#tn .sg)>div{background:var(--u-in);border-radius:var(--u-br)}
+body.ui :is(#hud,#fh,#hd,#hz,#cf,#ra,#tn,#du) kbd{background:var(--u-in);color:var(--u-t2);border-radius:3px;box-shadow:inset 0 0 0 1px var(--u-bs);text-shadow:none}body.ui #du .db kbd{padding:3px 6px}body.ui #hz .hs kbd{background:none;box-shadow:none;color:var(--u-tx)}
+body.ui :is(#hud,#fh,#hd,#cf,#ra,#tn,#du,#sk,#sw,#cl,#gli) .bt:disabled{opacity:.6}body.ui #cf .cbr kbd{font-size:13px;color:var(--u-tx)}body.ui #hud .pr kbd{background:var(--u-on);color:var(--u-ac)}
+body.ui #hud .opt select{background:var(--u-in);color:var(--u-tx);border-color:var(--u-bd)}
+/* แถบค่า */
+body.ui :is(#hud .en i,#fh .hv i,#fh .pg i,#hd :is(.bs,.vt,.mt) i,#hz .ht i,#cf :is(.cgo,.cst,.csk) i,#ra .rc i,#tn :is(.ten,.tmt) i,#du .dp i){background:var(--u-in);box-shadow:0 0 0 1px var(--u-bd);border-radius:1px}
+body.ui :is(#hud .en s,#hz .ht s,#cf .cgo s,#ra .rc s,#fh .pg s){background:var(--u-ac)}body.ui :is(#fh .hv s,#hd .vt s,#hd .mt s,#cf .cst s,#cf .csk s){background:var(--u-ok)}body.ui :is(#hd .vt .sh s,#tn .ten s,#du .de s){background:var(--u-en)}body.ui #du .dc s{background:var(--u-sp)}body.ui :is(#hd .bs s,#fh .hv.lo s,#hd .vt.lo s,#du .dh s){background:var(--u-bad)}body.ui :is(#cf .cst.low s,#tn .ten.full s){background:var(--u-wr)}
+body.ui #ra .rc u{background:var(--u-tx)}body.ui #tn .tmt u{background:var(--u-tx);box-shadow:0 0 0 1.5px var(--u-ha)}
+/* สีตัวหนังสือตามความหมาย */
+body.ui :is(#fh .ca,#fh .buy header b){color:var(--u-ok)}body.ui :is(#hd .sc,#hd .fs,#hd .sk b,#ra .fs,#ra .rn b,#tn .fs,#tn .trl,#tn .trp b,#tn .tsu,#tn .bx p b,#hz .hc h2,#hz .hc svg,#cf .cgo small,#cf .ctk b,#cf .cbx h3,#hud .sy b,#hud .dlb>b){color:var(--u-act)}
+body.ui :is(#fh .ck.al,#fh .hv.lo b:first-of-type,#fh .am .lo,#fh .fd .hs,#fh .co small,#hd .vt.lo b,#hd .mg .lo,#hd .fd .bad,#ra .rn .hot b,#ra .rm.bd b,#tn .tms.bd b,#tn .tsu.fo,#cf .cco .no){color:var(--u-bad)}body.ui :is(#ra .rm.gd b,#tn .tms.gd b){color:var(--u-ok)}body.ui :is(#tn .tkm.hot b,#tn .ten.full span){color:var(--u-wr)}
+body.ui :is(#fh .dl p,#fh .ks,#hd .tp span,#hd .bx p,#hd .ks,#hd .gs span:not(.on),#hd .sk .cd b,#ra .bx p,#tn .bx p,#cf .cbx p,#cf .cbx small,#cf .cts span,#cf .cco,#hz .hc small,#du .dx .bt span,#fh .tb2 .x){color:var(--u-t2)}
+body.ui :is(#fh .fs,#fh .fin .tb2 .x){color:var(--u-tx)!important}body.ui #fh .tb2 .me{background:var(--u-el)}body.ui #fh :is(.sc div,.tb2 th:first-child){color:color-mix(in srgb,var(--t) 62%,var(--u-tx))}
+body.ui :is(#fh .hv svg,#hd .vt svg){fill:var(--u-tx)}body.ui #ra .rn svg{stroke:var(--u-tx)}body.ui #ra .rc>b{color:var(--u-tx)}
+body.ui #du .dp{border:1px solid transparent;border-image:var(--u-fh) var(--u-fhs) fill/calc(var(--u-fhs)*1px) stretch;padding:5px 14px 9px;text-shadow:none}body.ui #du .dn{text-shadow:none}body.ui #du .dx .bt span{font-size:15px}body.ui #du .db.no{color:var(--u-mu)}body.ui #du .db i{background:color-mix(in srgb,var(--u-ac) 38%,transparent)}
+/* บทสนทนา */
+body.ui .dlf{background:var(--u-in);border-color:var(--u-bd)}body.ui .dla{border-color:var(--u-bs)}body.ui .dla button{color:var(--u-tx)}body.ui .dla :is(button:hover,button.at,button:focus-visible){background:var(--u-ac);color:var(--u-on);border-radius:var(--u-br);clip-path:var(--u-bc)}body.ui .dla :is(button:hover,button.at,button:focus-visible) kbd{background:none;color:inherit}body.ui .dla em{opacity:1}
+/* เฉพาะโหมด */
+body.ui #hz .hl{background:var(--u-ac);color:var(--u-on)}body.ui #hz .ho{background:var(--u-in);box-shadow:0 0 0 3px var(--u-pn),0 0 0 4.5px var(--u-bd)}body.ui #hz .ho b{color:#fff;text-shadow:0 1px 3px #000,0 0 3px #000}
+body.ui #hz .hs button{background:var(--u-hb);color:var(--u-tx);text-shadow:none;border-radius:var(--u-br);box-shadow:inset 0 0 0 2px var(--c)}body.ui #hz .hs button.off{box-shadow:inset 0 0 0 2px var(--u-bs)}body.ui-light #hz .hs svg{color:color-mix(in srgb,var(--c) 45%,var(--u-tx))}body.ui #hz .hs i{background:color-mix(in srgb,var(--u-in) 80%,transparent)}
+body.ui #hz .hn b{color:#ffe9b8;text-shadow:0 0 3px #000,0 1px 3px #000}body.ui #hz .hn .g{color:#ffb648}
+body.ui #cf .cbx header button{color:var(--u-t2)}body.ui #cf .cbx header button.on{background:var(--u-in);color:var(--u-tx)}body.ui #cf .cbd{background:var(--u-in)}
+body.ui #cf .cpr{background:var(--u-pn);color:var(--u-tx);text-shadow:none;box-shadow:inset 0 0 0 1.5px var(--u-act)}body.ui #cf .cpr small{color:var(--u-t2)}body.ui #cf .cpr.no small{color:var(--u-bad)}body.ui #cf .cpr>i{background:var(--u-in)}body.ui #cf .cpr>i s{background:var(--u-ac)}
+body.ui #cf .cms.bad{color:var(--u-bad)}body.ui #cf :is(.crw>button,.cbs button):disabled{background:var(--u-in);color:var(--u-mu)}body.ui #cf .cbx .warn{background:#b8432a;color:#fff}
+body.ui #tn .tsc i.on{background:var(--u-ac)}body.ui #tn .tsc em{background:var(--u-ac);color:var(--u-on)}body.ui #tn .nf s{background:var(--u-in);box-shadow:inset 0 0 0 1px var(--u-bd)}body.ui #tn .nf .on{background:var(--u-ac);box-shadow:none}body.ui #tn .gr button{background:var(--u-cd);border-color:var(--u-bs)}body.ui #tn .gr .on{border-color:var(--u-act);background:var(--u-el)}body.ui #tn :is(.lobby,.done,.pause) .ro{background:none;box-shadow:none}
+/* ปุ่มกลมบนจอสัมผัส */
+body.ui :is(.b3,.fb,#cf .cpb,.rpb,.tpb) button:not(.g,.t,.p,.a,.u){background:var(--u-hb);border-color:var(--u-bd);color:var(--u-tx);text-shadow:none}body.ui :is(.b3 .a,.fb .u,#cf .cpb .a,.tpb .a){background:var(--u-pn);border-color:var(--u-act);color:var(--u-tx);text-shadow:none}body.ui.touch #du .db{background:var(--u-hb);border-color:var(--u-bd);color:var(--u-tx);text-shadow:none}body.ui.touch #du .db.a{border-color:var(--u-act)}body.ui.touch #du .db.no{color:var(--u-mu)}
+body.ui :is(.b3 .dn,.b3 button:active,.fb .dn,.fb .on,.cpb .dn,.tpb .dn),body.ui.touch #du .db.dn{background:var(--u-ac)!important;color:var(--u-on)!important}
+body.ui .stk i{border-color:var(--u-bd);background:color-mix(in srgb,var(--u-hb) 45%,transparent)}body.ui .stk s{background:var(--u-tx)}
+body.ui #hud :is(.ft,.ob){padding:6px 12px}body.ui #hud .ob:empty{padding:0}body.ui.touch #du .dt{top:100px}
+/* ตัวอย่างในหน้า editor */
+.uip{border:1px solid transparent;border-image:var(--u-fp) var(--u-fps) fill/calc(var(--u-fps)*1px) stretch;padding:18px 20px;display:grid;gap:9px;color:var(--u-tx)}.uip b{font:700 18px/1.3 var(--u-font),Chakra,sans-serif}.uip small{color:var(--u-t2);font-size:13px}.uip i{display:block;height:9px;background:var(--u-in);box-shadow:0 0 0 1px var(--u-bd)}.uip s{display:block;height:100%;width:64%;background:var(--u-ok)}
+.uip div{margin-top:5px;display:grid;grid-template-columns:1fr 1fr;gap:7px}.uip button{height:36px;font-weight:600;border:1px solid transparent;border-image:var(--u-fb) 10 fill/10px stretch;background:var(--u-fbb);color:var(--u-tx);clip-path:var(--u-bk);transition:scale var(--u-d) var(--u-e)}.uip button:active{scale:.94}.uip .pri{border-image-source:var(--u-fa);background:var(--u-fab);color:var(--u-on)}

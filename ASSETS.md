@@ -18,6 +18,9 @@ Licence texts for adapted code are in `web/licenses.txt`. Do not remove either f
 | `tex/*` | AI-generated for this project (OpenAI image model), then edited | MIT, to the extent rights exist |
 | `chakra-petch-*.woff2` | The Chakra Petch Project Authors | SIL OFL 1.1 (`web/assets/OFL-chakra-petch.txt`) |
 | `ibm-plex-sans-thai-*.woff2` | IBM Corp. | SIL OFL 1.1 (`web/assets/OFL-ibm-plex-sans-thai.txt`) |
+| `trirong-*.woff2` | Cadson Demak | SIL OFL 1.1 (`web/assets/OFL-trirong.txt`) |
+| `mali-*.woff2` | The Mali Project Authors | SIL OFL 1.1 (`web/assets/OFL-mali.txt`) |
+| `kanit-*.woff2` | The Kanit Project Authors | SIL OFL 1.1 (`web/assets/OFL-kanit.txt`) |
 
 ## `town.glb`: Polyfork, CC BY 4.0
 
