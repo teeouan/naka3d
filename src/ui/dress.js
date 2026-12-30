@@ -2,7 +2,7 @@
 import { skin } from './tokens.js';
 import { UiSynth } from './sound.js';
 /** ปุ่มต่อสู้บนจอสัมผัสและแถบสกิลมีเสียงของเกมเองแล้ว */
-const FIGHT = '.pad,.db,.hs,.hb,.b3,.fb,.pr', BACK = '.stx,.wx,.bk,.pz,.rp,.tpz,[aria-label="ปิด"]', TAB = '.sg button,.wg button,.wd button,[aria-pressed],.cbr button,.gr button';
+const FIGHT = '.pad,#du .db,.hs,.hb,.b3,.fb,.pr,#rh :is(.sk,.fk,.rlb,.lb)', BACK = '.stx,.wx,.xx,.bk,.pz,.rp,.tpz,[aria-label="ปิด"]', TAB = '.sg button,.wg button,.wd button,[aria-pressed],.cbr button,.gr button';
 /** เลือกเสียงจากปุ่มที่กด */
 export const cue = (b) => (!b || b.closest(FIGHT) ? null : b.matches(BACK) ? 'cancel' : b.matches('.pri') ? 'confirmMajor' : b.matches(TAB) ? 'tabSwitch' : 'press');
 export class Dress {
