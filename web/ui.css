@@ -11,7 +11,8 @@ body.ui :is(#hud,#fh,#hd,#hz,#cf,#ra,#tn,#du) :is(h2,h3,.bn b,.dn b,.dlb>b){font
 body.ui :is(#hud :is(.bk,.who,.sy),#hud :is(.ft,.ob:not(:empty)),#hud.hz .en,#fh :is(.ca,.sc,.hv,.am>div:last-child,.am em,.sl2 span,.fd div,.bn,.ps:not(:empty),.pz),#hd :is(.tp,.sc,.vt,.mt div,.mg,.gs span,.sk div,.bn,.fd div,.ti:not(:empty),.pz),#hz .ht,#cf :is(.cgo,.cmn button,.civ div,.cbr button,.cms,.cfd div,.ctk),#ra :is(.rc,.rn>div,.rm,.rt,.rp),#tn :is(.tsc,.tms,.tkm,.ten,.tmt,.ttp,.tpz,.trl,.trp),#du :is(.stx,.dt),#sk :is(.stx,.skb),#sw :is(.stx,.sbr),#cl :is(.stx,.clb),#gli :is(.stx,.gtx span,.gnm)),body.ui:not(.touch) #du .db{border:1px solid transparent;border-image:var(--u-fh) var(--u-fhs) fill/calc(var(--u-fhs)*1px) stretch;background:none;color:var(--u-tx);text-shadow:none}
 /* แผงใหญ่ */
 body.ui :is(#hud .wi,#hud .dlb,#fh .dl .bx,#fh .sb,#hd .bx,#ra .bx,#tn .bx,#cf .cbx,#du .dx){border:1px solid transparent;border-image:var(--u-fp) var(--u-fps) fill/calc(var(--u-fps)*1px) stretch;background:none;box-shadow:none;color:var(--u-tx);text-shadow:none;animation:uin var(--u-d2) var(--u-e2)}
-@keyframes uin{from{scale:.94;opacity:0}}
+/* ห้ามเริ่มจากโปร่งใส: เครื่องกระตุกตอนเปิด หน้าต่างจะล่องหนค้าง */
+@keyframes uin{from{scale:.94}}
 body.ui :is(#hud .wi,#cf .cbx){padding:8px}
 body.ui :is(#hud .wb,#hud .big,#fh .dl,#hd .dl,#hz .hc,#ra .rd,#tn .tdl:not(.lobby)){background:color-mix(in srgb,var(--u-cv) 72%,transparent)}
 body.ui #fh .buy{background:color-mix(in srgb,var(--u-cv) 45%,transparent)}
