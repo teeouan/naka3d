@@ -8,13 +8,13 @@
 #du .dr{position:absolute;left:0;right:0;bottom:calc(18px + var(--sb));display:none;justify-content:center;gap:8px}#du.pl .dr{display:flex}
 #du .db{position:relative;overflow:hidden;min-width:96px;min-height:58px;padding:6px 12px;border:0;border-radius:8px;background:#141a24d9;color:#fff;font:600 16px/1.3 inherit;font-family:inherit;pointer-events:auto;touch-action:none;display:grid;place-content:center;justify-items:center;gap:3px;cursor:pointer}
 #du .db i{position:absolute;left:0;right:0;bottom:0;background:#fff3}#du .db span,#du .db kbd{position:relative}#du .db kbd{font:500 13px/1 inherit;font-family:inherit;color:#c6cedb}#du .db.no{color:#97a0ad}#du .db.dn{background:#2f8f7c}
-#du .dt{position:absolute;left:50%;bottom:calc(96px + var(--sb));transform:translateX(-50%);padding:8px 16px;border-radius:8px;background:#141a24d9;max-width:86vw;opacity:0;transition:opacity .2s}#du .dt.on:not(:empty){opacity:1}
+#du .dt{text-wrap:balance;text-align:center;width:max-content;box-sizing:border-box;position:absolute;left:50%;bottom:calc(96px + var(--sb));transform:translateX(-50%);padding:8px 16px;border-radius:8px;background:#141a24d9;max-width:86vw;opacity:0;transition:opacity .2s}#du .dt.on:not(:empty){opacity:1}
 #du .dx{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(420px,calc(100vw - 32px));box-sizing:border-box;max-height:calc(100vh - 24px);overflow:auto;padding:20px;border-radius:12px;background:#141a24f2;pointer-events:auto}
 #du .dx h2{margin:0 0 14px;font:700 26px/1.25 Chakra,sans-serif;text-align:center}#du .dx p{margin:0 0 12px}#du .dx>div{display:grid;gap:8px}#du .dx .bt{height:auto;min-height:48px;padding:10px 14px;display:grid;justify-content:start;justify-items:start;gap:2px;text-align:left;white-space:normal}#du .dx .bt b{font-size:17px}#du .dx .bt span{font-size:14px;color:#c6cedb}
 #du .pad{position:absolute}body.touch #du:not(.pl) .pad{display:none}
-body.touch #du .dr{left:auto;right:calc(12px + var(--sr));bottom:calc(14px + var(--sb));width:254px;height:228px}
+body.touch #du .dr{left:auto;right:calc(12px + var(--sr));bottom:calc(14px + var(--sb));width:162px;height:242px}
 body.touch #du .db{position:absolute;min-width:0;min-height:0;width:68px;height:68px;padding:2px;border-radius:50%;font-size:13px;line-height:1.15;border:1px solid #fff6}
-body.touch #du .db.a{right:0;bottom:0;width:84px;height:84px;font-size:14px}body.touch #du .db.g{right:92px;bottom:0}body.touch #du .db.j{right:168px;bottom:0}body.touch #du .db.s1{right:92px;bottom:76px}body.touch #du .db.s2{right:8px;bottom:94px}body.touch #du .db.s3{right:54px;bottom:158px}
+body.touch #du .db.a{right:0;bottom:0;width:84px;height:84px;font-size:14px}body.touch #du .db.g{right:92px;bottom:0}body.touch #du .db.j{right:92px;bottom:152px}body.touch #du .db.s1{right:92px;bottom:76px}body.touch #du .db.s2{right:8px;bottom:94px}body.touch #du .db.s3{right:12px;bottom:172px}
 body.touch #du .dt{bottom:auto;top:84px}
 @media (max-width:640px){#du .dtop{gap:12px;left:calc(66px + var(--sl));right:14px}#du .dn b{font-size:16px}#du .dn small{font-size:12px}}
 @media (max-height:480px){#du .dx{padding:12px 16px}#du .dx h2{font-size:20px;margin-bottom:8px}#du .dx .bt{min-height:44px;padding:6px 12px}}
