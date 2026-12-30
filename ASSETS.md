@@ -39,6 +39,13 @@ Merged, recentred and quantised from these models:
 - Barbed Wire Fence Section by Polyfork (https://polyfork.dev/asset/barbed-wire-fence-section-a01906), CC BY 4.0
 - Harbour Gantry Crane by Polyfork (https://polyfork.dev/asset/harbour-gantry-crane-69be48), CC BY 4.0
 
+## Compiled code (`gpu/`)
+
+| File | Source | License |
+|---|---|---|
+| `glsl.wasm` | Built from `rust/glsl`, which links [naga](https://github.com/gfx-rs/wgpu) 31.0.1 by the gfx-rs developers. Notices for every linked crate are in `web/licenses.txt` | MIT |
+| `core.wasm` | Built from `rust/core`, written for this project | MIT |
+
 ## Pose reader (`pose/`)
 
 | Files | Source | Licence |

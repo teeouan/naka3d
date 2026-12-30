@@ -1,6 +1,6 @@
 # NAKA 3D
 
-A small 3D game engine written directly on WebGL2, with an editor that runs in the browser. No three.js or Babylon.
+A small 3D game engine written directly on WebGL2, with an experimental WebGPU backend, a Rust/WASM skeleton core, and an editor that runs in the browser. No three.js or Babylon.
 The interface and code comments are in Thai.
 
 เอนจิ้นเกม 3D ขนาดเล็ก เขียนบน WebGL2 โดยตรง มี editor ในเบราว์เซอร์ วางของ ปั้นพื้น ใส่คำสั่ง แล้วกดเล่นได้ทันที
@@ -98,6 +98,8 @@ npm start        # http://127.0.0.1:8964
 - **บิน:** ฟิสิกส์ร่อนแลกความสูงกับความเร็ว (`glide.js`), เมฆและควันนุ่ม (`Puffs` ใน `fx.js`), กล้องเอียงและมองไกล, กำหนดท้องฟ้าของฉากเองได้
 - **เกม:** ฟิสิกส์, คำสั่งแบบบล็อก, ศัตรูและเพื่อนร่วมทาง, บทสนทนาแบบมีตัวเลือกและเงื่อนไข, หาเส้นทาง, ตารางไหลสำหรับฝูง, เสียง
 - **ไฟล์:** นำเข้า `.glb` รวมไฟล์ที่บีบด้วย meshopt (ยังไม่รองรับ Draco) โมเดลเกิน 20,000 สามเหลี่ยมเลือกลดก่อนวางได้, บันทึกฉากเป็น `.naka.json`, ส่งออกแผนที่ฉากพิกเซล (สี ส่วนทึบ ความลึก ทางเดิน น้ำ) เป็น `.zip`
+- **WebGPU (ทดลอง):** เลือกในแผงฉาก ช่องตัววาดภาพ หรือเติม `&gpu=1` ท้ายลิงก์ เชเดอร์ชุดเดียวกับ WebGL2 แปลเป็น WGSL ในเครื่องผู้เล่นด้วย [naga](https://github.com/gfx-rs/wgpu) เครื่องที่ไม่รองรับกลับไปใช้ WebGL2 เอง ตอนนี้ยังไม่เร็วกว่า WebGL2 จึงไม่ได้เปิดเป็นค่าเริ่ม (`src/engine/webgpu.js`)
+- **Rust:** การผสมท่าและคำนวณกระดูกทำใน WASM ผลตรงกับ JavaScript ปิดด้วย `&rust=0` (`rust/core`, `src/engine/core.js`)
 
 งานที่ทำใน editor เก็บอยู่ในเบราว์เซอร์ของผู้ใช้ ไม่ส่งขึ้นเซิร์ฟเวอร์
 
@@ -107,6 +109,7 @@ npm start        # http://127.0.0.1:8964
 - `src/game/` โหมดผจญภัยและคลังของ · `src/fps/` ยิงปืน · `src/horde/` ยิงฝูง · `src/tennis/` เทนนิส · `src/show/` โชว์ท่า · `src/craft/` สร้างเมือง · `src/swarm/` ฝ่าฝูง · `src/rally/` แรลลี่ · `src/clay/` กองดินปั้น · `src/glide/` ร่อน · `src/strike/` สกิล
 - `src/moves/` ท่าอาวุธ อบเป็น `web/assets/moves.bin` ตอน build
 - `tools/` สคริปต์ build และแพ็กแอสเซ็ต (`pack` ต้องมีไฟล์ต้นฉบับใน `ASSETS` แต่ build ปกติไม่ต้องใช้)
+- `rust/` ซอร์สของไฟล์ใน `web/assets/gpu/` ต้องใช้ Rust เฉพาะตอนแก้ไฟล์พวกนี้ สั่ง `sh tools/rust.sh`
 
 ## ทดสอบ
 

@@ -120,7 +120,7 @@ in vec3 vP,vN,vB,vL; in vec2 vUV; in vec4 vC,vT; out vec4 o;
 uniform vec4 uBase; uniform vec4 uMat; uniform vec3 uEm; uniform sampler2D uMap,uNM,uMR; uniform vec3 uHas,uPal[4],uAir,uDusk; uniform vec2 uGrow; uniform float uExp; uniform float uTile,uLeaf,uClay;
 void main(){
   float sg=.5; vec2 uv=vUV; if(uTile>0.){ vec3 g=abs(vN); uv=(g.y>g.x&&g.y>g.z?vP.xz:g.x>g.z?vec2(vP.z,-vP.y):vec2(vP.x,-vP.y))*uTile; } vec4 t=uBase*vC; if(uHas.x>.5){ vec4 q=texture(uMap,uv); if(uHas.x>1.5){ sg=q.a; q.a=1.; } t*=vec4(pow(q.rgb,vec3(2.2)),q.a); } if(t.a<uMat.z) discard;
-  float dn=0.; if(vB.z>0.){ dn=texture(uNoise,vP.xy*.6+vP.z*.4).b*.75+texture(uNoise,vP.zy*.3).a*.25; if(vB.z>1.?fract(52.98*fract(dot(gl_FragCoord.xy,vec2(.0671,.00584))))<vB.z-1.:dn<vB.z) discard; }
+  float dn=0.; if(vB.z>0.){ dn=texture(uNoise,vP.xy*.6+vP.z*.4).b*.75+texture(uNoise,vP.zy*.3).a*.25; if(vB.z>1.){ if(fract(52.98*fract(dot(gl_FragCoord.xy,vec2(.0671,.00584))))<vB.z-1.) discard; } else if(dn<vB.z) discard; }
   if(uLeaf>2.5&&vC.a>.05){ // เงาจากของอื่นเท่านั้น: เลื่อนจุดถามเงาพ้นพุ่มตัวเอง ก้อนสว่างกับก้อนมืดจึงเรียบ ไม่เป็นลายเงาใบ
     vec3 L=uSunD.xyz; float sh=shadow(vP+L*uGrow.y,L)*cloudShade(vP),v=vUV.x-(1.-sh)*.3,d=length(vP-uCam.xyz);
     vec3 c=mix(uPal[0],uPal[1],smoothstep(.41,.45,v)); c=mix(c,uPal[2],smoothstep(.63,.67,v)); c=mix(c,uPal[3],smoothstep(.83,.86,v)*(1.-smoothstep(16.,30.,d)));
@@ -204,7 +204,7 @@ void main(){
   vec2 uv=(p/uTer.x+.5)*(uTer.y-1.)/uTer.y+.5/uTer.y; vec4 bk=textureLod(uTB,uv,0.),pt=textureLod(uTP,uv,0.); vec2 nx=bk.xy*2.-1.; float ny=sqrt(max(0.,1.-dot(nx,nx))),y=ht(p);
   float cl=textureLod(uNoise,p*.045,0.).g,big=textureLod(uNoise,p*.021,0.).r,R=float(n)*s*.5,dc=length(p-uCam.xz),fade=1.-smoothstep(R*.55,R*.95,length(p-uGr.zw));
   float k=smoothstep(1.35,1.9,y+(c-.5)*.5)*smoothstep(.8,.88,ny)*(1.-smoothstep(.2,.5,pt.r+pt.g+pt.b*1.3+(c-.5)*.3))*smoothstep(.3,.52,cl+c*.22)*fade; if(k<.08) return;
-  float hh=mix(.2,.52,c)*mix(.65,1.3,cl)*k,fl=step(.988,a)*step(.5,big); hh*=1.+fl*.35; int v=gl_VertexID; float t=v==4?1.:float(v/2)*.5,sd=v==4?0.:(v%2==0?-1.:1.),ang=b*6.283; vec2 dir=vec2(cos(ang),sin(ang));
+  float hh=mix(.2,.52,c)*mix(.65,1.3,cl)*k,fl=step(.988,a)*step(.5,big); hh*=1.+fl*.35; float fv=float(gl_VertexID),t=floor(fv*.5)*.5,sd=fv>3.5?0.:mod(fv,2.)*2.-1.,ang=b*6.283; vec2 dir=vec2(cos(ang),sin(ang));
   float gust=textureLod(uNoise,p*.018-uCam.w*vec2(.05,.03),0.).r; vec2 w=vec2(.8,.5)*(gust-.35)*1.1*uMisc.z+dir*(.22+.25*c)+vec2(sin(uCam.w*2.3+a*6.+p.x),cos(uCam.w*2.+b*6.))*.05*uMisc.z;
   vec2 tp=p-uPl.xz; float pd=length(tp); w+=tp/(pd+.01)*smoothstep(1.,.15,pd)*1.4*step(abs(y-uPl.y),1.2); float wide=.022+.02*c; wide*=1.+dc*.035; if(fl>.5&&t>.4) wide*=2.6;
   vec3 q=vec3(p.x,y-.02,p.y); q.xz+=vec2(-dir.y,dir.x)*sd*wide*(1.-t*.55)+w*t*t*hh; q.y+=t*hh*(1.-.28*dot(w,w)*t); vP=q; vH=t; vN=normalize(mix(vec3(nx.x,ny,nx.y),vec3(dir.x,1.2,dir.y),.35*(1.-uTer.w*.8)));

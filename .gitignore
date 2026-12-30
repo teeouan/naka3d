@@ -6,3 +6,4 @@ qa/shots/
 assets-src/
 *.log
 .env*
+rust/*/target/

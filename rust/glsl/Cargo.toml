@@ -1,0 +1,19 @@
+[package]
+name = "naka-glsl"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "GLSL 4.50 to WGSL in the browser, for the NAKA 3D WebGPU backend"
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+naga = { version = "31", default-features = false, features = ["glsl-in", "wgsl-out"] }
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true

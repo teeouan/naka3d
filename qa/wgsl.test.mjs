@@ -1,0 +1,10 @@
+// เชเดอร์ทุกตัวต้องแปลเป็น WGSL ได้ทุกธง ด้วยตัวแปลที่ส่งไปกับเว็บจริง   node qa/wgsl.test.mjs
+import fs from 'fs'; import assert from 'assert'; import * as S from '../src/engine/shaders.js'; import { paints, inks } from '../src/anime/toon.js'; import { lower, pre } from '../src/engine/glsl450.js'; import { Naga } from '../src/engine/webgpu.js';
+const N = new Naga(new WebAssembly.Instance(new WebAssembly.Module(fs.readFileSync('web/assets/gpu/glsl.wasm')), {}).exports);
+const L = { st: S.model(0), sk: S.model(1), dst: S.depth(0), dsk: S.depth(1), ter: S.terrain, dter: S.terrainDepth, grass: S.grass, sky: S.sky, water: S.water, part: S.part, rain: S.rain, trail: S.trail, mask: S.mask, ssao: S.ssao, blur: S.blur4, suit: S.suit, down: S.down, up: S.up, vol: S.vol, blurc: S.blurc, comp: S.comp, fxaa: S.fxaa, pix: S.pix, easu: S.easu, rcas: S.rcas }; for (const k in paints) L['paint ' + k] = paints[k]; for (const k in inks) L['ink ' + k] = inks[k];
+let n = 0; for (const [k, src] of Object.entries(L)) for (const d of ['STD', 'LITE', 'SOFT', 'STD TORCH BODYCAM INK', 'LITE TORCH BODYCAM INK']) { const q = lower(src, Object.fromEntries(d.split(' ').map((x) => [x, '']))); for (const f of [0, 1]) { let w; try { w = N.run(f ? q.frag : q.vert, f); } catch (e) { throw new Error(`${k} (${d}) ${f ? 'frag' : 'vert'}: ${e.message}`); } assert(w.includes(f ? '@fragment' : '@vertex')); n++; } }
+console.log('ผ่าน แปลครบ', n, 'ชุด');
+assert.throws(() => N.run('#version 450\nvoid main(){ nope(); }', 0)); assert(N.run('#version 450\nvoid main(){ gl_Position=vec4(0.); }', 0)); console.log('ผ่าน เชเดอร์ผิดแจ้งเหตุ แล้วยังแปลตัวถัดไปได้');
+assert.equal(pre('#if defined(A)&&!defined(B)\nx\n#elif defined(B)\ny\n#else\nz\n#endif', { A: '' }).trim(), 'x'); assert.equal(pre('#ifdef Q\nx\n#else\nz\n#endif', {}).trim(), 'z'); console.log('ผ่าน เงื่อนไข #if');
+// เลขลำดับต้องเป็นแบบมีลบ ไม่งั้นหญ้าหาย (ลบกันแล้วค่าวน)
+assert(/int\(gl_InstanceIndex\)/.test(lower(S.grass, { STD: '' }).vert)); console.log('ผ่าน เลขลำดับมีลบ');

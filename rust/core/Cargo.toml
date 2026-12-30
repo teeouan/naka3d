@@ -1,0 +1,16 @@
+[package]
+name = "naka-core"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "Skeleton sampling and skinning for the NAKA 3D engine"
+
+[lib]
+crate-type = ["cdylib"]
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true

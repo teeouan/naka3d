@@ -1,11 +1,12 @@
 // เล่นอนิเมชันกระดูก: ผสมท่าเก่า→ใหม่ (crossfade) และแยกชั้นครึ่งตัวบนได้
 import { mTRS, mMulTo, qSlerpTo, qMul, qAxis, qRot, qNorm, clamp, damp, sub, mad, dot, cross, norm, len } from './math.js';
+import { CORE } from './core.js';
 
 export class Animator {
   constructor(model, clips = model.clips) {
     this.model = model; this.clips = clips; this.scale = model.scale;
     const n = model.skin.joints.length; this.n = n;
-    this.t = new Float32Array(n * 3); this.r = new Float32Array(n * 4); this.s = new Float32Array(n * 3);
+    this.pose = new Float32Array(n * 10); this.t = this.pose.subarray(0, n * 3); this.r = this.pose.subarray(n * 3, n * 7); this.s = this.pose.subarray(n * 7);
     this.world = new Float32Array(n * 16); this.local = new Float32Array(16); this.pal = new Float32Array(model.skin.pal.length * 16);
     this.cur = null; this.prev = null; this.fade = 1; this.fadeT = 0.15; this.up = null; this.upW = 0; this.bound = new Map();
     this.root = mTRS([0, model.lift || 0, 0], [0, 0, 0, 1], [this.scale * (model.bulk || 1), this.scale, this.scale * (model.bulk || 1)]);
@@ -20,7 +21,7 @@ export class Animator {
     if (this.bound.has(name)) return this.bound.get(name);
     const c = this.clips[name]; if (!c) return null;
     const ch = []; for (const k of c.ch) { const j = this.model.skin.names.get(k.node); if (j != null) ch.push({ j, k: 0, ...k }); }
-    const b = { name, dur: c.dur, ch }; this.bound.set(name, b); return b;
+    const b = { name, dur: c.dur, ch, src: c }; this.bound.set(name, b); return b;
   }
   /** เล่นท่า: loop วนซ้ำ, speed ความเร็ว, fade เวลาผสม, force เริ่มใหม่แม้เป็นท่าเดิม */
   play(name, { loop = true, speed = 1, fade = 0.16, force = false, at = 0 } = {}) {
@@ -50,15 +51,20 @@ export class Animator {
     if (!this.cur) return;
     this.adv(this.cur, dt); this.adv(this.prev, dt);
     if (this.fade < 1) this.fade = Math.min(1, this.fade + dt / this.fadeT);
-    if (this.prev && this.fade < 1) { this.sample(this.prev, 1); const f = this.fade; this.sample(this.cur, f * f * (3 - 2 * f)); } else { this.prev = null; this.sample(this.cur, 1); }
-    this.holdW += ((this.holdOn ? 1 : 0) - this.holdW) * Math.min(1, dt * 14); if (this.hold && this.holdW > 0.01) { this.adv(this.hold, dt); this.sample(this.hold, Math.min(0.999, this.holdW), this.upper); } else if (!this.holdOn) this.hold = null;
-    if (this.up) { this.adv(this.up, dt); const u = this.up, left = (u.c.dur - u.t) / u.speed, w = Math.min(1, u.t / u.speed / u.fade, left / 0.18); if (u.done) this.up = null; else if (w > 0) this.sample(u, Math.min(w, 0.999), this.upper); }
+    if (!(this.prev && this.fade < 1)) this.prev = null;
+    // น้ำหนักของแต่ละชั้น: ท่าเก่า ท่าใหม่ ท่าค้างครึ่งบน ท่าสั้นครึ่งบน
+    const L = LAYERS; L.length = 0; const f = this.fade; if (this.prev) L.push([this.prev, 1, null], [this.cur, f * f * (3 - 2 * f), null]); else L.push([this.cur, 1, null]);
+    this.holdW += ((this.holdOn ? 1 : 0) - this.holdW) * Math.min(1, dt * 14); if (this.hold && this.holdW > 0.01) { this.adv(this.hold, dt); L.push([this.hold, Math.min(0.999, this.holdW), this.upper]); } else if (!this.holdOn) this.hold = null;
+    if (this.up) { this.adv(this.up, dt); const u = this.up, left = (u.c.dur - u.t) / u.speed, w = Math.min(1, u.t / u.speed / u.fade, left / 0.18); if (u.done) this.up = null; else if (w > 0) L.push([u, Math.min(w, 0.999), this.upper]); }
+    const C = CORE.on, K = C && C.skin(this.model.skin); let fast = !!C; if (C) for (const l of L) if (!C.clip(K, l[0].c)) fast = false;
+    if (fast) { for (const l of L) { const m = l[2] && (this.upC?.C === C ? this.upC.p : (this.upC = { C, p: C.mask(K, this.upper) }).p); C.sample(K, l[0], l[1], m); } this.pose.set(C.f.subarray(C.pose, C.pose + this.n * 10)); } else for (const l of L) this.sample(l[0], l[1], l[2]);
     if (this.iC != null) { const long = this.iC2.length, J = this.model.skin.joints; this.r.set(qMul(J[this.iC].r, qMul(qAxis([0, 0, 1], this.capeZ), qAxis([1, 0, 0], this.capeA * (long ? 0.62 : 1)))), this.iC * 4); this.iC2.forEach((i, k) => this.r.set(qAxis([1, 0, 0], this.capeA * 0.24 + Math.max(-0.12, Math.min(0.2, this.capeV * (k ? 0.05 : 0.03)))), i * 4)); }
     const [y, p] = this.look; if ((y || p) && this.iH != null) for (const [i, k] of [[this.iH, 0.7], [this.iS, 0.3]]) if (i != null) this.r.set(qMul(qMul(qAxis([0, 1, 0], y * k), qAxis([1, 0, 0], p * k)), [this.r[i * 4], this.r[i * 4 + 1], this.r[i * 4 + 2], this.r[i * 4 + 3]]), i * 4);
     this.solve();
   }
   solve() {
     if (this.stow) for (const i of (this.slots ||= ['handslot.l', 'handslot.r'].map((k) => this.model.skin.names.get(k)).filter((x) => x != null))) this.s.fill(0, i * 3, i * 3 + 3); // เก็บอาวุธ (ตอนขี่สัตว์)
+    const C = CORE.on; if (C && !(this.aim && this.aim.w > 0.01)) return C.solve(C.skin(this.model.skin), this);
     const J = this.model.skin.joints, L = this.local, W = this.world;
     for (let i = 0; i < this.n; i++) {
       mTRS([this.t[i * 3], this.t[i * 3 + 1], this.t[i * 3 + 2]], [this.r[i * 4], this.r[i * 4 + 1], this.r[i * 4 + 2], this.r[i * 4 + 3]], [this.s[i * 3], this.s[i * 3 + 1], this.s[i * 3 + 2]], L);
@@ -92,6 +98,6 @@ export class Animator {
   /** ตำแหน่งจุดบนกระดูก (พิกัดของตัวละคร ก่อนคูณตำแหน่งในโลก) */
   bone(name, v = [0, 0, 0]) { const i = this.model.skin.names.get(name); if (i == null) return [0, 0, 0]; const W = this.world, o = i * 16; return [0, 1, 2].map((r) => W[o + r] * v[0] + W[o + 4 + r] * v[1] + W[o + 8 + r] * v[2] + W[o + 12 + r]); }
 }
-const Q = new Float32Array(4);
+const Q = new Float32Array(4), LAYERS = [];
 /** การหมุนสั้นสุดจากทิศ a ไปทิศ b */
 const between = (a, b) => { a = norm(a); b = norm(b); const d = dot(a, b); if (d < -0.9999) return qAxis(norm(Math.abs(a[0]) < 0.9 ? cross(a, [1, 0, 0]) : cross(a, [0, 1, 0])), Math.PI); return qNorm([...cross(a, b), 1 + d]); };
