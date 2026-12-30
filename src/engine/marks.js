@@ -12,6 +12,7 @@ export class Marks {
   /** คลื่นแผ่บนพื้น */ ring(p, r, t, c) { this.put('ring', t, { p: [...p], r, c }); }
   /** แอ่งที่ค้างบนพื้น */ pool(p, r, t, c) { this.put('pool', t, { p: [...p], r, c }); }
   /** รอยไหม้ */ scorch(p, r, t = 9) { this.put('scorch', t, { p: [...p], r }); }
+  /** รอยร้าวจาก shatter.cracks */ crack(p, l, t = 14) { this.put('crack', t, { p: [...p], c: l }); }
   /** ลำแสงสองจุด */ bolt(a, b, w, t, c) { this.put('bolt', t, { p: [...a], b: [...b], w, c }); }
   /** กระสุนวิ่ง */ tracer(a, b, c = [6, 4, 1.6]) { const L = dist(a, b); if (L > 1.5) this.put('shot', 0.5, { p: [...a], d: norm(sub(b, a)), L, c }); }
   v(p, y, c, a) { const o = this.n++ * 7, D = this.data; D[o] = p[0]; D[o + 1] = p[1] + y; D[o + 2] = p[2]; D[o + 3] = c[0]; D[o + 4] = c[1]; D[o + 5] = c[2]; D[o + 6] = a; }
@@ -34,6 +35,7 @@ export class Marks {
       } else if (q.k === 'ring') { const r = q.r * (0.15 + 0.85 * (1 - (1 - f) ** 2)), a = 1 - f * f, C = c.map((v) => v * 2.2); this.band(q.p, r * 0.8, r, C, 0, a, 0.2); this.band(q.p, r, r * 1.04, C, a, 0, 0.2); }
       else if (q.k === 'pool') { const a = Math.min(1, q.t) * (0.85 + 0.15 * Math.sin(q.t * 9)), r = q.r * Math.min(1, (q.l - q.t) * 5 + 0.3); this.band(q.p, 0, r * 0.8, c, 2 + 0.6 * a, 2 + 0.75 * a, 0.05); this.band(q.p, r * 0.8, r, c.map((v) => v * 2), 2 + 0.75 * a, 2, 0.05); }
       else if (q.k === 'scorch') { const a = Math.min(1, q.t / 2.5); this.band(q.p, 0, q.r * 0.5, [-1, 0, 0], 0.75 * a, 0.55 * a, 0.04); this.band(q.p, q.r * 0.5, q.r, [-1, 0, 0], 0.55 * a, 0, 0.04); }
+      else if (q.k === 'crack') { const a = Math.min(1, q.t / 2) * 0.9, g = Math.min(1, (q.l - q.t) * 6); for (const s of q.c) { if (s.d > g) continue; let A = null; for (let i = 0; i < s.p.length; i++) { const e = s.p[i], b = s.p[Math.min(i + 1, s.p.length - 1)], z = s.p[Math.max(i - 1, 0)], dx = b[0] - z[0], dz = b[1] - z[1], l = Math.hypot(dx, dz) || 1, w = s.w[i], B = [[e[0] + dz / l * w, e[1] - dx / l * w], [e[0] - dz / l * w, e[1] + dx / l * w]].map(([x, z]) => [x, this.height(x, z, q.p[1]), z]); if (A) this.quad(A[0], A[1], B[0], B[1], [-1, 0, 0], a, a, 0.05); A = B; } } }
       else if (q.k === 'bolt') { const a = 1 - f * f, w = Math.max(q.w, dist(q.p, eye) * 0.0014); this.strip(q.p, q.b, eye, w * 2.6, c, 0.4 * a, 0.4 * a); this.strip(q.p, q.b, eye, w * 0.8, [3, 4.5, 5], a, a); }
       else { const g = q.l - q.t, h = Math.min(q.L, g * 240 + 4), s = Math.max(0, h - 11), A = mad(q.p, q.d, s), B = mad(q.p, q.d, h); if (h > s + 0.1) this.strip(A, B, eye, Math.max(0.016, dist(B, eye) * 0.002), c, 0, 0.95); q.end = s >= q.L - 0.2; }
     }

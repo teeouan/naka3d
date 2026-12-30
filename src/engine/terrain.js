@@ -32,6 +32,12 @@ export class Terrain {
     }
     this.touch(Math.max(0, i0 - 1), Math.max(0, k0 - 1), Math.min(this.res - 1, i1 + 1), Math.min(this.res - 1, k1 + 1)); return [x - R, z - R, x + R, z + R];
   }
+  /** หลุมกระแทก: กลางยุบ ขอบนูน เปลี่ยนสีเป็นหิน · floor = ต่ำสุดที่ยุบได้ */
+  dent(x, z, r, d, floor = -7) {
+    const c = this.cell, H = this.size / 2, R = r * 1.35, n = this.res - 1, i0 = clamp(Math.floor((x - R + H) / c), 0, n), i1 = clamp(Math.ceil((x + R + H) / c), 0, n), k0 = clamp(Math.floor((z - R + H) / c), 0, n), k1 = clamp(Math.ceil((z + R + H) / c), 0, n);
+    for (let k = k0; k <= k1; k++) for (let i = i0; i <= i1; i++) { const u = Math.hypot(i * c - H - x, k * c - H - z) / r; if (u >= 1.35) continue; const o = k * this.res + i, y = u < 1 ? -d * (1 - u * u) + d * 0.28 * smooth(0.6, 1, u) : d * 0.28 * (1 - smooth(1, 1.35, u)); this.h[o] = Math.max(Math.min(floor, this.h[o]), this.h[o] + y); if (u < 1) { const P = this.paint, a = 1 - smooth(0.55, 1, u); P[o * 4 + 1] = Math.max(P[o * 4 + 1], 255 * a); P[o * 4 + 2] *= 1 - a; } }
+    this.touch(Math.max(0, i0 - 1), Math.max(0, k0 - 1), Math.min(n, i1 + 1), Math.min(n, k1 + 1));
+  }
   /** ข้อมูลส่งการ์ดจอ: normal.xz + ความลึกน้ำ + เงาในแอ่ง */
   bake(out, a, b, c, d) {
     const r = this.res, e = this.cell;

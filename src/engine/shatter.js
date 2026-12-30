@@ -37,6 +37,7 @@ export function solidModel(s, mats, scale = 1) {
 const M = (base, o = {}) => ({ name: 'shard', base: [...base, 1], metal: 0, rough: 0.9, em: [0, 0, 0], map: null, mode: 0, cut: 0.5, two: false, ...o });
 export const LOOK = {
   rock: { size: [1, 0.8, 1.1], mats: () => [M([0.3, 0.27, 0.25]), M([0.52, 0.45, 0.38])] },
+  concrete: { size: [1, 0.8, 1.1], mats: () => [M([0.4, 0.39, 0.37]), M([0.56, 0.53, 0.49])] },
   ice: { size: [0.62, 1.5, 0.66], mats: () => [M([0.42, 0.72, 0.95], { rough: 0.16, em: [0.03, 0.1, 0.17] }), M([0.7, 0.9, 1], { rough: 0.1, em: [0.06, 0.17, 0.26] })] },
 };
 /** ชุดเศษ 6 แบบต่อชนิด ปรับให้รัศมีเท่ากัน เศษหลายร้อยชิ้นจึงวาดด้วยโมเดลไม่กี่ตัว */

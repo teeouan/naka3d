@@ -29,7 +29,7 @@ export const ARTS = {
     multi: F, pierce: F, snipe: F, rain: F, backshot: F, volley: F, blastarrow: F,
   },
   // มือเปล่า · brake ใช้ตอนหยุดวิ่งเร็ว
-  fist: { cross: K(0.62), high: K(0.8), flip: K(1.0, 0.4), drop: K(1.0, 0.54, { slam: 1 }), brake: K(0.8) },
+  fist: { cross: K(0.62), high: K(0.8), flip: K(1.0, 0.4), drop: K(1.0, 0.54, { slam: 1 }), brake: K(0.8), brace: CA, ward: CA, bear: CA, blown: CA, lift: K(0.8), press: K(0.8), fling: K(0.6), heave: K(1.3), burst: K(0.9), rush: K(0.6) },
   // มือเดียวคู่โล่ · swordsh มีเฉพาะท่าที่ชุดดาบใช้สองมือ (SHIELD บอกว่าแทนท่าไหน)
   swordsh: { cut1: F, cut3: F, cut4: F, perfect: F, leap: FL, slam: F, bell: F, smite: F, stab: F, needle: F, iai: F },
   axesh: { idle: ID, carry: CA, hit: [F, F, F, F], cleave: F, smite: F, stab: F, perfect: F, leap: FL, slam: F, quake: F, bell: F, cry: F, whirl: LO, hurl: F, hook: F, charge: F },

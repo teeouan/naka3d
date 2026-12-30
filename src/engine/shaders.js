@@ -281,6 +281,21 @@ void lens(){ rUV=vUV; vec2 q=vUV*2.-1.; if(uBody.z>0.){ float l=floor(vUV.y*60.)
 vec3 heat(float t){ t=clamp(t,0.,1.); return clamp(vec3(smoothstep(.12,.55,t),smoothstep(.42,.92,t),smoothstep(0.,.24,t)*.55-smoothstep(.36,.6,t)*.5+smoothstep(.82,1.,t)*.95),0.,1.); }
 #define vUV bUV
 #endif
+#ifdef INK
+// คลื่นบิดอากาศ และเฟรมปะทะแบบหมึก · uInk = แบบ, ความหนาแน่น, จุดชนบนจอ · uInkZ = เลขสุ่ม, ระยะจุดชน, near, far
+uniform sampler2D uMk; uniform vec4 uInk,uInkZ,uWave[3]; uniform vec3 uWaveZ; float ih(float n){ return fract(sin(n*12.9898+uInkZ.x)*43758.5453); }
+float iz(vec2 p){ float d=textureLod(uD,p,0.).r*2.-1.; return 2.*uInkZ.z*uInkZ.w/(uInkZ.w+uInkZ.z-d*(uInkZ.w-uInkZ.z)); }
+float im(vec2 p){ return texture(uMk,p).r; }
+vec3 ink(vec3 c){
+  vec2 px=1./vec2(textureSize(uD,0)),as=vec2(1./uLens.w,1.),d=(vUV-uInk.zw)/as; float r=length(d),a=atan(d.y,d.x)/6.28318+.5,z=iz(vUV),L=dot(c,vec3(.3,.59,.11));
+  // uMk = เงาตัวละครจริง · halo = ช่องว่างรอบตัว · rim = เส้นขอบหนา
+  float m=step(.5,im(vUV)),halo=0.,rim=0.; for(int i=0;i<12;i++){ float t=float(i)*.5236; vec2 o=vec2(cos(t),sin(t))*as; halo=max(halo,im(vUV+o*.03)); rim=max(rim,abs(im(vUV+o*.0042)-m)); }
+  float e=0.; for(int i=0;i<4;i++){ vec2 o=i<2?vec2(float(i)*2.-1.,0.):vec2(0.,float(i)*2.-5.); e=max(e,abs(iz(vUV+o*px*1.3)-z)/z); } e=step(mix(.09,.03,m),e)*max(m,step(abs(z-uInkZ.y),4.)*step(r,.55));
+  float g=0.; if(m>.5){ vec3 k=vec3(.3,.59,.11); g=abs(dot(texture(uT,vUV+vec2(px.x*1.5,0.)).rgb-texture(uT,vUV-vec2(px.x*1.5,0.)).rgb,k))+abs(dot(texture(uT,vUV+vec2(0.,px.y*1.5)).rgb-texture(uT,vUV-vec2(0.,px.y*1.5)).rgb,k)); }
+  float hat=step(.5,fract((vUV.x*uLens.w+vUV.y)*95.)),k=max(e,m*max(step(.2,g),max(step(L,.2),step(L,.34)*hat)));
+  float l=0.; for(int i=0;i<3;i++){ float N=70.+float(i)*53.,q=a*N,f=floor(q),v=ih(f+float(i)*91.),t=mix(1.05,.2,uInk.y)+.5*ih(f*1.7+7.),w2=clamp((r-t*.62)*1.5,0.,.48)*step(1.-uInk.y*.75,v); l=max(l,step(abs(fract(q)-.5),w2)*step(.02,w2)); }
+  k=max(k,l*(1.-m)*(1.-step(.5,halo))); k=max(k,step(.5,rim)); float b=(.03+.05*uInk.y*ih(floor(a*26.)))*(1.-m); k*=step(b,r); float v=1.-k; if(uInk.x>1.5) v=m>.5&&rim<.5?v:1.-v; return mix(vec3(.03),vec3(.97),v); }
+#endif
 void main(){
 #ifdef BODYCAM
   lens(); if(uBody.x>.5){ vec2 a=(rUV-.5)*vec2(uLens.w,1.),h=min(vec2(.56,.37),vec2(uLens.w*.46)),e=abs(a)-h; float b=max(e.x,e.y),t=floor(uLens.z*14.); vec3 k=vec3(.004); if(b<0.){ vec2 px=vec2(240.*uLens.w/1.78,135.),g=(floor(rUV*px)+.5)/px; float v=texture(uT,.5+(g-.5)*.9).r; v+=(h2(g*px+t)-.5)*.05; k=heat(v)*(.86+.14*step(.5,fract(rUV.y*px.y)))*(1.-.35*dot(a/h,a/h)*.5); } else if(b<.05) k=vec3(.03,.032,.034)*(1.+.9*smoothstep(.012,.0,b)); k+=(h2(gl_FragCoord.xy+t)-.5)*.02; o=vec4(k,dot(k,vec3(.3,.59,.11))); return; }
@@ -288,7 +303,13 @@ void main(){
   vec2 U=vUV; float edge=0.;
   // หยดน้ำบนกระจก: หักเหภาพข้างหลัง · uLens = เบลอตามความเร็ว, หยดน้ำ, เวลา, สัดส่วนจอ
   if(uLens.y>0.){ vec2 g=vUV*vec2(uLens.w,1.)*5.; for(int k=0;k<3;k++){ vec2 i=floor(g); vec3 h=fract(sin(vec3(dot(i,vec2(127.1,311.7)),dot(i,vec2(269.5,183.3)),dot(i,vec2(419.2,371.9)))+float(k)*17.)*43758.5453); float t=fract(h.z*9.+uLens.z*(.1+.16*h.x)),r=(.07+.17*h.x)*(1.-t*.5); vec2 d=fract(g)-.5-(h.xy-.5)*.5; d.y*=.85; float m=smoothstep(r,r*.55,length(d))*step(1.-uLens.y*.42,h.z)*smoothstep(1.,.75,t)*smoothstep(.0,.05,t); U-=d*m*.55/(3.+float(k)*2.); edge=max(edge,m*smoothstep(r*.45,r,length(d))); g=g*1.7+vec2(3.7,9.1); } }
+#ifdef INK
+  float wv=0.; float zz=iz(vUV); for(int i=0;i<3;i++) if(uWave[i].w>0.&&zz>uWaveZ[i]+.45){ vec2 d=(vUV-uWave[i].xy)*vec2(uLens.w,1.); float l=length(d),t=(l-uWave[i].z)/(.03+uWave[i].z*.16),g=exp(-t*t)*uWave[i].w; vec2 u2=U-d/max(l,.001)*vec2(1./uLens.w,1.)*g*.05; if(iz(u2)>uWaveZ[i]+.45) U=u2; wv+=g*step(0.,-t)*.5+g*.25; }
+#endif
   vec3 c=texture(uT,U).rgb;
+#ifdef INK
+  c+=wv*vec3(.10,.11,.13);
+#endif
 #ifdef BODYCAM
   { vec2 q=(U-.5)*dot(U-.5,U-.5)*.022*(1.+uBody.z*4.); c=vec3(texture(uT,U+q).r,c.g,texture(uT,U-q).b); }
 #endif
@@ -298,6 +319,9 @@ void main(){
   c*=uP.z; c=aces(c*.92); c=pow(c,vec3(1./2.2)); float l=dot(c,vec3(.3,.59,.11)); c=mix(vec3(l),c,1.1); c=mix(c,c*c*(3.-2.*c),.22); vec2 v=vUV-.5; c*=1.-dot(v,v)*uP.w;
 #ifdef BODYCAM
   { vec2 w=rUV-.5; float y=dot(c,vec3(.3,.59,.11)),t=floor(uLens.z*24.); c=mix(vec3(y),c,.8)*vec3(.97,1.02,.98); float n=h2(gl_FragCoord.xy*.5+t*7.3)+h2(floor(gl_FragCoord.xy*.5)+t*3.1)-1.; c+=n*(.016+.05*uBody.w)*(1.-.6*y); c*=smoothstep(.86,.36,length(w*vec2(1.,.92))); c=mix(c,vec3(y*.5+.10,.0,.0),uBody.y*smoothstep(.12,.62,length(w))*.85); c=mix(c,vec3(h2(floor(gl_FragCoord.xy*.5)+t)),clamp(uBody.z*2.-1.4,0.,.6)); }
+#endif
+#ifdef INK
+  if(uInk.x>.5) c=ink(c);
 #endif
   o=vec4(c,dot(c,vec3(.3,.59,.11))); }`];
 // ภาพพิกเซล: เรนเดอร์ที่ความละเอียดต่ำ แล้วขยายเป็นจำนวนเต็มเท่าพร้อมเส้นขอบ 1 พิกเซลและสีเป็นขั้น
