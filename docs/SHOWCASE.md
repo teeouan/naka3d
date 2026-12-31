@@ -146,7 +146,7 @@ ARPG ออนไลน์ มีปาร์ตี้ กิลด์ ตลา
 
 ![arpg](showcase/arpg.webp)
 
-ศึกพันนายในเกมจริง กองทัพกระดูก 1,000 ตนวาดด้วย `src/engine/crowd.js` ตัวเดียวกับใน repo นี้ ตัวเอกคือคิริกับมุกที่ปั้นด้วยโค้ด [เข้าเล่นฟรี](https://naka.hahaxgg.xyz/?scene=arpg&play) · [ดูคลิปเต็มบน Facebook](https://www.facebook.com/reel/2003425837287223/)
+ศึกพันนายในเกมจริง กองทัพกระดูก 1,000 ตนวาดด้วย `src/engine/crowd.js` ตัวเดียวกับใน repo นี้ ตัวเอกคือคิริกับมุกที่ปั้นด้วยโค้ด [เข้าเล่นฟรี](https://naka.hahaxgg.xyz/?scene=arpg&play) · [ดูคลิปเต็มบน YouTube](https://youtu.be/IJ9RGtzt2DQ)
 
 ![arpg-war](showcase/arpg-war.webp)
 

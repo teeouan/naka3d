@@ -13,7 +13,7 @@ The interface and code comments are in Thai.
 
 ![legion](docs/showcase/legion.webp)
 
-ระบบกองทัพเดียวกันในเกมออนไลน์ บาดาล 42 ที่ทำด้วยเอนจินนี้ [เข้าเล่นฟรี](https://naka.hahaxgg.xyz/?scene=arpg&play) · [คลิปเต็ม](https://www.facebook.com/reel/2003425837287223/)
+ระบบกองทัพเดียวกันในเกมออนไลน์ บาดาล 42 ที่ทำด้วยเอนจินนี้ [เข้าเล่นฟรี](https://naka.hahaxgg.xyz/?scene=arpg&play) · [คลิปเต็ม](https://youtu.be/IJ9RGtzt2DQ)
 
 ![arpg-war](docs/showcase/arpg-war.webp)
 
