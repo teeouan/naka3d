@@ -24,7 +24,7 @@ const inside = (P, x, y, z, r) => { for (const p of P) if (p[0] * x + p[1] * y +
 export class Crowd {
   /** kinds = [troop()] · max = จำนวนคนสูงสุด */
   constructor(kinds, max) {
-    Object.assign(this, { kinds, max, n: 0, near: 13, mid: 34, count: 0 }); const F = (k) => new Float32Array(max * k);
+    Object.assign(this, { kinds, max, n: 0, near: 13, mid: 34, count: 0, gap: 1.15 }); const F = (k) => new Float32Array(max * k);
     this.p = F(3); this.q = F(4); this.s = F(1).fill(1); this.tint = F(4); this.kind = new Uint8Array(max); this.on = new Uint8Array(max); this.dis = F(1);
     this.ca = new Uint8Array(max); this.cb = new Uint8Array(max); this.ta = F(1); this.tb = F(1); this.sp = F(1).fill(1); this.mix = F(1).fill(0); this.fade = F(1).fill(6);
     this.I = new Float32Array(max * STRIDE); this.bin = new Uint8Array(max); this.runs = []; this.v = 0;
@@ -37,7 +37,7 @@ export class Crowd {
   face(i, yaw) { const o = i * 4; this.q[o] = 0; this.q[o + 1] = Math.sin(yaw / 2); this.q[o + 2] = 0; this.q[o + 3] = Math.cos(yaw / 2); }
   /** คนที่ชิดกล้อง หรือยืนขวางระหว่างกล้องกับ focus จางเป็นลายจุด ไม่บังจอ (x y z = จุดของคนเทียบกับกล้อง) */
   veil(x, y, z) {
-    const d = Math.sqrt(x * x + y * y + z * z); let k = d < 3 ? (3 - d) * 0.8 + 0.25 : 0; const f = this.fv; if (f && d < f[3]) { const t = x * f[0] + y * f[1] + z * f[2]; if (t > 0 && t < f[3] - 0.7) { const e = Math.sqrt(Math.max(0, d * d - t * t)); if (e < 1.15) k = Math.max(k, (1.15 - e) * 2.2); } } return k > 0 ? 1 + Math.min(0.9, k) : 0;
+    const d = Math.sqrt(x * x + y * y + z * z); let k = d < 3 ? (3 - d) * 0.8 + 0.25 : 0; const f = this.fv; if (f && d < f[3]) { const t = x * f[0] + y * f[1] + z * f[2]; if (t > 0 && t < f[3] - 0.7) { const e = Math.sqrt(Math.max(0, d * d - t * t)); if (e < this.gap) k = Math.max(k, (this.gap - e) * 2.2); } } return k > 0 ? 1 + Math.min(0.9, k) : 0;
   }
   tick(dt) { for (let i = 0; i < this.n; i++) if (this.on[i]) { this.ta[i] += dt * this.sp[i]; if (this.mix[i] > 0) this.mix[i] = Math.max(0, this.mix[i] - dt * this.fade[i]); } }
   frame(b, id, t) { const c = b.list[id], k = t / c.dur; return c.at + (c.loop ? Math.floor((k - Math.floor(k)) * c.n) % c.n : Math.min(c.n - 1, Math.max(0, Math.round(k * (c.n - 1))))); }
