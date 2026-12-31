@@ -3,7 +3,7 @@
 #   sh tools/showcase.sh [ชื่อคลิป ...]
 set -e
 mkdir -p docs/showcase
-for c in ${*:-editor island lab dance zombie fps tennis craft village garden anime nara swarm pixel fist strike duel gait ro folk}; do
+for c in ${*:-editor island lab dance zombie fps tennis craft village garden anime nara swarm pixel fist strike duel legion gait ro folk}; do
   m=; [ "$c" = tennis ] && m="-frames:v 28" # หลังจากนี้เป็นช่วงรอระหว่างแต้ม
   n=0; [ "$c" = island ] && n=7 # ช่วงต้นกล้องยังตามไม่ทัน
   crop=; [ "$c" = ro ] && crop="crop=900:400:30:88,"

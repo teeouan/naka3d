@@ -17,15 +17,15 @@ function split(src, want, g, head, nv) {
   if (!A.length || !B.length) return null; const lock = new Uint8Array(nv); for (let i = 0; i < nv; i++) lock[i] = side[same[i]] === 3 ? 1 : 0;
   const a = Math.min(A.length, Math.floor(want / 6) * 3), b = Math.min(B.length, want - a); return [[[Uint32Array.from(A), a], [Uint32Array.from(B), b]], lock];
 }
-/** เหมือน slim แต่ทำทันที ต้องรอ slimReady ก่อน */
-export function slimNow(m, target) {
+/** เหมือน slim แต่ทำทันที ต้องรอ slimReady ก่อน · rough = ยอมให้ทรงหยาบเพื่อลงให้ถึงเป้า ใช้กับตัวที่อยู่ไกลเท่านั้น */
+export function slimNow(m, target, rough = false) {
   const g = m.geo, total = g.idx.length / 3; if (!(target > 0) || total <= target) return total;
   const nv = g.pos.length / 3, K = 5, at = new Float32Array(nv * K); for (let i = 0; i < nv; i++) { at.set(g.nrm.subarray(i * 3, i * 3 + 3), i * K); at[i * K + 3] = g.uv[i * 2]; at[i * K + 4] = g.uv[i * 2 + 1]; }
   const head = g.parts.some((p) => p.mat?.map) ? headOf(m, nv) : null, out = [], parts = []; let n = 0; for (const p of g.parts) {
     // มีภาพลาย: ถ่วงพิกัดภาพให้หนัก ไม่งั้นลายเลื่อน เห็นชัดที่ใบหน้าเป็นปื้น · ไม่มีภาพ: เน้นทรงกับแสงเงา
     const [wn, wu, err] = p.mat?.map ? [0.1, 10, 1] : [0.5, 1, 0.05];
     const src = g.idx.slice(p.start, p.start + p.count), want = Math.max(12, Math.floor(p.count / 3 * target / total) * 3), cut = head && p.mat?.map && src.length > want ? split(src, want, g, head, nv) : null;
-    const go = (l, k, lock) => { let r = l; if (l.length > k) for (const f of [['Prune'], ['Prune', 'Permissive']]) { [r] = M.simplifyWithAttributes(l, g.pos, 3, at, K, [wn, wn, wn, wu, wu], lock, k, f.length > 1 ? err : 0.05, f); /* เริ่มจากแบบรักษาขอบภาพ ถ้าลงไม่ถึงค่อยยอมรวมข้ามรอยต่อ */ if (r.length <= k * 1.15) break; } return r.length ? r : l; };
+    const go = (l, k, lock) => { let r = l; if (l.length > k) for (const f of [['Prune'], ['Prune', 'Permissive']]) { [r] = M.simplifyWithAttributes(l, g.pos, 3, at, K, [wn, wn, wn, wu, wu], lock, k, f.length > 1 ? err : 0.05, f); /* เริ่มจากแบบรักษาขอบภาพ ถ้าลงไม่ถึงค่อยยอมรวมข้ามรอยต่อ */ if (r.length <= k * 1.15) break; } if (rough && r.length > k * 1.15) { const [q] = M.simplifySloppy(r, g.pos, 3, null, k, 1); if (q.length) r = q; } return r.length ? r : l; };
     let r; if (cut) { const l = cut[0].map(([x, k]) => go(x, k, cut[1])); r = new Uint32Array(l[0].length + l[1].length); r.set(l[0]); r.set(l[1], l[0].length); } else r = go(src, want, null);
     out.push(r); parts.push({ ...p, start: n, count: r.length }); n += r.length;
   }

@@ -1,7 +1,7 @@
 // ธีมหน้าจอผ่านเบราว์เซอร์จริง: เลือกใน editor บันทึก ย้อนกลับ เล่น เสียงปุ่ม ปุ่มไม่ล้น ตัวหนังสืออ่านออก (เลือกโหมดด้วย SCENES=)
 // node qa/shot.mjs 1280 720 "scene=duel&fresh&strict&lock&tiny&q=low" qa/themeui.js
 import assert from 'assert';
-const ID = { demo: 'hud', fps: 'fh', horde: 'hd', swarm: 'hz', craft: 'cf', rally: 'ra', tennis: 'tn', duel: 'du', strike: 'sk', show: 'sw', clay: 'cl', glide: 'gli' };
+const ID = { demo: 'hud', fps: 'fh', horde: 'hd', swarm: 'hz', craft: 'cf', rally: 'ra', tennis: 'tn', duel: 'du', legion: 'lg', strike: 'sk', show: 'sw', clay: 'cl', glide: 'gli' };
 export default async ({ page, ev, shot, wait }) => {
   const touch = await ev('__naka.touch'), wide = (await ev('innerWidth')) > 900;
   if (wide) {

@@ -58,6 +58,10 @@
 
 ![duel](showcase/duel.webp)
 
+ศึกพันนาย `?scene=legion` ทหาร 1,000 คน (ปรับได้ถึง 2,000) แต่ละคนมีท่าและจังหวะของตัวเอง ยกทั้งแถวแล้วทุ่มลง ซัดหอกน้ำที่พุ่งตรงให้หลบได้ บิน และเรียกร่างยักษ์ที่ทำท่าตาม
+
+![legion](showcase/legion.webp)
+
 ธีมหน้าจอเกม 12 แบบ เลือกต่อฉากได้ ดัดแปลงจาก Game Design Tokens ของ Imeamangryang (MIT)
 
 ![themes](showcase/themes.webp)

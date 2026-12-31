@@ -72,8 +72,17 @@ vec3 beast(vec3 v,vec3 n){ if(uBk.w<.5) return v; vec3 q=(v-uBc)/uBe; float s=q.
 layout(location=3) in uvec4 aJ; layout(location=4) in vec4 aW; uniform sampler2D uBones; uniform int uRow;
 mat4 bm(uint j){ int x=int(j)*4; return mat4(texelFetch(uBones,ivec2(x,uRow),0),texelFetch(uBones,ivec2(x+1,uRow),0),texelFetch(uBones,ivec2(x+2,uRow),0),texelFetch(uBones,ivec2(x+3,uRow),0)); }
 #endif
+#ifdef CROWD
+// กองทัพ: กระดูกอบไว้เป็นตาราง · iA = เฟรมท่าใหม่, เฟรมท่าเดิม, น้ำหนักท่าเดิม
+layout(location=3) in uvec4 aJ; layout(location=4) in vec4 aW; uniform sampler2D uBones; uniform int uNp;
+vec4 ct(int i){ return texelFetch(uBones,ivec2(i%1024,i/1024),0); }
+vec4 cr(ivec4 q){ vec4 r=ct(q.x)*aW.x; if(aW.y>0.) r+=ct(q.y)*aW.y; if(aW.z>0.) r+=ct(q.z)*aW.z; if(aW.w>0.) r+=ct(q.w)*aW.w; return r; }
+mat4 cm(int f){ ivec4 q=(ivec4(aJ)+f*uNp)*3; return transpose(mat4(cr(q),cr(q+1),cr(q+2),vec4(0.,0.,0.,dot(aW,vec4(1.))))); }
+#endif
 mat4 model(){
-#ifdef SKIN
+#ifdef CROWD
+  mat4 b=cm(int(iA.x+.5)); if(iA.z>.004) b=b*(1.-iA.z)+cm(int(iA.y+.5))*iA.z; return iM*b;
+#elif defined(SKIN)
   return iM*(bm(aJ.x)*aW.x+bm(aJ.y)*aW.y+bm(aJ.z)*aW.z+bm(aJ.w)*aW.w);
 #else
   return iM;
@@ -97,8 +106,9 @@ void fabric(inout vec3 N,inout vec3 c,inout float rough,vec3 P,vec3 L,vec3 K,vec
 }
 #endif
 `;
+const SK = (k) => (k === 2 ? '#define CROWD\n' : k ? '#define SKIN\n' : ''); // 0 ของแข็ง 1 ตัวละคร 2 กองทัพ
 export const model = (skin) => {
-  const D = skin ? '#define SKIN\n' : '';
+  const D = SK(skin);
   return [HEAD + D + VMODEL + `
 uniform float uSway,uLeaf; uniform vec2 uGrow; out vec3 vP,vN; out vec2 vUV; out vec4 vC,vT; out vec3 vB,vL;
 #if defined(SKIN)&&!defined(LITE)
@@ -138,6 +148,9 @@ void main(){
   if(uFab.x>.5) fabric(N,t.rgb,rough,vP,vL,vK,vUV);
 #endif
   if(sg>.5){ float k=sg*2.-1.; metal=mix(metal,.62,k); rough=mix(rough,.34,k); } if(uHas.z>.5){ vec4 q=texture(uMR,uv); rough*=q.g; metal*=q.b; } if(vB.x>=0.) metal=vB.x; if(vB.y>=0.) rough=vB.y;
+  if(vB.x>1.5){ // ร่างน้ำ (metal = 2): ขอบสว่าง ในลึกเข้ม ริ้วไหลขึ้น สะท้อนฟ้า
+    vec3 V=normalize(uCam.xyz-vP); vec2 q=vec2(vP.x+vP.z*.6,vP.y*.4-uCam.w*.9); vec3 a=texture(uNoise,q*.028).rgb,b=texture(uNoise,q*.013+a.xy*.04).rgb; vec3 n=normalize(N+(vec3(a.r,b.r,a.g)-.5)*.8); float ed=clamp(length(fwidth(N))*1.6,0.,1.); n=normalize(mix(n,V,ed*.7)); float f=pow(1.-max(dot(n,V),0.),3.),k=smoothstep(.5,.7,a.r*.6+b.r*.4),sh=shadow(vP,N);
+    vec3 c=mix(vec3(.004,.05,.065),vec3(.02,.24,.27),max(dot(n,uSunD.xyz),0.)*.7*sh+.3*max(n.y,0.)); c+=vec3(.08,.5,.54)*k*.45+skyCol(reflect(-V,n))*(.05+.55*f)+vec3(.12,.95,1.)*f*.5+uSunC.rgb*pow(max(dot(reflect(-V,n),uSunD.xyz),0.),24.)*.12*sh*(1.-ed); o=vec4(fog(c*(1.+vT.a),vP),1.); return; }
   if(uTile>0.){ float m=texture(uNoise,uv*.083).r*.6+texture(uNoise,uv*.29).g*.4; t.rgb*=mix(.74,1.16,m); rough=clamp(rough+(m-.5)*.22,.05,1.); }
 #ifndef LITE
   { vec3 a=dFdx(N),b=dFdy(N); rough=sqrt(sqrt(min(1.,pow(rough,4.)+min((dot(a,a)+dot(b,b))*.25,.12)))); }
@@ -155,7 +168,7 @@ void main(){
 #endif
   float ao=mix(.72,1.,smoothstep(-.1,.9,vL.y*2.+N.y)); o=vec4(fog(shade(vP,N,V,al,metal,clamp(rough,.06,1.),ao,em),vP),1.); }`];
 };
-export const depth = (skin) => [HEAD + (skin ? '#define SKIN\n' : '') + VMODEL + `
+export const depth = (skin) => [HEAD + SK(skin) + VMODEL + `
 uniform mat4 uLVP; out vec2 vUV; out float vD; out vec3 vW; void main(){ vec4 p=model()*vec4(beast(aP,aN),1.); vUV=aUV; vD=iB.z; vW=p.xyz; gl_Position=uLVP*p; }`,
 HEAD + `in vec2 vUV; in float vD; in vec3 vW; uniform sampler2D uMap,uNoise; uniform vec2 uCut; out vec4 o; void main(){ if(uCut.x>0.&&texture(uMap,vUV).a<uCut.x) discard; if(vD>0.&&vD<1.&&texture(uNoise,vW.xy*.6+vW.z*.4).b*.75+texture(uNoise,vW.zy*.3).a*.25<vD) discard; o=vec4(1.); }`];
 

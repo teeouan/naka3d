@@ -1,0 +1,19 @@
+/* ศึกพันนาย */
+#lg{position:fixed;inset:0;z-index:20;pointer-events:none;color:#fff;font-size:16px}
+#lg .stx{position:absolute;left:calc(14px + var(--sl));top:14px;width:44px;height:44px;display:grid;place-content:center;border:0;border-radius:8px;background:#141a24d9;color:#fff;pointer-events:auto;cursor:pointer}
+#lg .lv{position:absolute;left:calc(70px + var(--sl));top:16px;width:min(300px,34vw);display:grid;gap:6px}#lg .lv i{display:block;height:14px;border-radius:3px;background:#000a;overflow:hidden}#lg .lv .le{height:9px}#lg .lv s{display:block;height:100%;background:#d9543f}#lg .le s{background:#2fb9c4}
+#lg .lc{position:absolute;right:calc(14px + var(--sr));top:12px;display:grid;justify-items:end;padding:6px 14px;border-radius:8px;background:#141a24d9}#lg .lc b{font:700 30px/1.1 Chakra,sans-serif;font-variant-numeric:tabular-nums}#lg .lc small,#lg .lc span{font-size:14px}
+#lg .lx{position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:#fff;box-shadow:0 0 0 2px #0008}
+#lg .la{position:absolute;left:0;right:0;bottom:calc(18px + var(--sb));display:flex;justify-content:center;gap:8px}
+#lg .lb{position:relative;overflow:hidden;min-width:92px;min-height:58px;padding:6px 12px;border:0;border-radius:8px;background:#141a24d9;color:#fff;font:600 16px/1.3 inherit;font-family:inherit;pointer-events:auto;touch-action:none;display:grid;place-content:center;justify-items:center;gap:3px;cursor:pointer}
+#lg .lb i{position:absolute;left:0;right:0;bottom:0;background:#fff3}#lg .lb span,#lg .lb kbd{position:relative}#lg .lb kbd{font:500 13px/1 inherit;font-family:inherit;color:#c6cedb}#lg .lb.no{color:#b3bbc7}#lg .lb.dn{background:#1f7f88}
+#lg .lt{position:absolute;left:50%;bottom:calc(96px + var(--sb));transform:translateX(-50%);width:max-content;max-width:86vw;box-sizing:border-box;padding:8px 16px;border-radius:8px;background:#141a24d9;text-align:center;text-wrap:balance;opacity:0;transition:opacity .2s}#lg .lt.on:not(:empty){opacity:1}
+#lg .lr{position:absolute;inset:0;opacity:0;box-shadow:inset 0 0 110px #000}#lg .lr.on{animation:lgr .45s ease-out}@keyframes lgr{from{opacity:.75}to{opacity:0}}
+#lg .dx{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(400px,calc(100vw - 32px));box-sizing:border-box;padding:20px;border-radius:12px;background:#141a24f2;pointer-events:auto;text-align:center}#lg .dx h2{margin:0 0 8px;font:700 28px/1.25 Chakra,sans-serif}#lg .dx p{margin:0 0 16px}#lg .dx>div{display:grid;gap:8px}#lg .dx .bt{min-height:48px;justify-content:center}
+#lg.bx :is(.la,.lt,.lx,.pad){visibility:hidden}
+#lg .pad{position:absolute}
+body.touch #lg .la{display:block;left:auto;right:calc(12px + var(--sr));bottom:calc(14px + var(--sb));width:244px;height:244px}
+body.touch #lg .lb{position:absolute;min-width:0;min-height:0;width:68px;height:68px;padding:2px;border-radius:50%;font-size:13px;line-height:1.15;border:1px solid #fff6}
+body.touch #lg .lb.a{right:0;bottom:0;width:88px;height:88px;font-size:15px}body.touch #lg .lb.j{right:98px;bottom:0}body.touch #lg .lb.s1{right:92px;bottom:76px}body.touch #lg .lb.s2{right:14px;bottom:98px}body.touch #lg .lb.s3{right:64px;bottom:154px}body.touch #lg .lb.s4{right:136px;bottom:150px}
+body.touch #lg .lt{bottom:auto;top:92px}
+@media (max-width:640px){#lg .lc b{font-size:24px}#lg .lc small,#lg .lc span{font-size:13px}#lg .lc{padding:5px 10px}}
