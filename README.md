@@ -13,13 +13,17 @@ The interface and code comments are in Thai.
 
 ![legion](docs/showcase/legion.webp)
 
+ระบบกองทัพเดียวกันในเกมออนไลน์ บาดาล 42 ที่ทำด้วยเอนจินนี้ [เข้าเล่นฟรี](https://naka.hahaxgg.xyz/?scene=arpg&play) · [คลิปเต็ม](https://www.facebook.com/reel/2003425837287223/)
+
+![arpg-war](docs/showcase/arpg-war.webp)
+
 | ผจญภัย | คืนซอมบี้ |
 |---|---|
 | ![island](docs/showcase/island.webp) | ![zombie](docs/showcase/zombie.webp) |
 
-| ยิงปืน | สกิล 17 ท่า |
-|---|---|
-| ![fps](docs/showcase/fps.webp) | ![strike](docs/showcase/strike.webp) |
+ยิงปืน
+
+![fps](docs/showcase/fps.webp)
 
 ตัวละครปั้นด้วยโค้ดทั้งตัว
 
