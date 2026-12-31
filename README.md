@@ -9,6 +9,10 @@ The interface and code comments are in Thai.
 
 ## โชว์เคส
 
+ศึกพันนาย ทหาร 1,000 คนในฉากเดียว แต่ละคนมีท่าของตัวเอง ยกทั้งแถว ซัดหอกน้ำ แล้วบิน [ลองเล่น](https://naka3d.hahaxgg.xyz/play/?scene=legion)
+
+![legion](docs/showcase/legion.webp)
+
 | ผจญภัย | คืนซอมบี้ |
 |---|---|
 | ![island](docs/showcase/island.webp) | ![zombie](docs/showcase/zombie.webp) |
@@ -32,10 +36,6 @@ The interface and code comments are in Thai.
 | คิริ นินจาที่ปั้นด้วยโค้ด | ห้องจัดท่า |
 |---|---|
 | ![kiri](docs/showcase/kiri.webp) | ![studio](docs/showcase/studio.webp) |
-
-| ท่าเดินชุดใหม่ 8 แบบ | ท่ากระโดด 8 แบบ |
-|---|---|
-| ![walks](docs/showcase/walks.webp) | ![jumps](docs/showcase/jumps.webp) |
 
 **[ดูโชว์เคสทั้งหมด](docs/SHOWCASE.md)**
 
