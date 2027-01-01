@@ -1,0 +1,29 @@
+// ย่อท่าจาก Booca All Sports (CC BY 4.0) เป็นชุดเล็กของเรา: 22 ข้อ 30 เฟรม/วิ เก็บเฉพาะคีย์ที่จำเป็น
+//   node tools/sports.mjs <โฟลเดอร์ booca-all-sports> [องศาที่ยอมให้เพี้ยน]
+// ต้องมี app/a/{pakete,daten.json,en.json,muskel/muskel.glb} ของ commit e373472 · ชื่อกีฬาไทยอยู่ใน tools/sports-th.json
+import fs from 'fs'; import { qMul, qConj, qNorm, qRot, add } from '../src/engine/math.js'; import { slerp } from '../src/engine/rig.js'; import { BONES, packClip } from '../src/engine/sportclip.js';
+const D = process.argv[2], TOL = +(process.argv[3] || 1), OUT = 'web/assets/sport/', rd = (f) => fs.readFileSync(`${D}/app/a/${f}`), js = (f) => JSON.parse(rd(f));
+const glb = rd('muskel/muskel.glb'), N = JSON.parse(glb.subarray(20, 20 + glb.readUInt32LE(12))).nodes.slice(0, 66), par = new Array(66).fill(-1); N.forEach((n, i) => (n.children || []).forEach((c) => { par[c] = i; }));
+const at = Object.fromEntries(N.map((n, i) => [n.name.slice(2), i])), B = BONES.map((b) => at[b[0]]), up = BONES.map((b) => (b[1] < 0 ? -1 : B[b[1]])), T = N.map((n) => n.translation || [0, 0, 0]);
+// จุดพักของแต่ละข้อเทียบแม่ (ข้ามข้อช่วยบิด)
+export const rest = B.map((b, i) => { let t = T[b], p = par[b]; while (p !== up[i]) { t = add(T[p], t); p = par[p]; } return t.map((v) => Math.round(v * 1e4) / 1e4); });
+if (JSON.stringify(rest) !== JSON.stringify(BONES.map((b) => b[2]))) { console.log(JSON.stringify(BONES.map((b, i) => [b[0], b[1], rest[i]]))); throw new Error('โครงต้นทางไม่ตรงกับ BONES ใน sportclip.js'); }
+const hash = (s) => { let h = 0x811c9dc5, g = 0x1000193; for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); h = Math.imul(h ^ c, 16777619) >>> 0; g = Math.imul(g ^ c, 2246822519) >>> 0; } return h.toString(36) + g.toString(36); }, EN = js('en.json'), en = (s, sp = '') => EN[hash(sp + '|' + s)] ?? EN[hash(s)] ?? s;
+const idx = js('pakete/index.json'), packs = {}, data = js('daten.json'), TR = JSON.parse(fs.readFileSync('tools/sports-th.json', 'utf8')), TH = TR.sports || {}, TM = TR.moves || {}, TRO = TR.roles || {};
+const FI = ['Thumb', 'Index', 'Middle', 'Ring', 'Pinky'], ang = (q) => 2 * Math.acos(Math.min(1, Math.abs(q[3])));
+function read(key) {
+  const [g, a, n] = idx[key], f = (packs[g] ||= rd(`pakete/${g}.bin`)), b = new Uint8Array(f.subarray(a, a + n)).buffer, hl = new DataView(b).getUint32(0, true), h = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, hl))); let o = 4 + hl; const F = h.frei.length, fr = new Int16Array(b, o, h.n * F * 4); o += h.n * F * 8; const fe = new Int16Array(b, o, h.fest.length * 4); o += h.fest.length * 8; o += (4 - (o - 4 - hl) % 4) % 4; const ro = new Float32Array(b, o, h.n * 3);
+  const q = Array.from({ length: 66 }, () => [0, 0, 0, 1]); h.fest.forEach((j, i) => { q[j] = qNorm([...fe.subarray(i * 4, i * 4 + 4)]); }); const one = (i) => { h.frei.forEach((j, k) => { q[j] = qNorm([...fr.subarray((i * F + k) * 4, (i * F + k) * 4 + 4)]); }); return B.map((b2, k) => { let r = q[b2], p = par[b2]; while (p !== up[k]) { r = qMul(q[p], r); p = par[p]; } return r; }); };
+  const loop = !!h.kreis, dur = loop ? h.n / h.fps : (h.n - 1) / h.fps, M = Math.max(2, Math.round(dur * 30) + 1), S = (i) => (loop ? i % h.n : Math.min(h.n - 1, i)), fq = [], fp = []; const cyc = loop && Array.isArray(h.kreis) ? h.kreis : [0, 0, 0];
+  for (let m = 0; m < M; m++) { const x = Math.min(loop ? h.n : h.n - 1, m / (M - 1) * dur * h.fps), i = Math.floor(x + 1e-6), u = Math.max(0, x - i), A = one(S(i)), C = u > 1e-3 ? one(S(i + 1)) : A; fq.push(A.map((v, k) => (u > 1e-3 ? slerp(v, C[k], u) : v))); const P = (k) => [0, 1, 2].map((c) => ro[S(k) * 3 + c] + (loop && k >= h.n ? +cyc[c] || 0 : 0)), a0 = P(i), b0 = P(i + 1); fp.push(a0.map((v, c) => v + (b0[c] - v) * (u > 1e-3 ? u : 0))); }
+  one(S(Math.round((h.kontakt ?? dur / 2) * h.fps))); const grip = ['Left', 'Right'].flatMap((s) => [...FI.map((n2, f2) => Math.min(1, [1, 2, 3].reduce((v, k) => v + ang(q[at[`${s}Hand${n2}${k}`]]), 0) / (f2 ? 3.9 : 1.4))), 0]);
+  return { q: fq, p: fp, dur, grip, hit: h.kontakt ?? 0, loop, h };
+}
+if (process.argv[1].endsWith('sports.mjs')) {
+  const sports = new Map(), out = {}, files = {}; let n = 0, raw = 0;
+  const put = (x, key, name, role) => { const sp = x.sport, s = sports.get(sp) || sports.set(sp, { en: en(sp), th: TH[en(sp)] || '', m: [] }).get(sp), c = read(key), g = idx[key][0], b = packClip(c, TOL), l = (files[g] ||= { n: 0, l: [] }), gear = c.h.ding.some((d) => !/schuh|handschuh|matte|guertel|helm|shirt|hose|boden|stutzen|bandage|kappe|trikot|anzug/i.test(d.art)); s.m.push([key, name, (c.loop ? 1 : 0) | (gear ? 2 : 0) | (role ? 4 : 0) | (c.h.pferd ? 8 : 0), g, l.n, b.length, TRO[role] || role || 0, ...(TM[x.key] ? [TM[x.key].replace(/^[^:]{1,40}:\s*/, '')] : [])]); l.l.push(b); l.n += b.length; n++; raw += idx[key][2]; };
+  for (const x of data) { const name = en(x.bewegung, x.sport), R = (x.rollen || []).filter((r) => r.clip && idx[r.clip]); if (!idx[x.key]) continue; put(x, x.key, name, R.length > 1 ? en(R.find((r) => r.clip === x.key)?.name || '', x.sport) || 'A' : ''); for (const r of R) if (r.clip !== x.key) put(x, r.clip, name, en(r.name, x.sport) || 'B'); }
+  fs.rmSync(OUT, { recursive: true, force: true }); fs.mkdirSync(OUT, { recursive: true }); const gs = Object.keys(files), L = [...sports.values()]; for (const g of gs) fs.writeFileSync(OUT + g + '.bin', Buffer.concat(files[g].l)); for (const s of L) for (const m of s.m) m[3] = gs.indexOf(m[3]);
+  const J = JSON.stringify({ by: 'Booca All Sports, booca.org, CC BY 4.0', files: gs, sports: L }); fs.writeFileSync(OUT + 'index.json', J); const sum = gs.reduce((v, g) => v + files[g].n, 0); console.log({ sports: L.length, clips: n, files: gs.length, MB: (sum / 1e6).toFixed(2), from: (raw / 1e6).toFixed(1), index: J.length, noThai: L.filter((s) => !s.th).length });
+}
+export { read };

@@ -29,6 +29,10 @@ The interface and code comments are in Thai.
 
 ![beasts](docs/showcase/beasts.webp)
 
+ท่ากีฬา 2,145 คลิปจาก 414 กีฬา ใส่ให้ตัวละครคนตัวไหนก็ได้ ค้นชื่อไทยหรืออังกฤษใน editor ท่าจาก [Booca All Sports](https://booca.org) (CC BY 4.0) [ลองเล่น](https://naka3d.hahaxgg.xyz/play/?scene=sport)
+
+![sport](docs/showcase/sport.webp)
+
 ตัวละครปั้นด้วยโค้ดทั้งตัว
 
 ![nara](docs/showcase/nara.webp)
@@ -136,6 +140,7 @@ node qa/shot.mjs 1280 720 "fresh&strict&lock&tiny&q=low" qa/ui.js        # edito
 
 โค้ดเป็น [MIT](LICENSE) ยกเว้น `src/craft/hex.js` `gen.js` `sim.js` ที่ดัดแปลงจากซอร์สโค้ด [BitCraft](https://github.com/clockworklabs/BitCraftPublic) ของ Clockwork Laboratories อยู่ใต้ Apache License 2.0 (ไม่ได้ใช้ภาพ โมเดล หรือข้อมูลเกมของเขา และไม่เกี่ยวข้องกับ Clockwork Labs)
 ส่วนโมเดล เสียง ภาพ และฟอนต์มีสัญญาของแต่ละชิ้นใน [ASSETS.md](ASSETS.md)
+Motions and muscle data: Booca All Sports, booca.org, CC BY 4.0 (ใช้เฉพาะท่า ย่อและย้ายโครงแล้ว)
 บางชิ้นเป็น CC BY ต้องคงเครดิตไว้ โค้ดที่ดัดแปลงจากโครงการอื่นอยู่ใน [web/licenses.txt](web/licenses.txt)
 แนวคิดอสูรจากสูตรมาจาก [bloodrig](https://github.com/Eliasdevai/bloodrig) ของ Elias ซึ่งเป็น AGPL-3.0 โค้ดและสูตรในโครงการนี้เขียนขึ้นเอง ไม่ได้นำซอร์สหรือไฟล์ของเขามาใช้
 เสียงอสูรสร้างด้วย AI (ChatGPT Sound) จากคำสั่งที่เขียนเอง ไม่ใช่เสียงอัดจริง ส่วนหลอดเลือดศัตรูออกแบบโดยดูหน้าจอใน [OpenGame Game UI Database](https://github.com/opengamehq/game-ui-database) เป็นแบบอ้างอิง ไม่ได้นำภาพของเขามาใช้

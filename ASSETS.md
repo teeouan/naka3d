@@ -22,6 +22,17 @@ Licence texts for adapted code are in `web/licenses.txt`. Do not remove either f
 | `mali-*.woff2` | The Mali Project Authors | SIL OFL 1.1 (`web/assets/OFL-mali.txt`) |
 | `kanit-*.woff2` | The Kanit Project Authors | SIL OFL 1.1 (`web/assets/OFL-kanit.txt`) |
 
+## `sport/*`: Booca All Sports, CC BY 4.0
+
+Motions: Booca All Sports, booca.org, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
+
+- Source: https://github.com/marcohildebrandmh-ops/booca-all-sports at commit `e373472`, copyright 2026 Booca, Inc.
+- Changed by us: reduced to 22 joints and 30 frames per second, keys thinned to 1 degree, finger poses reduced to one grip per hand, Thai names added (`tools/sports.mjs`, `tools/sports-th.json`). Motions are retargeted to our skeletons when used.
+- Parts of about 170 motions come from mocap.cs.cmu.edu, created with funding from NSF EIA-0196217, BVH version by B. Hahne. Free for research and commercial projects. Do not sell the recordings themselves as data.
+- Cycling motions: "Dataset of Motion Capture of Cyclists", Kyriakou, Chrysanthou, Kyriakou 2024 (https://zenodo.org/records/10668611), CC BY 4.0, changed.
+- Running and Nordic walking: mean steps from Fukuchi et al. 2017 and 2018 (figshare 4543435 and 5722711), CC BY 4.0, changed.
+- Not included: the Booca figure, muscles, equipment, app code, logo and film. The name "Booca" is only used to name the source.
+
 ## `town.glb`: Polyfork, CC BY 4.0
 
 Merged, recentred and quantised from these models:

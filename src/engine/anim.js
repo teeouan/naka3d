@@ -63,7 +63,7 @@ export class Animator {
     this.solve();
   }
   solve() {
-    if (this.stow) for (const i of (this.slots ||= ['handslot.l', 'handslot.r'].map((k) => this.model.skin.names.get(k)).filter((x) => x != null))) this.s.fill(0, i * 3, i * 3 + 3); // เก็บอาวุธ (ตอนขี่สัตว์)
+    if (this.stow || this.cur?.c.src.bare) for (const i of (this.slots ||= ['handslot.l', 'handslot.r'].map((k) => this.model.skin.names.get(k)).filter((x) => x != null))) this.s.fill(0, i * 3, i * 3 + 3); // เก็บอาวุธ (ตอนขี่สัตว์ และท่ามือเปล่าจากคลังกีฬา)
     const C = CORE.on; if (C && !(this.aim && this.aim.w > 0.01)) return C.solve(C.skin(this.model.skin), this);
     const J = this.model.skin.joints, L = this.local, W = this.world;
     for (let i = 0; i < this.n; i++) {
