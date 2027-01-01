@@ -25,6 +25,10 @@ The interface and code comments are in Thai.
 
 ![fps](docs/showcase/fps.webp)
 
+อสูรจากสูตร JSON ไม่มีไฟล์โมเดล ปรับสัดส่วนแล้วท่าเดินคำนวณใหม่ให้เอง [ลองเล่น](https://naka3d.hahaxgg.xyz/play/?scene=wild)
+
+![beasts](docs/showcase/beasts.webp)
+
 ตัวละครปั้นด้วยโค้ดทั้งตัว
 
 ![nara](docs/showcase/nara.webp)
@@ -80,6 +84,7 @@ npm start        # http://127.0.0.1:8964
 | `strike` | ลานลองสกิล 17 ท่า แตะพื้นเพื่อปล่อย |
 | `duel` | ดวลแรงโน้มถ่วง คนหนึ่งยกหินขว้าง อีกคนรับแรงแล้วคืน เล่นกับบอทหรือดูบอทสู้กัน |
 | `legion` | ศึกพันนาย คุมพลังน้ำสู้ทหารทีละพัน ยกทั้งแถว ซัดหอก บิน และเรียกร่างยักษ์ |
+| `wild` | ทุ่งอสูร สัตว์ 8 แบบที่สร้างจากสูตรตอนเปิดฉาก สู้กับมันหรือกด G เล่นเป็นมันก็ได้ |
 | `blank` | ฉากว่าง |
 
 ## มีอะไรบ้าง
@@ -98,6 +103,7 @@ npm start        # http://127.0.0.1:8964
 - **พรรณไม้เมืองร้อน:** 15 พันธุ์ เช่น มะพร้าว กล้วย ไทร หางนกยูง ทองกวาว บัวหลวง ต้นละสามระยะ โหลดเมื่อใช้ อบเพิ่มจากสูตรของ TreeGen ได้ด้วย `tools/flora.mjs`
 - **ปั้นตัวละครด้วยโค้ด:** `node tools/sculpt/nara.mjs` `kiri.mjs` (นินจา) หรือ `ro/jobs.mjs all` (นักดาบ นักเวท นักธนู นักบวช โจร) หรือ `ro/folk.mjs all` (นักสู้ชายและชาวเมืองสิบคน) สร้างตัวละครพร้อมกระดูกเป็น `.glb` จากสมการล้วน (`tools/sculpt/kit.mjs`) แล้วใช้ท่าจากคลังได้ทันที
 - **ผ้า ผม และสีหน้า:** ตั้งชื่อกระดูกตามแบบใน `src/engine/alive.js` แล้วกระโปรง ผ้าคลุม ผม จะแกว่งและชนขาเอง นั่งแล้วผ้าหน้าพาดบนต้นขา ตากะพริบ ปากขยับ สายธนูตามมือ
+- **อสูรจากสูตร:** เขียนลำตัว ขา หัว หาง ปีก เป็น JSON สั้น ๆ แล้วได้โมเดล กระดูก น้ำหนัก และท่า 9 ท่าในเครื่องผู้เล่น ไม่มีไฟล์โมเดล ปรับสัดส่วน สี ผิว และท่าโจมตีได้ใน editor หรือคัดลอกคู่มือให้ AI เขียนสูตรมาวาง (`src/engine/beast.js`, `src/game/beasts.js`)
 - **เปลี่ยนสีชุด:** ตัวละครที่ปั้นด้วยโค้ดเปลี่ยนสีผิว ผม ชุด โลหะ หนัง และตาได้ใน editor หรือเลือกชุดสีสำเร็จรูปตอนเล่น (กด G) โดยใช้โมเดลไฟล์เดิม (`src/engine/dye.js`)
 - **มือถือ:** ปรับความคมของภาพตามแรงเครื่องเอง ลื่นพอก็คมขึ้น เริ่มช้าก็ถอย (`src/engine/pace.js`)
 - **ดินปั้น:** ปั้นโมเดลจากทรงง่าย ๆ ด้วยโค้ด (`clay.js`), กองของที่ล้มทับกันได้ (`pile.js`), แตะเลือกของชิ้นเล็กบนจอสัมผัส (`pick.js`)
@@ -131,5 +137,6 @@ node qa/shot.mjs 1280 720 "fresh&strict&lock&tiny&q=low" qa/ui.js        # edito
 โค้ดเป็น [MIT](LICENSE) ยกเว้น `src/craft/hex.js` `gen.js` `sim.js` ที่ดัดแปลงจากซอร์สโค้ด [BitCraft](https://github.com/clockworklabs/BitCraftPublic) ของ Clockwork Laboratories อยู่ใต้ Apache License 2.0 (ไม่ได้ใช้ภาพ โมเดล หรือข้อมูลเกมของเขา และไม่เกี่ยวข้องกับ Clockwork Labs)
 ส่วนโมเดล เสียง ภาพ และฟอนต์มีสัญญาของแต่ละชิ้นใน [ASSETS.md](ASSETS.md)
 บางชิ้นเป็น CC BY ต้องคงเครดิตไว้ โค้ดที่ดัดแปลงจากโครงการอื่นอยู่ใน [web/licenses.txt](web/licenses.txt)
+แนวคิดอสูรจากสูตรมาจาก [bloodrig](https://github.com/Eliasdevai/bloodrig) ของ Elias ซึ่งเป็น AGPL-3.0 โค้ดและสูตรในโครงการนี้เขียนขึ้นเอง ไม่ได้นำซอร์สหรือไฟล์ของเขามาใช้
 ธีมหน้าจอและเสียงปุ่มดัดแปลงจาก [Game Design Tokens](https://github.com/Imeamangryang/GameDesignTokens) ของ Imeamangryang (MIT)
 เอฟเฟกต์สกิลดัดแปลงจาก [Nightglass Afterstrike](https://github.com/kevintngo/nightglass-afterstrike) และ [VFX Forge](https://github.com/kevintngo/vfx-forge) ของ Kevin Ngo (MIT)

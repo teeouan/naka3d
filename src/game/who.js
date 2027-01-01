@@ -2,7 +2,7 @@
 import { h, icon } from '../editor/dom.js';
 import { SCHEMES, isSculpt } from './cast.js';
 /** หมวดในแผง: ตัวที่ปั้นด้วยโค้ดขึ้นก่อน ที่เหลืออยู่หมวดสุดท้าย */
-export const GROUPS = [['ผู้ชาย', ['kla', 'akki', 'phupha', 'tarn', 'ngao', 'singh', 'yod', 'kiri']], ['ผู้หญิง', ['rin', 'vela', 'muk', 'nara']], ['ชาวเมือง', ['nuan', 'thian', 'mung', 'yaibua', 'tonhom']]];
+export const GROUPS = [['ผู้ชาย', ['kla', 'akki', 'phupha', 'tarn', 'ngao', 'singh', 'yod', 'kiri']], ['ผู้หญิง', ['rin', 'vela', 'muk', 'nara']], ['ชาวเมือง', ['nuan', 'thian', 'mung', 'yaibua', 'tonhom']], ['อสูร', ['z_drake', 'z_boulder', 'z_raptor', 'z_clock', 'z_sting', 'z_crab', 'z_moth', 'z_jelly']]];
 const RANK = new Map(GROUPS.flatMap(([, l], g) => l.map((k, i) => ['p_' + k, g * 100 + i])));
 /** ตัวละครทุกแบบที่เล่นได้ เรียงตามคลัง */
 export const roster = (W) => [...W.sets.values()].filter((d) => d.items?.length === 1 && d.items[0].char).map((d, i) => [d, RANK.get(d.key) ?? 1000 + i]).sort((a, b) => a[1] - b[1]).map((x) => x[0]);

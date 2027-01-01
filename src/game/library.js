@@ -17,7 +17,7 @@ import { Alive, isAlive } from '../engine/alive.js';
 import { strands } from '../engine/strand.js';
 import { Cast, PRESETS, MONS, ANIME, SCULPT, cleanChar, playerBase, boneBase } from './cast.js';
 
-export const GROUPS = { game: 'ตัวเกม', cast: 'ตัวละคร', mech: 'กลไก', build: 'อาคาร', wall: 'กำแพง พื้น', prop: 'ของใช้', nature: 'ธรรมชาติ', town: 'ท่าเรือ', arena: 'สนามยิง', shape: 'รูปทรง', mine: 'ของฉัน' };
+export const GROUPS = { game: 'ตัวเกม', cast: 'ตัวละคร', beast: 'อสูร', mech: 'กลไก', build: 'อาคาร', wall: 'กำแพง พื้น', prop: 'ของใช้', nature: 'ธรรมชาติ', town: 'ท่าเรือ', arena: 'สนามยิง', shape: 'รูปทรง', mine: 'ของฉัน' };
 /** ลายผิวของตัวละครปั้น ตามชื่อวัสดุ (เลขเดียวกับ uFab ใน shaders.js) */
 const FAB = { ผ้า: 1, หมวก: 1, โลหะ: 2, ทอง: 2, หนัง: 3, ฝักดาบ: 3, ผม: 4, ไม้: 5, ใบมีด: 6, ใบหอก: 6, ใบดาบ: 6 };
 const WARM = { c: '#ff9a3c', i: 14, r: 9 };
@@ -73,7 +73,7 @@ export async function loadLibrary(W, R, fetchBuf, onStep) {
   for (const [k, [label, th, items]] of Object.entries(SETS)) { const d = W.defs.get(th), it = items.find((x) => x.k === th); W.sets.set(k, { ...d, key: k, label, group: 'mech', tint: it?.color || (th === 'gem' ? '#ffd34a' : d.tint), items }); } onStep?.(1); return { cast, guns, tennis, craft, foes };
 }
 /** ตัวละครหนึ่งแบบในคลัง (สำเร็จรูปหรือที่ผู้ใช้บันทึกไว้) */
-export function addCast(W, key, { label, role, char, hp = 3, s = 1, acts }, group = 'cast') { const c = cleanChar(char), d = W.defs.get('char'), model = W.cast.model(c); model.keep = true; W.sets.set(key, { ...d, key, label, group, model, idle: MONS[c.mon]?.[2] || (SCULPT[c.mon] ? W.lib.clip(model, SCULPT[c.mon][1]) : 'Idle'), tint: null, acts, items: [{ k: 'char', p: [0, 0, 0], s: [s, s, s], name: label, role, hp, char: c }] }); }
+export function addCast(W, key, { label, role, char, hp = 3, s = 1, acts }, group = 'cast') { const c = cleanChar(char), d = W.defs.get('char'); if (c.rec) { let m; W.sets.set(key, Object.defineProperty({ ...d, key, label, group: group === 'cast' ? 'beast' : group, idle: 'Idle', tint: null, acts, items: [{ k: 'char', p: [0, 0, 0], s: [s, s, s], name: label, role, hp, char: c }] }, 'model', { enumerable: true, get: () => { if (!m) { m = W.cast.model(c); m.keep = true; } return m; } })); return; } const model = W.cast.model(c); model.keep = true; W.sets.set(key, { ...d, key, label, group, model, idle: MONS[c.mon]?.[2] || (SCULPT[c.mon] ? W.lib.clip(model, SCULPT[c.mon][1]) : 'Idle'), tint: null, acts, items: [{ k: 'char', p: [0, 0, 0], s: [s, s, s], name: label, role, hp, char: c }] }); }
 /** ask(จำนวนสามเหลี่ยม) → เป้าที่จะลดเหลือ หรือ 0 = ไม่ลด · ส่งเป็นตัวเลขได้เมื่อโหลดซ้ำ */
 export async function importGLB(W, R, name, buf, key, ask = 0) {
   const m = buildModels(parseGLB(buf), {}); if (!m) throw new Error('ไม่พบโมเดลในไฟล์นี้'); const cut = typeof ask === 'function' ? await ask(trisOf(m)) : ask; if (cut) await slim(m, cut); if (m.geo.idx.length > 3e6) throw new Error('โมเดลละเอียดเกินไป (เกิน 1 ล้านสามเหลี่ยม)'); if (m.skin && m.skin.pal.length > 128) throw new Error('โมเดลมีกระดูกเกิน 128 ชิ้น');
