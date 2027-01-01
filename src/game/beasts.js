@@ -59,6 +59,7 @@ legs ขาสูงสุด 5 คู่ เขียนข้าง x มา�
 wings { p: [[โคน], [ศอก], [ปลาย]], chord: ความกว้างปีก, cut: รอยเว้า 0 ถึง 0.8 }
 fly: 1 บินตลอด, wide: ตัวกว้างกี่เท่า 0.6 ถึง 2 (เฉพาะขาเรียว), hop: 1 กระโดดแบบก้อนเจล
 strike ท่าโจมตี 1 ถึง 2 แบบ: bite slam sting ram swipe
+voice เสียงร้อง (ไม่ใส่ระบบเลือกให้): drake clock sting boulder raptor moth crab jelly
 bits ของประดับ: { s: "ball" | "box" | "ring" | "horn", on: ชื่อกระดูก, c: ช่องสี 0 ถึง 4, m: ผิว (ใช้ glow ได้), mir: 1 ทำสองข้าง, n: จำนวนซ้ำ, st: [ระยะต่อชิ้น] }
   ball box ring ใช้ at: [x, y, z], r: [3 เลข], rot: [องศา 3 แกน] ส่วน horn ใช้ p: [[x, y, z], ...], r: [รัศมีแต่ละจุด]
 กระดูก: body rump chest head jaw neck0 neck1 tail0 tail1 wing0 wing1 pod0_0 pod0_1 pod0_2 (ขาคู่แรก สะโพก แข้ง เท้า)

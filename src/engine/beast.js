@@ -2,6 +2,7 @@
 // แนวคิด "สูตรเดียวได้ตัวพร้อมท่า" มาจาก bloodrig (Eliasdevai) โค้ดในไฟล์นี้เขียนใหม่ทั้งหมด ไม่ได้ใช้ซอร์สของเขา
 // หน่วยเมตร หันหน้าไป +z · body/neck/tail = [[สูง, หน้า-หลัง, รัศมี], ...] · ขาเขียนข้าง +x ข้างเดียว อีกข้างสร้างให้
 import { sph, ell, cap, box, skin } from './clay.js';
+import { VOICES } from './bank.js';
 import { boundsOf } from './gltf.js';
 import { ik2 } from './rig.js';
 import { add, sub, mul, mad, dot, cross, len, norm, lerp, clamp, smooth, qMul, qConj, qRot, qAxis, qEuler, hex3 } from './math.js';
@@ -9,6 +10,10 @@ import { add, sub, mul, mad, dot, cross, len, norm, lerp, clamp, smooth, qMul, q
 const ID = [0, 0, 0, 1], TAU = Math.PI * 2, SIDES = [['L', 1], ['R', -1]], mix = (a, b, t) => a.map((v, i) => lerp(v, b[i], t));
 /** ชนิดผิว: [โลหะ, ความหยาบ, ลายผิวใน shaders.js] */
 export const HIDES = { hide: [0, 0.72, 3], fur: [0, 0.92, 1], scale: [0.05, 0.5, 3], stone: [0, 0.94, 3], metal: [0.85, 0.36, 2], shell: [0.1, 0.34, 0], bone: [0, 0.6, 0], wood: [0, 0.85, 5], slime: [0, 0.14, 0], glow: [0, 0.5, 0], wing: [0, 0.7, 0] };
+/** เสียงของสูตร: เลือกเองด้วย voice หรือเดาจากรูปร่าง */
+export const voiceOf = (r) => r.voice || (r.hide === 'metal' ? 'clock' : r.hide === 'stone' ? 'boulder' : r.hide === 'slime' || r.hop ? 'jelly' : r.fly ? 'moth' : r.hide === 'shell' ? (r.tail ? 'sting' : 'crab') : r.wings ? 'drake' : 'raptor');
+/** ตัวใหญ่เสียงทุ้ม ตัวเล็กเสียงแหลม s = ขนาดในฉาก */
+export const pitchOf = (r, s = 1) => clamp((s * ((r.k?.[0] ?? 1) + (r.k?.[1] ?? 1)) / 2) ** -0.4, 0.68, 1.45);
 export const STRIKES = ['bite', 'slam', 'sting', 'ram', 'swipe'];
 
 // ---------- รูปทรง ----------
@@ -46,7 +51,7 @@ const HEX = /^#[0-9a-f]{6}$/i, num = (v, a, b, d) => (typeof v === 'number' && N
 /** ตรวจสูตรที่คนหรือ AI เขียน คืน { rec, err } · err บอกเป็นคำว่าผิดตรงไหน */
 export function cleanBeast(o) {
   const err = [], bad = (m) => { err.push(m); return null; }; if (!o || typeof o !== 'object' || Array.isArray(o)) return { rec: null, err: ['สูตรต้องเป็นออบเจกต์'] };
-  for (const k of Object.keys(o)) if (!['name', 'pal', 'hide', 'body', 'neck', 'head', 'legs', 'tail', 'wings', 'bits', 'strike', 'fly', 'hop', 'mark', 'wide', 'k'].includes(k)) bad(`ไม่รู้จัก "${k}"`);
+  for (const k of Object.keys(o)) if (!['name', 'pal', 'hide', 'body', 'neck', 'head', 'legs', 'tail', 'wings', 'bits', 'strike', 'fly', 'hop', 'mark', 'wide', 'k', 'voice'].includes(k)) bad(`ไม่รู้จัก "${k}"`);
   const line = (l, w, t, lo, hi) => { if (!Array.isArray(l) || l.length < lo || l.length > hi || l.some((p) => !Array.isArray(p) || p.length !== w || p.some((v) => typeof v !== 'number' || !Number.isFinite(v)))) { bad(`${t} ต้องเป็นจุด ${lo}–${hi} จุด จุดละ ${w} เลข`); return null; } return l.map((p) => p.map((v) => clamp(v, -6, 6))); };
   const rl = (l) => l && l.map(([y, z, r]) => [y, z, clamp(r, 0.01, 2)]), v3 = (v, t, d) => { if (v === undefined) return d; if (!Array.isArray(v) || v.length !== 3 || v.some((x) => typeof x !== 'number' || !Number.isFinite(x))) { bad(t + ' ต้องเป็นเลข 3 ตัว'); return d; } return v.map((x) => clamp(x, -6, 6)); };
   const hide = (v, t, d) => (v === undefined ? d : Object.hasOwn(HIDES, v) ? v : (bad(`${t} "${v}" ไม่มี เลือกจาก ${Object.keys(HIDES).join(' ')}`), d)), r = { name: String(o.name || 'สัตว์').slice(0, 40), hide: hide(o.hide, 'hide', 'hide') };
@@ -58,6 +63,7 @@ export function cleanBeast(o) {
   r.bits = (Array.isArray(o.bits) ? o.bits : []).slice(0, 80).map((b, i) => { const t = `bits ${i + 1}`, s = b?.s; if (!BITS.includes(s)) return bad(`${t} s "${s}" ไม่มี เลือกจาก ${BITS.join(' ')}`); const q = { s, on: String(b.on || 'body'), c: Math.round(num(b.c, 0, 4, 2)), m: hide(b.m, t + ' m', 'bone'), mir: b.mir ? 1 : 0 }; if (s === 'horn') { q.p = line(b.p, 3, t + ' p', 2, 6); if (!q.p) return null; q.r = Array.isArray(b.r) && b.r.length === q.p.length ? b.r.map((v) => num(v, 0.002, 1, 0.02)) : q.p.map((_, k) => lerp(0.05, 0.005, k / (q.p.length - 1))); } else { q.at = v3(b.at, t + ' at', [0, 1, 0]); q.r = v3(b.r, t + ' r', [0.1, 0.1, 0.1]).map((v) => Math.max(0.005, Math.abs(v))); q.rot = v3(b.rot ? b.rot.map?.((v) => v / 60) : undefined, t + ' rot', [0, 0, 0]).map((v) => Math.round(v * 6000) / 100); } q.n = Math.round(num(b.n, 1, 12, 1)); q.st = v3(b.st, t + ' st', [0, 0, 0]); return q; }).filter(Boolean);
   r.strike = (Array.isArray(o.strike) ? o.strike : [o.strike || 'bite']).slice(0, 2).map((s) => (STRIKES.includes(s) ? s : (bad(`strike "${s}" ไม่มี เลือกจาก ${STRIKES.join(' ')}`), 'bite'))); if (!r.strike.length) r.strike = ['bite'];
   if (o.fly) r.fly = num(+o.fly, 0, 1, 1); if (o.wide !== undefined) r.wide = num(o.wide, 0.6, 2, 1); if (o.hop) r.hop = 1; if (o.mark) { if (['stripe', 'spot', 'crack'].includes(o.mark)) r.mark = o.mark; else bad('mark เลือกจาก stripe spot crack'); }
+  if (o.voice) { if (VOICES.includes(o.voice)) r.voice = o.voice; else bad('voice เลือกจาก ' + VOICES.join(' ')); }
   r.k = [0, 1, 2, 3].map((i) => num(o.k?.[i], 0.6, 1.6, 1)); if (!r.legs.length && !r.fly && !r.hop && r.body) r.hop = 1; return { rec: r.body ? r : null, err };
 }
 /** ค่าปรับทรง: [ตัวหนา, ขายาว, หัวใหญ่, หางยาว] คูณลงในสูตร ท่าเดินคำนวณใหม่ตามขาจริง */

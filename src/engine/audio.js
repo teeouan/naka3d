@@ -1,5 +1,5 @@
 // เสียง: ไฟล์อัดจริงจาก bank.js ก่อน ที่ยังไม่มีไฟล์ (เวท ดนตรี สัญญาณ) สังเคราะห์สด
-import { BANK, WIND, LOOP } from './bank.js';
+import { BANK, WIND, LOOP, VOICES, CRY } from './bank.js';
 export class Sound {
   constructor() { this.vol = 0.8; this.count = {}; }
   start() {
@@ -20,6 +20,10 @@ export class Sound {
   }
   /** เล่นไฟล์จริงถ้าโหลดแล้ว สลับไฟล์ไม่ให้ซ้ำติดกัน */
   real(n, v) { const b = BANK[n]; if (!b) return false; this.decode(); const l = b[0].filter((k) => this.buf[k]); if (!l.length) return false; const w = (this.was ||= {}), o = l.length > 1 ? l.filter((k) => k !== w[n]) : l, k = (w[n] = o[Math.floor(Math.random() * o.length)]); this.shot(k, v * b[1] * (0.9 + Math.random() * 0.2)); return true; }
+  /** โหลดเสียงอสูรชนิดนี้ครั้งเดียว load ตั้งจากหน้าเว็บ: ชื่อไฟล์ → Promise<ArrayBuffer> */
+  need(v) { if (!this.load || !VOICES.includes(v) || (this.had ||= new Set()).has(v)) return; this.had.add(v); for (const k in CRY) { const f = `${v}_${k}`; this.load(f).then((b) => this.bank({ [f]: b })).catch(() => { }); } }
+  /** เสียงร้องของอสูร rate ต่ำ = ตัวใหญ่เสียงทุ้ม · ไฟล์ยังไม่มาใช้เสียงสังเคราะห์แทน · เสียงเดียวกันไม่ซ้อนถี่ */
+  cry(v, k, vol = 1, rate = 1) { this.need(v); const f = `${v}_${k}`, now = this.c?.currentTime ?? 0, T = (this.cryT ||= {}); if (this.c && now < (T[f] ?? -1)) return; T[f] = now + 0.18; if (this.c) this.decode(); if (this.buf?.[f]) this.shot(f, vol * CRY[k], 0, 0, rate); else { this.count[f] = (this.count[f] || 0) + 1; this.fx(k === 'bite' ? 'swing' : k === 'die' ? 'thud' : 'groan', vol); } }
   /** เสียงพากย์ทีละประโยค ประโยคใหม่ตัดประโยคเก่า ดนตรีเบาลงระหว่างพูด */
   async speak(key) {
     this.hush(); const c = this.c, id = (this.sid = (this.sid || 0) + 1); this.count[key] = (this.count[key] || 0) + 1; if (!c || c.state !== 'running') return; try { const V = (this.vbuf ||= new Map()); if (!V.has(key)) V.set(key, fetch(`assets/voice/${key}.mp3`).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(r.status)))).then((b) => c.decodeAudioData(b))); const b = await V.get(key); if (id !== this.sid) return;

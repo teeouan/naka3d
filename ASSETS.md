@@ -66,6 +66,7 @@ No image, model or sound files. Shapes, shaders and sounds are generated from co
 | `reload` `relout` `relin` `relrack` `mag` | Gun reload sounds by SpringySpringo, edited. https://opengameart.org/content/gun-reload-sounds | CC0 |
 | `boot0` `boot1` `boot2` `land` | Footsteps by GboxMikeFozzy, edited. https://opengameart.org/content/footsteps-0 | CC0 |
 | `case` | Synthesised for this project | MIT |
+| `beast/*` (24 files) | AI-generated for this project with ChatGPT Sound from our own text prompts, then trimmed and levelled. Not recordings. OpenAI's terms assign the output to the user; similar output may exist elsewhere | MIT |
 | all others | 400 Sounds Pack by Chequered Ink, trimmed. https://ci.itch.io/400-sounds-pack | CC0 |
 
 ## Not included: OpenGame Game Character Database
