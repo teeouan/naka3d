@@ -18,9 +18,9 @@ export function field(l) {
   const k = l.k ?? 0.05, w = l.w ?? 0.007, { add, cut, and } = l;
   return (p) => { let d = 1e9; for (const o of add) d = smin(d, o.f(p), k); if (cut) for (const o of cut) d = -smin(-d, o.f(p), 0.02); if (and) for (const o of and) d = Math.max(d, o.f(p)); return w ? d + w * (Math.sin(p[0] * 9.1 + p[1] * 4.3) + Math.sin(p[1] * 8.3 + p[2] * 5.7) + Math.sin(p[2] * 9.7 - p[0] * 3.9)) * 0.6 : d; };
 }
-/** หุ้มผิวก้อนเดียว คืน { pos, nrm, idx } */
+/** หุ้มผิวก้อนเดียว คืน { pos, nrm, idx } · pad = ขอบเผื่อของตาข่าย ต้องมากขึ้นเมื่อ k ใหญ่ เพราะรอยหลอมพองเลยกรอบของชิ้นส่วน */
 export function skin(l) {
-  const f = field(l), pad = 0.035, lo = [0, 1, 2].map((i) => Math.min(...l.add.map((o) => o.a[i])) - pad), hi = [0, 1, 2].map((i) => Math.max(...l.add.map((o) => o.b[i])) + pad);
+  const f = field(l), pad = l.pad ?? 0.035, lo = [0, 1, 2].map((i) => Math.min(...l.add.map((o) => o.a[i])) - pad), hi = [0, 1, 2].map((i) => Math.max(...l.add.map((o) => o.b[i])) + pad);
   if (l.and) for (let i = 0; i < 3; i++) { lo[i] = Math.max(lo[i], Math.max(...l.and.map((o) => o.a[i])) - pad); hi[i] = Math.min(hi[i], Math.min(...l.and.map((o) => o.b[i])) + pad); }
   const s = Math.max(hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]) / (l.n || 15), N = [0, 1, 2].map((i) => Math.max(3, Math.ceil((hi[i] - lo[i]) / s) + 2)), [X, Y, Z] = N, g = new Float32Array(X * Y * Z), at = (x, y, z) => x + X * (y + Y * z);
   for (let i = 0; i < 3; i++) lo[i] -= (N[i] - 1) * s / 2 - (hi[i] - lo[i]) / 2;
