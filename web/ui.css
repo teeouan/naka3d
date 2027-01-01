@@ -14,6 +14,7 @@ body.ui :is(#hud .wi,#hud .dlb,#fh .dl .bx,#fh .sb,#hd .bx,#ra .bx,#tn .bx,#cf .
 /* ห้ามเริ่มจากโปร่งใส: เครื่องกระตุกตอนเปิด หน้าต่างจะล่องหนค้าง */
 @keyframes uin{from{scale:.94}}
 body.ui :is(#hud .wi,#cf .cbx){padding:8px}
+body.ui #hud :is(.qs,.bgb,.gn div){background:var(--u-hb);border-color:var(--u-bd);color:var(--u-tx)}body.ui #hud .qs b{color:#fff}body.ui #hud .bgs button{background:color-mix(in srgb,var(--u-tx) 14%,transparent)}body.ui #hud .bgs button.on{background:var(--u-ac);color:var(--u-on)}
 body.ui :is(#hud .wb,#hud .big,#fh .dl,#hd .dl,#hz .hc,#ra .rd,#tn .tdl:not(.lobby)){background:color-mix(in srgb,var(--u-cv) 72%,transparent)}
 body.ui #fh .buy{background:color-mix(in srgb,var(--u-cv) 45%,transparent)}
 /* การ์ดกดได้ */

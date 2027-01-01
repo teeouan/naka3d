@@ -15,6 +15,7 @@ Licence texts for adapted code are in `web/licenses.txt`. Do not remove either f
 | `kla.glb` `akki.glb` `phupha.glb` `singh.glb` `yod.glb` `nuan.glb` `thian.glb` `mung.glb` `yaibua.glb` `tonhom.glb` | Made for this project. Ten original characters (male fighters and townsfolk) generated from code in `tools/sculpt/ro/` | MIT |
 | `kiri.glb` | Made for this project. Body, face, hair, clothes, katana and skeleton are generated from code in `tools/sculpt/` | MIT |
 | `pilot.bin` | anime-pilot by Andrew DiZenzo (https://github.com/andrewtdiz/anime-pilot), baked and simplified. Reference pictures in its `prompt/` folder are not included | MIT (`web/licenses.txt`) |
+| `items.bin` | 54 item icons (32x32) drawn with PixelForce by Dimas Abreu (https://github.com/dimasabreu/pixelforce, commit `a52e1fe`), packed by `tools/items.mjs`. The 3D pickups are built from the same pixels at run time | MIT (`web/licenses.txt`) |
 | `tex/*` | AI-generated for this project (OpenAI image model), then edited | MIT, to the extent rights exist |
 | `chakra-petch-*.woff2` | The Chakra Petch Project Authors | SIL OFL 1.1 (`web/assets/OFL-chakra-petch.txt`) |
 | `ibm-plex-sans-thai-*.woff2` | IBM Corp. | SIL OFL 1.1 (`web/assets/OFL-ibm-plex-sans-thai.txt`) |

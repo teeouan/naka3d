@@ -4,6 +4,7 @@ import { slim, trisOf } from '../engine/slim.js';
 import { loadRally } from '../rally/gear.js';
 import { TREES, makeTree } from '../engine/tree.js';
 import { parseGLB, buildModels, boundsOf } from '../engine/gltf.js';
+import { loadItems } from './items.js';
 import { norm, cross, sub } from '../engine/math.js';
 import { SETS } from './mech.js';
 import { Kit } from '../engine/kit.js';
@@ -17,7 +18,7 @@ import { Alive, isAlive } from '../engine/alive.js';
 import { strands } from '../engine/strand.js';
 import { Cast, PRESETS, MONS, ANIME, SCULPT, cleanChar, playerBase, boneBase } from './cast.js';
 
-export const GROUPS = { game: 'ตัวเกม', cast: 'ตัวละคร', beast: 'อสูร', mech: 'กลไก', build: 'อาคาร', wall: 'กำแพง พื้น', prop: 'ของใช้', nature: 'ธรรมชาติ', town: 'ท่าเรือ', arena: 'สนามยิง', shape: 'รูปทรง', mine: 'ของฉัน' };
+export const GROUPS = { game: 'ตัวเกม', cast: 'ตัวละคร', beast: 'อสูร', mech: 'กลไก', item: 'ไอเทม', build: 'อาคาร', wall: 'กำแพง พื้น', prop: 'ของใช้', nature: 'ธรรมชาติ', town: 'ท่าเรือ', arena: 'สนามยิง', shape: 'รูปทรง', mine: 'ของฉัน' };
 /** ลายผิวของตัวละครปั้น ตามชื่อวัสดุ (เลขเดียวกับ uFab ใน shaders.js) */
 const FAB = { ผ้า: 1, หมวก: 1, โลหะ: 2, ทอง: 2, หนัง: 3, ฝักดาบ: 3, ผม: 4, ไม้: 5, ใบมีด: 6, ใบหอก: 6, ใบดาบ: 6 };
 const WARM = { c: '#ff9a3c', i: 14, r: 9 };
@@ -52,7 +53,7 @@ const parts = () => ({
 });
 
 export async function loadLibrary(W, R, fetchBuf, onStep) {
-  const up = (m) => (R ? R.upload(m) : m), files = ['land', 'keep', 'dusk', 'people.kit', ...Object.keys(MONS).map((k) => k + '.kit'), 'sup_m.kit', 'sup_f.kit', 'moves.bin', ...Object.keys(ANIME).map((k) => k + '.bin'), ...Object.keys(SCULPT), ...TOWN_FILES]; let done = 0; const bufs = await Promise.all(files.map(async (f) => { const b = await fetchBuf(f); onStep?.(++done / (files.length + 1)); return b; }));
+  const up = (m) => (R ? R.upload(m) : m), files = ['land', 'keep', 'dusk', 'people.kit', ...Object.keys(MONS).map((k) => k + '.kit'), 'sup_m.kit', 'sup_f.kit', 'moves.bin', ...Object.keys(ANIME).map((k) => k + '.bin'), ...Object.keys(SCULPT), ...TOWN_FILES, 'items.bin']; let done = 0; const bufs = await Promise.all(files.map(async (f) => { const b = await fetchBuf(f); onStep?.(++done / (files.length + 1)); return b; }));
   const S = [['cube', 'กล่อง', cube()], ['ball', 'ทรงกลม', ball(), { shape: 'ball' }], ['cyl', 'ทรงกระบอก', lathe([[0, 0], [0.5, 0], [0.5, 1], [0, 1]], 24, (v, n) => (Math.abs(n[1]) > 0.5 ? n : norm([v[0], 0, v[2]]))), { shape: 'barrel' }], ['wedge', 'ทางลาด', wedge()]];
   for (const [k, label, model, o] of S) W.def(k, { label, group: 'shape', model: await up(model), tint: '#d8d2c4', metal: 0, rough: 0.6, ...o });
   W.def('plat', { label: 'แท่นลอย', group: 'game', model: await up(cube()), role: 'mover', tint: '#5f9e97', metal: 0, rough: 0.55 }); W.def('gem', { label: 'ผลึก', group: 'game', model: await up(lathe([[0, 0.1], [0.24, 0.52], [0.24, 0.66], [0, 0.98]], 6)), role: 'gem', tint: '#35e0c0', metal: 0.1, rough: 0.12, glow: 1.6, spin: 70, bob: 0.1, light: { c: '#35e0c0', i: 5, r: 6 } });
@@ -61,7 +62,7 @@ export async function loadLibrary(W, R, fetchBuf, onStep) {
   for (const [k, [label, model, o]] of Object.entries(parts())) W.def(k, { label, group: 'mech', model: await up(model), metal: 0, ...o });
   const kit = async (b, T) => { const ms = buildModels(parseGLB(b), { kit: true, kitScale: (n) => T[n]?.[2] ?? 1 }); for (const [n, [label, group, , o]] of Object.entries(T)) { const m = ms.get(n); if (!m) throw new Error('คลังของขาด ' + n); if (o?.sway) m.sway = o.sway; W.def(n, { label, group, model: await up(m), ...o }); } };
   for (const [k, [label, , , o]] of Object.entries(TREES)) { const m = makeTree(k); m.sway = o?.sway ?? 0.0009; W.def(k, { label, group: 'nature', col: 'trunk', sway: m.sway, ...o, model: await up(m) }); }
-  await kit(bufs[0], LAND); await kit(bufs[1], KEEP); await kit(bufs[2], DUSK);
+  loadItems(W, R, bufs[files.indexOf('items.bin')]); await kit(bufs[0], LAND); await kit(bufs[1], KEEP); await kit(bufs[2], DUSK);
   const kits = { people: new Kit(bufs[3]) }; Object.keys(MONS).forEach((k, i) => { kits[k] = new Kit(bufs[4 + i]); }); kits.sup_m = new Kit(bufs[files.indexOf('sup_m.kit')]); kits.sup_f = new Kit(bufs[files.indexOf('sup_f.kit')]); kits.sup_f.borrow(kits.sup_m); if (R) await Promise.all(Object.values(kits).map(async (k) => { const b = k.image(); if (b) k.map = await R.picture(b); const l = k.pics(); if (l.length) { k.tx = {}; await Promise.all(l.map(async ([n, d]) => { k.tx[n] = await (n.startsWith('z_') ? R.zones(d) : R.picture(d)); })); } })); const cast = (W.cast = Object.assign(new Cast(kits, R), { arts: readArts(bufs[files.indexOf('moves.bin')]), anime: {} })), mk = (c) => { const m = cast.model(cleanChar(c)); m.keep = true; return m; };
   for (const k of Object.keys(ANIME)) { const m = (cast.anime[k] = readAnime(bufs[files.indexOf(k + '.bin')])); m.keep = true; await up(m); if (R) { m.anime.tx = {}; await Promise.all(Object.entries(m.anime.img).map(async ([n, d]) => { m.anime.tx[n] = await R.sheet(d); })); } }
   for (const k of Object.keys(SCULPT)) { const m = (cast.anime[k] = buildModels(parseGLB(bufs[files.indexOf(k)]))); m.keep = m.sculpt = true; for (const p of m.geo.parts) { p.mat.fab = FAB[p.mat.name] || 0; if (/^(ผม|ผิว|ตา|หมวก)$/.test(p.mat.name)) p.seen = true; } strands(m); if (SCULPT[k][2]) m.grip = SCULPT[k][2]; m.legs = SCULPT[k][3] || 1; if (isAlive(m)) m.extra = (a) => new Alive(m, a); await up(m); } // ผมและผิวไม่ทอดเงา ไม่งั้นหน้าเป็นปื้นดำ

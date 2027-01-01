@@ -33,6 +33,10 @@ The interface and code comments are in Thai.
 
 ![sport](docs/showcase/sport.webp)
 
+กระเป๋าไอเทม 54 ชิ้น เก็บ ใช้ ถือ ซื้อขาย และให้ศัตรูทำตกได้ด้วยบล็อกคำสั่ง ไอคอนวาดด้วย [PixelForce](https://github.com/dimasabreu/pixelforce) (MIT) [ลองเล่น](https://naka3d.hahaxgg.xyz/play/?scene=market)
+
+![market](docs/showcase/market.webp)
+
 ตัวละครปั้นด้วยโค้ดทั้งตัว
 
 ![nara](docs/showcase/nara.webp)
@@ -69,6 +73,7 @@ npm start        # http://127.0.0.1:8964
 |---|---|
 | `demo` | เกาะผลึก ผจญภัย |
 | `lab` | หอกลไก ตัวอย่างคำสั่งแบบบล็อก |
+| `market` | ตลาดเก่า ตัวอย่างกระเป๋าไอเทม ซื้อขายผ่านบทพูด ประตูใช้กุญแจ |
 | `hero` | ลานฮีโร่ เลือกร่างแล้วสู้ |
 | `zombie` | คืนซอมบี้ |
 | `fps` | ท่าเรือ 42 โหมดยิงปืนกับบอท |

@@ -9,7 +9,7 @@ import { MoveLib, cleanActs } from '../game/moves.js';
 import { cleanRules } from '../fps/data.js';
 import { cleanUi } from '../ui/tokens.js';
 
-export const ROLES = { solid: 'ของแข็ง อยู่นิ่ง', deco: 'ตกแต่ง เดินทะลุได้', body: 'ผลักล้ม กลิ้งได้', mover: 'แท่นเคลื่อนที่', gem: 'ของเก็บ', heal: 'ฟื้นพลัง', enemy: 'ศัตรู', npc: 'ชาวบ้านหรือเพื่อน', start: 'จุดเริ่มเล่น', goal: 'ประตูชัย' };
+export const ROLES = { solid: 'ของแข็ง อยู่นิ่ง', deco: 'ตกแต่ง เดินทะลุได้', body: 'ผลักล้ม กลิ้งได้', mover: 'แท่นเคลื่อนที่', gem: 'ของเก็บ', item: 'ไอเทม เก็บเข้ากระเป๋า', heal: 'ฟื้นพลัง', enemy: 'ศัตรู', npc: 'ชาวบ้านหรือเพื่อน', start: 'จุดเริ่มเล่น', goal: 'ประตูชัย' };
 export const boxGeo = (a, b) => { const p = [], ix = []; for (let i = 0; i < 8; i++) p.push(i & 1 ? b[0] : a[0], i & 2 ? b[1] : a[1], i & 4 ? b[2] : a[2]); for (const q of [[0, 2, 3, 1], [4, 5, 7, 6], [0, 1, 5, 4], [2, 6, 7, 3], [0, 4, 6, 2], [1, 3, 7, 5]]) ix.push(q[0], q[1], q[2], q[0], q[2], q[3]); return { pos: p, idx: ix }; };
 const num = (v, d, a = -1e4, b = 1e4) => (Number.isFinite(+v) && v !== null ? Math.min(b, Math.max(a, +v)) : d);
 const vec = (v, d, a, b) => (Array.isArray(v) && v.length === 3 ? v.map((x, i) => num(x, d[i], a, b)) : [...d]);

@@ -2,7 +2,7 @@
 import { h, icon } from './dom.js';
 import { EVENTS, CONDS, ACTIONS, BUILTIN, block, eachField } from '../engine/script.js';
 const folded = new WeakSet();
-const fits = (e, k) => (k === 'dead' || k === 'arrive' ? !!e.char && e.role !== 'start' : k === 'talk' ? e.role === 'npc' : k === 'pick' ? e.role === 'gem' || e.role === 'heal' : k === 'stand' || k === 'unstand' ? !e.anim : true);
+const fits = (e, k) => (k === 'dead' || k === 'arrive' ? !!e.char && e.role !== 'start' : k === 'talk' ? e.role === 'npc' : k === 'pick' ? e.role === 'gem' || e.role === 'heal' || e.role === 'item' : k === 'stand' || k === 'unstand' ? !e.anim : true);
 export function cmdForm(ui) {
   const ed = ui.ed, S = ed.sel, W = ed.W; let at = S.indexOf(ui.cmdE); if (at < 0) at = Math.max(0, S.findIndex((e) => e.script)); const e = (ui.cmdE = S[at]);
   const redo = (fn) => { ui.rkey = null; ed.edit(fn); }, names = (ty, extra = []) => { const s = new Set(extra); for (const x of W.ents) eachField(x.script, ty, (o, f) => s.add(o[f])); return [...s]; };
