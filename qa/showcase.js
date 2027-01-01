@@ -1,6 +1,6 @@
 // ถ่ายเฟรมของโชว์เคสใน README ทีละเฟรม (ไม่ขึ้นกับความเร็วเครื่อง) แล้วรวมด้วย tools/showcase.py
 //   CLIP=island node qa/shot.mjs 960 540 "scene=demo&fresh&strict&lock&q=high" qa/showcase.js
-//   CLIP: editor island lab dance cast zombie fps tennis craft village garden anime nara swarm pixel fist strike duel legion gait ro folk market pose
+//   CLIP: editor island lab dance cast zombie fps tennis craft village garden anime nara swarm pixel fist strike duel legion gait ro folk market pose yard
 export default async ({ page, ev, shot, wait }) => {
   const name = process.env.CLIP, FPS = 12, only = process.env.ONLY ? process.env.ONLY.split(',').map(Number) : null;
   await ev(`(() => { const a = __naka; a.pause = true; window.dt = 1 / 60; window.inp = () => ({});
@@ -41,6 +41,11 @@ export default async ({ page, ev, shot, wait }) => {
       await ev(`(() => { inp = () => ({}); const G = __naka.G, e = __naka.W.ents.find((q) => q.name === 'หมอยา'), p = e.ai.ch.p; G.warp([p[0] + 1.9, p[1] + .05, p[2] + .5]); G.yaw = 1.2; adv(20); __naka.hud.pk.got.replaceChildren(); G.talk(e); window.m0 = 20; })()`); const part = async (from, n, each) => { for (let i = 0; i < n; i++) { if (each) await ev(each(i)); await ev('adv(5)'); await ev('draw()'); await shot(`sc-market-${String(from + i).padStart(3, '0')}`); } };
       await part(20, 16, (i) => i === 9 ? `(() => { const G = __naka.G, k = G.tk.T.choices.findIndex((q) => q.sig === 'ซื้อยา'); G.talk(G.tk.e, k); })()` : '0'); await ev(`(() => { const G = __naka.G; G.endTalk(); adv(10); __naka.hud.pk.sel = 'potion'; __naka.hud.pk.open(); })()`);
       await part(36, 18, (i) => i === 6 ? `__naka.hud.pk.pick('greataxe')` : i === 11 ? `__naka.hud.pk.use()` : '0'); await ev(`(() => { const G = __naka.G, W = __naka.W; __naka.hud.pk.close(); __naka.hud.pk.got.replaceChildren(); G.warp([0, W.terrain.height(0, 14) + .1, 14]); G.yaw = 2.5; G.pitch = .16; G.P.yaw = -.3; adv(20); window.k = 0; G.camPos = () => { const P = G.P, t = [P.c[0], P.c[1] + .25, P.c[2]], w = P.yaw + .75, d = 3.9, p = [t[0] + Math.sin(w) * d, t[1] + .9, t[2] + Math.cos(w) * d], l = Math.hypot(d, .9); if (!window.cm) window.cm = p; G.cam.p = cm; const v = t.map((q, i) => q - cm[i]), n = Math.hypot(...v); G.cam.dir = v.map((q) => q / n); P.hidden = false; }; inp = () => ({ hit: k++ % 34 === 3 ? { attack: 1 } : {} }); })()`); await part(54, 18); },
+    // ค่ายหน้าประตูเก่า: กล้องวนรอบกองไฟ แล้วตัดไปต้นไม้ใหญ่ตอนลมกระโชกผ่าน (เปิดด้วย scene=yard)
+    yard: async () => {
+      await bare(); await ev(`(() => { const A = __naka, W = A.W, y = W.terrain.height(0, 0); A.ed.sel = []; A.ed.piv = [0, y + 1.1, -1]; A.ed.dist = 15; A.ed.pitch = .2; A.ed.yaw = .1; window.W0 = W; window.big = W.ents.filter((e) => e.k === 'wc_oak' || e.k === 'wc_tall').sort((a, b) => b.r - a.r)[0]; })()`);
+      await roll(60, (i) => i < 26 ? `__naka.ed.yaw = ${0.1 + i * 0.016}; __naka.ed.dist = ${15 - i * 0.08}; ${i === 13 ? 'W0.gale.gust(17, Math.atan2(-big.p[2], big.p[0]) * 180 / Math.PI, big.p)' : '0'}` : i === 26 ? `(() => { const e = __naka.ed; e.piv = [big.p[0], big.p[1] + big.r * .85, big.p[2]]; e.dist = big.r * 3.6; e.pitch = .1; e.yaw = Math.atan2(-big.p[0], -big.p[2]); e.apply(); })()` : '0');
+    },
     // ท่านิ่ง: สามตัวเปลี่ยนท่าพร้อมกัน แล้ววนดูลานเช้า (เปิดด้วย scene=pose)
     pose: async () => {
       await bare(); await ev(`(() => { const A = __naka, W = A.W, y = W.terrain.height(0, 0); window.hid = W.ents.filter((e) => e.char && e.role === 'deco'); hid.forEach((e) => { e.hidden = true; }); window.P3 = ['rin', 'phupha', 'yaibua'].map((k, i) => W.addSet(W.sets.get('p_' + k).items.map((o) => ({ ...o, p: [(i - 1) * 2.3, y, 0], rot: [0, (1 - i) * 14, 0] })))[0]); A.ed.sel = []; A.ed.piv = [0, y + 1, 0]; A.ed.dist = 6.4; A.ed.yaw = .1; A.ed.pitch = .06; window.still = (l) => P3.forEach((e, i) => e.anim.play(W.lib.clip(e.model, 'lib:k:' + l[i]), { force: true, loop: true, fade: .16 })); })()`);

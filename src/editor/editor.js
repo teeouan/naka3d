@@ -43,6 +43,8 @@ export class Editor {
   restore(s) { this.cancelGhost(); const idx = this.sel.map((e) => this.W.ents.indexOf(e)), T = this.W.terrain; if (s.ter) { T.h.set(s.ter.h); T.paint.set(s.ter.paint); T.touch(); } if (s.env) this.W.env = { ...s.env }; if ('rules' in s) this.W.rules = s.rules; if ('ui' in s) this.W.ui = s.ui; if (s.acts) this.W.acts = s.acts; this.W.setEnts(s.ents); this.sel = idx.map((i) => this.W.ents[i]).filter(Boolean); this.app.dirty(); this.ui.refresh(); this.ui.hist(); }
   undo() { if (this.studio) return this.studio.undo(); if (this.stroke || this.giz.drag) return; const x = this.undoL.pop(); if (x) { this.redoL.push(x); this.restore(x[0]); } }
   redo() { if (this.studio) return this.studio.redo(); const x = this.redoL.pop(); if (x) { this.undoL.push(x); this.restore(x[1]); } }
+  /** ส่งลมกระโชกขวางจอจากซ้ายไปขวา ให้เห็นต้นไม้เอนชัด */
+  gust(e) { const d = this.cam.dir, at = e?.cp || this.cam.p.map((v, i) => v + d[i] * 18); this.W.gale.gust(16, Math.atan2(-d[2], d[0]) * 180 / Math.PI, at); }
   edit(fn) { this.mark(); fn(); this.sel.forEach((e) => this.W.touch(e)); this.commit(); }
   remove() { if (!this.sel.length) return; this.mark(); this.sel.forEach((e) => this.W.remove(e)); this.sel = []; this.commit(); this.ui.selection(); }
   duplicate(silent) { if (!this.sel.length) return; if (!silent) this.mark(); this.sel = this.W.addSet(this.sel.filter((e) => e.role !== 'start').map((e) => { const o = this.W.entData(e); if (!silent) { o.p[0] += 1; o.p[2] += 1; } return o; })); if (!silent) { this.commit(); this.ui.selection(); } }

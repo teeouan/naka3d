@@ -18,7 +18,7 @@ import { Alive, isAlive } from '../engine/alive.js';
 import { strands } from '../engine/strand.js';
 import { Cast, PRESETS, MONS, ANIME, SCULPT, cleanChar, playerBase, boneBase } from './cast.js';
 
-export const GROUPS = { game: 'ตัวเกม', cast: 'ตัวละคร', beast: 'อสูร', mech: 'กลไก', item: 'ไอเทม', build: 'อาคาร', wall: 'กำแพง พื้น', prop: 'ของใช้', nature: 'ธรรมชาติ', town: 'ท่าเรือ', arena: 'สนามยิง', shape: 'รูปทรง', mine: 'ของฉัน' };
+export const GROUPS = { game: 'ตัวเกม', cast: 'ตัวละคร', beast: 'อสูร', mech: 'กลไก', item: 'ไอเทม', build: 'อาคาร', wall: 'กำแพง พื้น', prop: 'ของใช้', nature: 'ธรรมชาติ', real: 'ของสมจริง', town: 'ท่าเรือ', arena: 'สนามยิง', shape: 'รูปทรง', mine: 'ของฉัน' };
 /** ลายผิวของตัวละครปั้น ตามชื่อวัสดุ (เลขเดียวกับ uFab ใน shaders.js) */
 const FAB = { ผ้า: 1, หมวก: 1, โลหะ: 2, ทอง: 2, หนัง: 3, ฝักดาบ: 3, ผม: 4, ไม้: 5, ใบมีด: 6, ใบหอก: 6, ใบดาบ: 6 };
 const WARM = { c: '#ff9a3c', i: 14, r: 9 };

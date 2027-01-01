@@ -1,0 +1,30 @@
+// เซฟเกม: เก็บแล้วเปิดใหม่ในโลกที่สร้างจากศูนย์ ต้องได้สภาพเดิม   node qa/save.test.mjs
+import fs from 'fs'; import assert from 'assert'; import { World } from '../src/engine/world.js'; import { loadLibrary } from '../src/game/library.js'; import { blankScene, labScene } from '../src/game/level.js'; import { marketScene } from '../src/game/market.js'; import { Game } from '../src/game/game.js'; import { Particles, Trail } from '../src/engine/fx.js'; import { SETS } from '../src/game/mech.js'; import { freeze, signOf } from '../src/game/save.js'; import { rng } from '../src/engine/math.js';
+Math.random = rng(11); const W = new World(); await loadLibrary(W, null, async (f) => { const b = fs.readFileSync(`web/assets/${f.includes('.') ? f : f + '.glb'}`); return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength); });
+const ok = (...t) => console.log('ผ่าน', ...t), G = new Game({ world: W, fx: new Particles(), trail: new Trail(), sound: { fx() { } } }); let file = null; const store = { put: (s) => { file = JSON.stringify(s); return true; }, drop: () => { file = null; } };
+const run = (s, o = {}) => { for (let i = 0; i < s * 60; i++) G.update(1 / 60, { x: 0, y: 0, hit: {}, ...o }); }, E = (n) => W.ents.find((e) => e.name === n), at = (p) => G.warp(p); let base = null, env = null;
+const scene = (o) => { if (G.on) { G.store = null; G.end(); } W.load(o); base = JSON.parse(JSON.stringify(W.ents.map((e) => W.entData(e)))); env = { ...W.env }; G.store = store; file = null; G.begin(); };
+const again = () => { const s = JSON.parse(file); G.store = null; G.end(); W.setEnts(JSON.parse(JSON.stringify(base))); W.env = { ...env }; G.store = store; G.begin(s); return s; };
+const put = (k, x, z) => { const Y = W.terrain.height(0, 0); return SETS[k][2].map((o) => ({ ...JSON.parse(JSON.stringify(o)), p: [o.p[0] + x, o.p[1] + Y, o.p[2] + z], s: o.s || Array(3).fill(W.defs.get(o.k).fit || 1) })); };
+const mix = (...l) => { W.load(blankScene()); for (const [k, x, z] of l) W.addSet(put(k, x, z), true); return JSON.parse(JSON.stringify(W.save())); };
+// ยังไม่แตะจุดเซฟ = ไม่มีไฟล์
+scene(mix(['m_save', 10, 0], ['m_chest', 0, 0], ['m_door', -8, 0], ['m_plate', 0, 14])); run(12); assert.equal(file, null); G.end(); assert.equal(file, null); ok('ไม่เซฟเองก่อนแตะจุดเซฟ');
+// หีบ ประตู ตัวแปร สี ของในกระเป๋า
+G.begin(); const Y = W.terrain.height(0, 0); at([0, Y + 0.05, 1.4]); run(0.3); G.update(1 / 60, { x: 0, y: 0, hit: { use: 1 } }); run(1.5); assert.equal(G.sc.get('ทอง'), 10); at([-8, Y + 0.05, 1.5]); run(0.2); G.update(1 / 60, { x: 0, y: 0, hit: { use: 1 } }); run(1); const door = E('บานประตู').mo.r[1]; assert(Math.abs(door - 100) < 0.1);
+G.gain('potion', 3); G.gain('greataxe'); G.useItem('greataxe'); G.P.max = 7; assert.equal(file, null); at([10, Y + 0.3, 0]); run(0.4); assert(file, 'แตะจุดเซฟต้องได้ไฟล์'); const gem = E('ผลึกเซฟ'), col = gem.color; assert.equal(col, '#ffd34a');
+const s1 = again(); run(0.5); assert.equal(G.sc.get('ทอง'), 10); assert(Math.abs(E('บานประตู').mo.r[1] - 100) < 0.1, 'ประตูปิดกลับ'); assert(Math.abs(E('ฝาหีบ').mo.r[0] + 105) < 0.1); assert.equal(E('ผลึกเซฟ').color, '#ffd34a'); assert.equal(G.bag.count('potion'), 3); assert(G.worn('greataxe')); assert.equal(G.P.hp, 7); assert(Math.hypot(G.P.ch.p[0] - 10, G.P.ch.p[2]) < 0.4, G.P.ch.p); assert(G.sc.hud.has('ทอง')); ok('หีบ ประตู กระเป๋า ของที่ถือ หัวใจ และจุดเกิด', (file.length / 1024).toFixed(1) + ' KB');
+at([0, Y + 0.05, 1.4]); run(0.3); G.update(1 / 60, { x: 0, y: 0, hit: { use: 1 } }); run(1.5); assert.equal(G.sc.get('ทอง'), 10, 'เปิดหีบซ้ำได้'); ok('หีบที่เปิดแล้วไม่ให้ของซ้ำ');
+// เก็บแล้วเปิดแล้วเก็บอีก ต้องได้ไฟล์เดิม
+{ const a = again(), b = JSON.parse(JSON.stringify(freeze(G))); for (const k of ['sig0', 'at', 't', 'time']) { delete a[k]; delete b[k]; } const tm = (o) => o.L.forEach(([, q]) => { if (q.r) q.r.forEach((x) => { x[2] = 0; }); }); tm(a); tm(b); assert.deepEqual(b, a); ok('เก็บซ้ำได้ไฟล์เดิม'); }
+// ตลาด: ศัตรูตาย ของตก ของที่เก็บแล้ว
+scene(marketScene()); run(0.5); const en = G.en[0], id = W.ents.indexOf(en), n0 = W.ents.length, it = W.ents.findIndex((e) => e.role === 'item'); G.wound(en, 999, [0, 0, 1], {}); run(0.4); assert(W.ents.length > n0, 'ไม่มีของตก'); W.ents[it].gone = W.ents[it].hidden = true; G.gain('ore', 2); const npc = G.np[0], ni = W.ents.indexOf(npc); npc.ai.asked = new Set(['x']); G.sv = true; G.home = [...G.P.ch.p]; G.keep(); const live = W.ents.slice(n0).filter((e) => !e.gone).length, k0 = G.kills;
+again(); run(0.3); assert(W.ents[id].gone, 'ศัตรูฟื้น'); assert(W.ents[it].gone, 'ของกลับมา'); assert.equal(W.ents.length, n0 + live); assert.equal(G.kills, k0); assert.equal(G.bag.count('ore'), 2); assert(W.ents[ni].ai.asked.has('x')); assert.equal(G.en.filter((e) => !e.gone).length, G.en.length - 1); ok('ศัตรูที่ปราบแล้วไม่ฟื้น ของที่ตกยังอยู่', live, 'ชิ้น');
+run(25); assert(file); again(); run(1); ok('เล่นต่อ เซฟซ้ำ แล้วเปิดอีกรอบ');
+// ลังที่ถูกดัน
+scene((() => { W.load(blankScene()); W.add({ k: 'box_large', p: [3, W.terrain.height(0, 0) + 0.6, 3] }); return JSON.parse(JSON.stringify(W.save())); })()); run(1); { const b = W.phys.bodies[0]; b.p[0] += 4; b.wake(); run(1); const x = b.p[0]; G.sv = true; G.keep(); again(); run(0.5); assert(Math.abs(W.phys.bodies[0].p[0] - x) < 0.05, [x, W.phys.bodies[0].p[0]]); ok('ลังอยู่ที่ที่ดันไว้'); }
+// ชนะแล้วลบเซฟ · แพ้แล้วยังเล่นต่อได้
+G.keep(); assert(file); G.finish(false, 'แพ้'); assert(file); G.end(); assert(file); G.begin(JSON.parse(file)); G.finish(true, 'ชนะ'); assert.equal(file, null); G.end(); assert.equal(file, null); ok('ชนะแล้วลบเซฟ แพ้แล้วเซฟยังอยู่');
+// หอกลไกทั้งฉาก เซฟทุกจุดแล้วเปิดได้
+scene(labScene()); run(1); G.sv = true; G.keep(); again(); run(2); ok('ฉากหอกลไก', (file.length / 1024).toFixed(1) + ' KB');
+// ไฟล์ไม่ตรงฉากต้องโยน ไม่เงียบ
+assert.throws(() => { const s = JSON.parse(file); s.n++; G.store = null; G.end(); G.begin(s); }); assert.notEqual(signOf([1]), signOf([2])); assert.equal(signOf(base), signOf(JSON.parse(JSON.stringify(base)))); ok('เซฟที่ไม่ตรงฉากถูกปฏิเสธ');

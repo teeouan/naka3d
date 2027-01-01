@@ -40,6 +40,50 @@ Motions: Booca All Sports, booca.org, CC BY 4.0 (https://creativecommons.org/lic
 - Changed by us: converted to our joints, finger poses reduced to one grip per hand, 16 points kept for the small pictures, Thai names added (`tools/poses.mjs`, `tools/poses-th.json`).
 - Not included: its bodies, skeleton mesh, app code and the bundled three.js.
 
+## `haven/*`: Poly Haven, CC0 1.0
+
+Downloaded from the Poly Haven API at 1k, checked against its MD5 values, then packed by `tools/haven.mjs`: three detail levels, textures reduced to 512 or 1024 pixels, glass and some loose parts removed. `thumbs.webp` is rendered by the engine (`qa/haventhumb.js`).
+
+- `ph_chest`: treasure_chest by Rico Cilliers (https://polyhaven.com/a/treasure_chest)
+- `ph_bucket`: wooden_bucket_01 by James Ray Cock (https://polyhaven.com/a/wooden_bucket_01)
+- `ph_tub`: wooden_bucket_02 by James Ray Cock (https://polyhaven.com/a/wooden_bucket_02)
+- `ph_crate`: wooden_crate_02 by James Ray Cock, Jurita Burger (https://polyhaven.com/a/wooden_crate_02)
+- `ph_barrel`: wine_barrel_01 by James Ray Cock (https://polyhaven.com/a/wine_barrel_01)
+- `ph_lantern`: wooden_lantern_01 by James Ray Cock (https://polyhaven.com/a/wooden_lantern_01)
+- `ph_diya`: brass_diya_lantern by Bhargav Kubal (https://polyhaven.com/a/brass_diya_lantern)
+- `ph_oillamp`: vintage_oil_lamp by Monsta3D (https://polyhaven.com/a/vintage_oil_lamp)
+- `ph_chandelier`: chinese_chandelier by Kirill Sannikov (https://polyhaven.com/a/chinese_chandelier)
+- `ph_basket`: wicker_basket_01 by Kuutti Siitonen (https://polyhaven.com/a/wicker_basket_01)
+- `ph_pot`: planter_pot_clay by Amal Kumar (https://polyhaven.com/a/planter_pot_clay)
+- `ph_jug`: jug_01 by Kuutti Siitonen (https://polyhaven.com/a/jug_01)
+- `ph_vase`: antique_ceramic_vase_01 by James Ray Cock (https://polyhaven.com/a/antique_ceramic_vase_01)
+- `ph_goblets`: brass_goblets by Tina (https://polyhaven.com/a/brass_goblets)
+- `ph_brasspot`: brass_pot_01 by Rico Cilliers (https://polyhaven.com/a/brass_pot_01)
+- `ph_teaset`: tea_set_01 by James Ray Cock, Rico Cilliers, Jurita Burger (https://polyhaven.com/a/tea_set_01)
+- `ph_chess`: chess_set by Riley Queen (https://polyhaven.com/a/chess_set)
+- `ph_books`: book_encyclopedia_set_01 by John Malcolm (https://polyhaven.com/a/book_encyclopedia_set_01)
+- `ph_wheel`: spinning_wheel_01 by Sofia Pahaoja (https://polyhaven.com/a/spinning_wheel_01)
+- `ph_can`: watering_can_metal_01 by Charles Nderitu (https://polyhaven.com/a/watering_can_metal_01)
+- `ph_firepit`: stone_fire_pit by Sebastian Platen (https://polyhaven.com/a/stone_fire_pit)
+- `ph_cannon`: cannon_01 by Yann Kervran, James Ray Cock (https://polyhaven.com/a/cannon_01)
+- `ph_katana`: katana_stand_01 by Rico Cilliers (https://polyhaven.com/a/katana_stand_01)
+- `ph_door`: large_castle_door by Tina (https://polyhaven.com/a/large_castle_door)
+- `ph_gate`: large_iron_gate by Josh Dean (https://polyhaven.com/a/large_iron_gate)
+- `ph_cat`: concrete_cat_statue by Rico Cilliers, Riley Queen (https://polyhaven.com/a/concrete_cat_statue)
+- `ph_horse`: horse_statue_01 by Rico Cilliers (https://polyhaven.com/a/horse_statue_01)
+- `ph_gothic`: gothic_statue by Benny Weimer (https://polyhaven.com/a/gothic_statue)
+- `ph_bust`: marble_bust_01 by Rico Cilliers (https://polyhaven.com/a/marble_bust_01)
+- `ph_elephant`: carved_wooden_elephant by Greg Zaal (https://polyhaven.com/a/carved_wooden_elephant)
+- `ph_stump`: tree_stump_01 by Rob Tuytel (https://polyhaven.com/a/tree_stump_01)
+- `ph_stump2`: tree_stump_02 by Rob Tuytel (https://polyhaven.com/a/tree_stump_02)
+- `ph_log`: dead_tree_trunk by Rob Tuytel (https://polyhaven.com/a/dead_tree_trunk)
+- `ph_rocks`: rock_moss_set_01 by Kless Gyzen (https://polyhaven.com/a/rock_moss_set_01)
+- `ph_rocks2`: rock_moss_set_02 by Kless Gyzen (https://polyhaven.com/a/rock_moss_set_02)
+- `ph_boulder`: boulder_01 by Rico Cilliers (https://polyhaven.com/a/boulder_01)
+- `ph_boulder2`: namaqualand_boulder_02 by Greg Zaal, Rico Cilliers (https://polyhaven.com/a/namaqualand_boulder_02)
+- `ph_plant`: potted_plant_02 by Rico Cilliers (https://polyhaven.com/a/potted_plant_02)
+- `ph_succulent`: potted_plant_04 by James Ray Cock (https://polyhaven.com/a/potted_plant_04)
+
 ## `town.glb`: Polyfork, CC BY 4.0
 
 Merged, recentred and quantised from these models:

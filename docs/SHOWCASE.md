@@ -80,6 +80,10 @@
 
 ![pose](showcase/pose.webp)
 
+ค่ายหน้าประตูเก่า `?scene=yard` ของสมจริงจาก Poly Haven (CC0) รอบกองไฟ ลมกระโชกพัดผ่านเป็นช่วง ๆ
+
+![yard](showcase/yard.webp)
+
 ตลาดเก่า `?scene=market` เก็บของเข้ากระเป๋า ซื้อยาผ่านบทพูด แล้วเปลี่ยนอาวุธจากกระเป๋า ไอคอนเดียวกันใช้เป็นของสามมิติในฉากด้วย
 
 ![market](showcase/market.webp)

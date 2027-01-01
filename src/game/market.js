@@ -34,6 +34,7 @@ export function marketScene() {
   const at = (k, x, z, ry = 0, o = {}) => { const e = { k, p: [x, T.height(x, z) + (o.dy || 0), z], rot: [0, ry, 0], ...o }; delete e.dy; E.push(e); return e; }, it = (k, x, z, o = {}) => at('i_' + k, x, z, 0, { dy: 0.3, s: [0.8, 0.8, 0.8], ...o }), who = (k, x, z, ry, o = {}) => { const [name, role, c, hp] = PRESETS[k]; return at('char', x, z, ry, { name, role, hp, ...o, char: { ...c, ...o.char } }); };
   let gn = 0; const set = (key, x, z, ry = 0) => { const g = 'g' + ++gn, l = JSON.parse(JSON.stringify(SETS[key][2])), id = (u) => g + u, c = Math.cos(ry * Math.PI / 180), s = Math.sin(ry * Math.PI / 180); for (const o of l) { if (o.u) o.u = id(o.u); o.g = g; const [a, b, q] = o.p; o.p = [x + a * c + q * s, T.height(x, z) + b, z - a * s + q * c]; const e = o.rot || [0, 0, 0]; o.rot = [e[0], e[1] + ry, e[2]]; for (const w of o.script || []) for (const a2 of w.do) if (a2.to && a2.to !== 'self') a2.to = id(a2.to); } E.push(...l); return l; };
   at('start', 0, 25, 180, { hp: 8, char: { ...PRESETS.knight[2], hat: '' } });
+  set('m_save', -3.2, 20.5);
   // ตลาด: ร้านสองฝั่งลาน
   at('building_market_blue', -12, 10, 90); at('building_blacksmith_blue', 12.5, 9, 270); at('building_home_A_blue', -11, 22, 120); at('building_tavern_blue', 12.5, 21, 235); at('building_well_blue', 0, 8);
   who('mung', -6.4, 9, 90, { name: 'หมอยา', char: { ai: 'stand', talk: TALK.ya }, script: [deal('ซื้อยา', 'coin', 3, 'potion'), deal('ซื้อยาเร่ง', 'coin', 3, 'elixir'), deal('ซื้อระเบิด', 'coin', 4, 'bomb')] });
