@@ -1,5 +1,5 @@
 // กระเป๋าไอเทมผ่านเบราว์เซอร์จริง: คลังใน editor ช่องด่วน แผงกระเป๋า เมาส์ คีย์บอร์ด สัมผัส และปุ่มไม่ทับกัน
-// node qa/shot.mjs 1280 720 "scene=market&fresh&strict&lock&q=low" qa/packui.js   (มือถือเติม &touch ขนาด 390 844 และ 844 390)
+// node qa/shot.mjs 1280 720 "scene=market&fresh&strict&lock&q=low" qa/packui.js   (มือถือเติม &touch ขนาด 390 844, 844 390 และที่วัดจาก Chrome บนเครื่องจริง 360 634, 762 194)
 import assert from 'assert';
 export default async ({ page, ev, shot, wait }) => {
   const touch = await ev('__naka.touch'), W = await ev('innerWidth'), n = 'pack-' + W, until = (f, ms = 60000) => page.waitForFunction(f, null, { timeout: ms });
@@ -7,7 +7,7 @@ export default async ({ page, ev, shot, wait }) => {
   await ev('__naka.play()'); await until('__naka.G.on&&!document.querySelector("#hud .qb").hidden'); await wait(1500);
   await ev("(()=>{const G=__naka.G;G.P.hp=3;G.hud.hp(G.P);for(const [k,n] of [['potion',3],['coin',14],['bomb',2],['scroll',1],['greataxe',1],['shield',1],['helmet',1],['torch',1],['goldkey',1],['amulet',1],['ore',2],['elixir',1],['heart',1],['bread',2]])G.gain(k,n)})()"); await wait(500); await shot(n + '-hud');
   // ปุ่มบนจอไม่ทับกันและอยู่ในจอ
-  const hit = await ev("(()=>{const v=(e)=>{const r=e.getBoundingClientRect(),s=getComputedStyle(e);return r.width>4&&s.visibility!=='hidden'&&s.display!=='none'?r:null},l=[...document.querySelectorAll('#hud .qb button,#hud .b3 button,#hud .who,#hud .hp,#hud .gm,#hud .st,#hud .sk2')].map(e=>[e.className||e.tagName,v(e)]).filter(x=>x[1]),o=[];for(const [n,r] of l)if(r.left<0||r.top<0||r.right>innerWidth+.5||r.bottom>innerHeight+.5)o.push('นอกจอ '+n);for(let i=0;i<l.length;i++)for(let j=i+1;j<l.length;j++){const a=l[i][1],b=l[j][1];if(Math.min(a.right,b.right)-Math.max(a.left,b.left)>1&&Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>1)o.push(l[i][0]+' ทับ '+l[j][0])}return o})()"); console.log('ตรวจทับ', JSON.stringify(hit)); assert.deepEqual(hit, []);
+  const hit = await ev("(()=>{const v=(e)=>{const r=e.getBoundingClientRect(),s=getComputedStyle(e);return r.width>4&&s.visibility!=='hidden'&&s.display!=='none'?r:null},l=[...document.querySelectorAll('#hud .qb button,#hud .b3 button,#hud .who,#hud .bk,#hud .hp,#hud .stk i,#hud .gn div')].map(e=>[e.className||e.tagName,v(e)]).filter(x=>x[1]),o=[];for(const [n,r] of l)if(r.left<0||r.top<0||r.right>innerWidth+.5||r.bottom>innerHeight+.5)o.push('นอกจอ '+n);for(let i=0;i<l.length;i++)for(let j=i+1;j<l.length;j++){const a=l[i][1],b=l[j][1];if(Math.min(a.right,b.right)-Math.max(a.left,b.left)>1&&Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>1)o.push(l[i][0]+' ทับ '+l[j][0])}return o})()"); console.log('ตรวจทับ', JSON.stringify(hit)); assert.deepEqual(hit, []);
   // ใช้ช่องด่วน
   const q = async (i) => { if (touch) await page.locator('#hud .qs').nth(i).tap({ timeout: 60000 }); else await page.keyboard.press('Digit' + (i + 1)); }; const hp = await ev('__naka.G.P.hp'); await q(0); await until('__naka.G.bag.count("potion")===2'); assert(await ev('__naka.G.P.hp') > hp); console.log('ช่องด่วนใช้ยาได้');
   // เปิดแผง
