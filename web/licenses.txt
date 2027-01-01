@@ -441,6 +441,14 @@ Running and Nordic walking: Fukuchi et al. 2017 and 2018, figshare 4543435
 and 5722711, CC BY 4.0, changed.
 
 ======================================================================
+Karada Pose (still poses in assets/poses)
+1,972 poses by @hanageruge and the CC0 collections listed in its
+data/sources.json. CC0 1.0, no credit required.
+https://github.com/hanageruge/karada-pose
+https://creativecommons.org/publicdomain/zero/1.0/
+Changed: converted to our joints, one grip per hand, Thai names added.
+
+======================================================================
 Nightglass Afterstrike (skill effects: src/strike/two, src/strike/three)
 https://github.com/kevintngo/nightglass-afterstrike
 Adapted for our own WebGL2 renderer; no other part is included.

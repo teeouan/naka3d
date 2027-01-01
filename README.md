@@ -33,6 +33,10 @@ The interface and code comments are in Thai.
 
 ![sport](docs/showcase/sport.webp)
 
+ท่านิ่ง 1,972 แบบ เลือกจากรูปย่อหรือค้นชื่อไทย ใช้เป็นท่ายืนของตัวละคร วางเป็นคีย์ในห้องจัดท่า แล้วส่งออกเป็นภาพพื้นใสหรือโครงเส้น 18 จุด ท่าจาก [Karada Pose](https://github.com/hanageruge/karada-pose) (CC0) [ลองเล่น](https://naka3d.hahaxgg.xyz/play/?scene=pose)
+
+![pose](docs/showcase/pose.webp)
+
 กระเป๋าไอเทม 54 ชิ้น เก็บ ใช้ ถือ ซื้อขาย และให้ศัตรูทำตกได้ด้วยบล็อกคำสั่ง ไอคอนวาดด้วย [PixelForce](https://github.com/dimasabreu/pixelforce) (MIT) [ลองเล่น](https://naka3d.hahaxgg.xyz/play/?scene=market)
 
 ![market](docs/showcase/market.webp)

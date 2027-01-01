@@ -34,6 +34,12 @@ Motions: Booca All Sports, booca.org, CC BY 4.0 (https://creativecommons.org/lic
 - Running and Nordic walking: mean steps from Fukuchi et al. 2017 and 2018 (figshare 4543435 and 5722711), CC BY 4.0, changed.
 - Not included: the Booca figure, muscles, equipment, app code, logo and film. The name "Booca" is only used to name the source.
 
+## `poses/*`: Karada Pose, CC0 1.0
+
+- Source: https://github.com/hanageruge/karada-pose at commit `ed4169b`, by @hanageruge. Some poses come from other CC0 collections, listed in its `data/sources.json`.
+- Changed by us: converted to our joints, finger poses reduced to one grip per hand, 16 points kept for the small pictures, Thai names added (`tools/poses.mjs`, `tools/poses-th.json`).
+- Not included: its bodies, skeleton mesh, app code and the bundled three.js.
+
 ## `town.glb`: Polyfork, CC BY 4.0
 
 Merged, recentred and quantised from these models:
