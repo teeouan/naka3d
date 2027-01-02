@@ -41,6 +41,10 @@ The interface and code comments are in Thai.
 
 ![vfx](docs/showcase/vfx.webp)
 
+รอยฟันดาบห้าธาตุ เหล็ก ไฟ น้ำแข็ง สายฟ้า วิญญาณ เลือกให้ตัวละครได้ที่ช่อง "รอยฟัน" รอยจะกว้างเท่ามุมที่ดาบโดนจริงและสลับทางตามคอมโบ หรือวางเป็นเอฟเฟกต์ในฉากก็ได้ ภาพวาดด้วย [slashfx](https://github.com/KanghyuckMoon/slashfx) ของ KanghyuckMoon (MIT) อบธาตุใหม่เองได้ด้วย `tools/slash/bake.mjs` [ลองเล่น](https://naka3d.hahaxgg.xyz/play/?scene=blade)
+
+![blade](docs/showcase/blade.webp)
+
 เมนูไฟล์มีของใหม่อีกสองอย่าง คือสุ่มเขาวงกตที่เดินถึงกันทุกห้อง ([ลองเล่น](https://naka3d.hahaxgg.xyz/play/?scene=maze)) และทำเสียงเองจากแถบเลื่อน เก็บในไฟล์ฉากแล้วใช้กับบล็อก "เล่นเสียง" ตัวสร้างเสียงดัดแปลงจาก [ZzFX](https://github.com/KilledByAPixel/ZzFX) (MIT) แผงฉากมีฉากหลังเบลอและโทนสี 7 แบบ
 
 ท่านิ่ง 1,972 แบบ เลือกจากรูปย่อหรือค้นชื่อไทย ใช้เป็นท่ายืนของตัวละคร วางเป็นคีย์ในห้องจัดท่า แล้วส่งออกเป็นภาพพื้นใสหรือโครงเส้น 18 จุด ท่าจาก [Karada Pose](https://github.com/hanageruge/karada-pose) (CC0) [ลองเล่น](https://naka3d.hahaxgg.xyz/play/?scene=pose)

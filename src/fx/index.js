@@ -1,8 +1,8 @@
-// เอฟเฟกต์การ์ตูนที่วางในฉากได้ · ทุกชิ้นคำนวณจากเวลาอย่างเดียว จึงเลื่อนเฟรมได้ และไม่ใช้ไฟล์ภาพ · ไฟล์นี้ไม่แตะ WebGL
+// เอฟเฟกต์การ์ตูนที่วางในฉากได้ · ทุกชิ้นคำนวณจากเวลาอย่างเดียว จึงเลื่อนเฟรมได้ และไม่ใช้ไฟล์ภาพ ยกเว้นรอยฟัน cut_ spin_ · ไฟล์นี้ไม่แตะ WebGL
 import * as T from '../strike/lite.js';
 import SH from './shaders.js';
-import { FXS, FX_IDS, cleanFx } from './names.js';
-export { FXS, FX_IDS, cleanFx };
+import { FXS, FX_IDS, CUTS, cleanFx } from './names.js';
+export { FXS, FX_IDS, CUTS, cleanFx };
 const TAU = Math.PI * 2, rng = (s) => () => { s = (s + 0x6d2b79f5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 
 // ---------- ชุดสี [ร้อนสุด, ร้อน, อุ่น, ควันสว่าง, ควันเงา] ----------
@@ -24,6 +24,10 @@ class Kit {
   arc(pal, { on = 0, dur = 0.5, span = 3.9, rad = 1.5, tilt = [0, 0, 0], y = 1, seed = 1, fast = 2.3, hold = 0.16, roll = 0, lift = 0 }) { const o = this.mesh(new T.PlaneGeometry(1, 1, 64, 6), 'arc', { c0: pal[0], c1: pal[1], c2: pal[2], uOn: on, uDur: dur, uSpan: span, uRad: rad, uSeed: seed, uFast: fast, uHold: hold }, { order: 5 }); o.position.set(-Math.sin(roll) * lift, y + Math.cos(roll) * lift, 0); o.rotateZ(roll).rotateY(tilt[1]).rotateX(tilt[0]).rotateZ(tilt[2]); return o; }
   ring(c, size, at, dur, w = 0.16, k = 0.7) { const o = this.mesh(new T.PlaneGeometry(2, 2), 'ring', { c0: c, uRing: [at, dur, w, k] }, { add: true, order: 1 }); o.rotation.x = -Math.PI / 2; o.position.set(0, 0.04, 0); o.scale.setScalar(size); return o; }
   glow(c, size, y, f) { const o = this.mesh(new T.PlaneGeometry(2, 2), 'glow', { c0: c, uPow: 0 }, { add: true, order: 6 }); o.position.set(0, y, 0); o.scale.setScalar(size); (this.glows ||= []).push([o, f]); return o; }
+  /** รอยฟันจากแผ่นภาพ วาดเมื่อภาพโหลดแล้วเท่านั้น */
+  sheet(S, tint, keep) { const o = this.mesh(new T.PlaneGeometry(1, 1, 56, 5), 'sheet', { c0: tint, uBend: 1, uFlip: 1, uWide: S.round ? 3.6 : 2.9, uDur: S.dur, uKeep: keep }, { add: true, order: 5 }), m = o.material; m.uniforms.uMid = { value: new T.Vector2(0.5, S.round ? 0.5 : 0.66) }; m.blending = T.CustomBlending; m.sheet = S.sheet; o.position.set(0, 1, 0); this.blade = o; return this.swipe({}); }
+  /** half = ครึ่งมุมที่ฟัน (เรเดียน) flip = ฟันย้อนทาง roll/pitch = เอียงใบดาบ */
+  swipe({ half = 1.15, flip = false, roll = -0.3, pitch = 0.12, spin = 0 } = {}) { const o = this.blade, u = o.material.uniforms; u.uFlip.value = flip ? -1 : 1; u.uBend.value = this.S.round ? 1 : Math.min(half, 1.5) / 1.361; o.rotation.set(0, 0, 0); o.rotateZ(this.S.round ? roll * 0.3 : roll).rotateX(-pitch).rotateY(this.S.round ? spin : 0); return this; }
   /** ไฟส่องฉากจริง f(t) → ความแรง 0–1 */
   light(c, y, rad, f) { this.lamp = { c, y, rad, f }; }
   seek(t) { this.U.uT.value = t; for (const [o, f] of this.glows || []) { const k = Math.max(0, f(t, this.U.uStop.value)); o.material.uniforms.uPow.value = k; o.visible = k > 0.002; } return this; }
@@ -57,13 +61,19 @@ const MAKE = {
   leaves(K) { K.bits(54, 1, (i, r) => { const [x, z] = disk(r, 1.5); return { p: [x, 0.3 + r() * 1.7, z], v: [0.3, 0.3 + r() * 0.5, 0.2], drag: 0.3, at: i / 54 * 2.6, s: 0.1 + r() * 0.05, w: 1.35, life: 2.5 }; }, [[1.1, 0.34, 0.06], [0.95, 0.62, 0.12], [0.62, 0.13, 0.1]], { swirl: 0.9, cyc: 2.6 }); },
   paper(K) { K.bits(26, 2, (i, r) => { const [x, z] = disk(r, 1); return { p: [x * 0.3, 0.5, z * 0.3], v: [x * 3.4, 4.2 + r() * 3.4, z * 3.4], drag: 1.7, at: r() * 0.1, s: 0.13 + r() * 0.05, w: 1.35, life: 1.9 + r() * 0.5 }; }, [[1.5, 1.46, 1.36], [1.2, 1.24, 1.34], [1.2, 1.24, 1.34]], { g: 2.6, swirl: 0.35 }); },
 };
+const TINT = { steel: [[1.9, 1.85, 1.75], 0.45, null], fire: [[2.6, 2.2, 2], 1, [16, 6, 1.5]], ice: [[1.6, 1.8, 2.1], 1, [3, 8, 13]], volt: [[2.3, 2.2, 2.8], 1, [8, 6, 16]], ghost: [[1.2, 1.7, 1.35], 1, [2, 11, 5]] };
+for (const id of FX_IDS) { const S = FXS[id]; if (S.sheet) MAKE[id] = (K) => { const [c, keep, l] = TINT[S.cut]; K.sheet(S, c, S.round ? keep * 0.55 : keep); if (l) K.light(l, 1, 5.5, fade(0.04, 7)); }; }
 /** สร้างเอฟเฟกต์หนึ่งตัว ใช้ได้โดยไม่มีจอ */
 export function makeFx(id, seed = 7) { if (!Object.hasOwn(MAKE, id)) return null; const K = new Kit(id, seed); MAKE[id](K); K.seek(0); return K; }
 
 /** เอฟเฟกต์ที่วางในฉาก (วัตถุที่ def.fx) และที่คำสั่งเรียกเล่นชั่วคราว */
 export class SceneFx {
-  constructor(W) { this.W = W; this.live = new Map(); this.shots = []; this.idle = new Map(); }
-  kit(id) { return this.idle.get(id)?.pop() || makeFx(id, 7 + (this.n = (this.n || 0) + 1) * 13); }
+  constructor(W) { this.W = W; this.live = new Map(); this.shots = []; this.idle = new Map(); this.asked = new Map(); this.load = null; }
+  /** ขอแผ่นภาพของรอยฟันล่วงหน้า คืน true เมื่อพร้อมวาด · โหลดพลาดแล้วขอใหม่ได้ */
+  want(id) { const k = FXS[id]?.sheet; if (!k) return true; if (!this.asked.has(k) && this.load) { this.asked.set(k, false); this.load(k).then(() => this.asked.set(k, true), () => this.asked.delete(k)); } return !!this.asked.get(k); }
+  /** รอยฟันของตัวละคร reach = ระยะดาบ half = ครึ่งมุม n = ลำดับคอมโบ */
+  slash(cut, p, { yaw = 0, reach = 2, half = 1.15, n = 0, s = 1 } = {}) { const round = half > 2.4, q = this.shot((round ? 'spin_' : 'cut_') + cut, p, { yaw, s: 1, rate: round ? 1.9 : 1.45 }); if (!q) return null; q.t = 0.055; q.s = reach * 0.92; q.lift = s / q.s; const back = n % 2 === 1; q.cut = { half, flip: back, roll: [-0.42, 0.42, -0.12][n % 3], pitch: 0.16, spin: (n * 2.4) % TAU }; return q; }
+  kit(id) { this.want(id); return this.idle.get(id)?.pop() || makeFx(id, 7 + (this.n = (this.n || 0) + 1) * 13); }
   rest(K, id) { const l = this.idle.get(id) || []; if (l.length < 3) { l.push(K); this.idle.set(id, l); } else K.dispose(); }
   /** ล้างสถานะ ใช้ตอนเริ่มหรือเลิกเล่น */
   reset() { for (const [, q] of this.live) this.rest(q.K, q.id); this.live.clear(); for (const q of this.shots) this.rest(q.K, q.id); this.shots = []; }
@@ -83,7 +93,7 @@ export class SceneFx {
     for (const [e, q] of this.live) if (!keep.has(e)) { this.rest(q.K, q.id); this.live.delete(e); }
     this.shots = this.shots.filter((q) => { const S = FXS[q.id]; q.t += dt * q.o.rate; if (q.t < (S.run ? 1.2 + S.dur : S.dur)) return true; this.rest(q.K, q.id); return false; });
   }
-  place(q, p, yaw, s, o, stop) { const r = q.K.root; r.position.set(...p); r.rotation.set(0, yaw, 0); r.scale.setScalar(s); q.K.tune(o); q.K.U.uStop.value = stop; q.K.seek(q.t); return r; }
+  place(q, p, yaw, s, o, stop) { const r = q.K.root; r.position.set(...p); r.rotation.set(0, yaw, 0); r.scale.setScalar(s); q.K.tune(o); q.K.U.uStop.value = stop; if (q.K.blade) { q.K.swipe(q.cut); q.K.blade.position.y = q.lift || 1; } q.K.seek(q.t); return r; }
   /** กลุ่มที่ต้องวาดเฟรมนี้ */
   roots() { const o = []; for (const q of this.live.values()) if (q.on) { const e = q.e; o.push(this.place(q, e.cp, 0, e.s[1], e.fx, q.stop)); q.K.root.quaternion.set(...e.cq); } for (const q of this.shots) o.push(this.place(q, q.p, q.yaw, q.s, q.o, FXS[q.id].run ? 1.2 : 1e9)); return o; }
   lights(cam, n = 4) { const l = [], add = (q, p, s, o, stop) => { const a = q.K.lamp; if (!a) return; const k = a.f(q.t, stop) * o.a * 2 ** o.bri; if (k < 0.02) return; l.push({ p: [p[0], p[1] + a.y * s, p[2]], c: turn(a.c, o.hue).map((v) => v * k), r: a.rad * s, d: cam ? Math.hypot(p[0] - cam[0], p[2] - cam[2]) : 0 }); }; for (const q of this.live.values()) if (q.on && q.e) add(q, q.e.cp, q.e.s[1], q.e.fx, q.stop); for (const q of this.shots) add(q, q.p, q.s, q.o, FXS[q.id].run ? 1.2 : 1e9); return l.sort((a, b) => a.d - b.d).slice(0, n); }
