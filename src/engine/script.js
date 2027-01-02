@@ -40,6 +40,7 @@ export function eachField(l, type, f) { for (const r of l || []) for (const [o, 
 export function boxDist(e, p) { const b = e.model.bounds, l = qRot(qConj(e.cq), sub(p, e.cp)); let s = 0; for (let i = 0; i < 3; i++) { const a = b.min[i] * e.s[i], c = b.max[i] * e.s[i], d = l[i] < a ? a - l[i] : l[i] > c ? l[i] - c : 0; s += d * d; } return Math.sqrt(s); }
 const topOf = (e) => { const b = e.model.bounds, m = add(e.cp, qRot(e.cq, [(b.min[0] + b.max[0]) / 2 * e.s[0], 0, (b.min[2] + b.max[2]) / 2 * e.s[2]])); return [m[0], e.def.zone ? e.cp[1] : e.cp[1] + b.max[1] * e.s[1], m[2]]; };
 const over = (e, p, y0, y1, pad) => { const b = e.model.bounds, l = qRot(qConj(e.cq), sub(p, e.cp)), t = l[1] - b.max[1] * e.s[1]; return t > y0 && t < y1 && l[0] > b.min[0] * e.s[0] - pad && l[0] < b.max[0] * e.s[0] + pad && l[2] > b.min[2] * e.s[2] - pad && l[2] < b.max[2] * e.s[2] + pad; };
+const FLIP = { '>=': '<', '<': '>=', '==': '!=', '!=': '==' };
 const PAIR = { touch: 'leave', leave: 'touch', stand: 'unstand', unstand: 'stand' };
 
 export class Script {
@@ -52,9 +53,11 @@ export class Script {
   put(v, n) { if (Object.hasOwn(BUILTIN, v) || itemVar(v)) return; this.vars.set(v, n); if (this.hud.has(v)) { this.hud.set(v, n); this.G.hud?.vars(this.hud); } }
   cmp(o, a = this.get(o.v)) { const n = o.n; return o.op === '>=' ? a >= n : o.op === '<' ? a < n : o.op === '==' ? Math.abs(a - n) < 1e-6 : Math.abs(a - n) >= 1e-6; }
   test(c) { return (c.r.if || []).every((o) => (o.c === 'var' ? this.cmp(o) : o.c === 'has' ? this.cmp(o, this.G.bag?.count(o.i) || 0) : o.c === 'chance' ? Math.random() * 100 < o.n : (() => { const t = this.ref(c.e, o.to), on = !!t && !t.gone && t.ai?.st !== 'dead'; return o.is === 'on' ? on : !on; })())); }
+  /** ไขประตูแล้วกุญแจหมด เงื่อนไข "ไม่มีกุญแจ" จะกลับมาเป็นจริง: กฎกดใช้ที่เป็นด้านตรงข้ามของกฎครั้งเดียวที่ทำไปแล้ว ไม่ใช้อีก */
+  spent(c) { const f = c.r.if; if (c.r.on !== 'use' || f?.length !== 1) return false; const q = f[0]; return this.rules.some((o) => { const p = o.r.if?.[0]; return o !== c && o.e === c.e && o.done && o.r.once && o.r.on === 'use' && o.r.if.length === 1 && p.c === q.c && (p.c === 'has' ? p.i === q.i : p.c === 'var' && p.v === q.v) && p.n === q.n && FLIP[p.op] === q.op; }); }
   /** เหตุการณ์เกิดกับวัตถุ: ตรวจเงื่อนไขทุกกฎก่อน แล้วค่อยเริ่มทำ */
   emit(e, on, f) { this.start(this.rules.filter((c) => c.e === e && c.r.on === on && (!f || f(c)))); }
-  start(l) { for (const c of l.filter((c) => !c.done && !c.run && this.test(c))) { if (c.r.once) c.done = true; const q = PAIR[c.r.on]; if (q) for (const o of this.rules) if (o.e === c.e && o.r.on === q && o.run) { o.run.i = 1e9; o.run = null; } c.run = { c, i: 0, w: 0 }; this.runs.push(c.run); } }
+  start(l) { for (const c of l.filter((c) => !c.done && !c.run && this.test(c) && !this.spent(c))) { if (c.r.once) c.done = true; const q = PAIR[c.r.on]; if (q) for (const o of this.rules) if (o.e === c.e && o.r.on === q && o.run) { o.run.i = 1e9; o.run = null; } c.run = { c, i: 0, w: 0 }; this.runs.push(c.run); } }
   close(e, r) { const p = this.G.P.ch.p; let d = 1e9; for (const y of [0.3, 0.9, 1.45]) d = Math.min(d, boxDist(e, [p[0], p[1] + y, p[2]])); return d - 0.36 <= r + 0.04; }
   pressed(e) { const C = this.G.P.ch; if (C.ground && over(e, C.p, -0.3, 0.25, 0.16)) return true; return this.W.phys.bodies.some((b) => b.ent !== e && over(e, b.p, 0, b.r + 0.1, Math.min(...b.h) * 0.5)); }
   state(c) { const o = c.r.on; if (o === 'touch' || o === 'leave') return !c.e.gone && this.G.P.st !== 'dead' && this.close(c.e, c.r.r); if (o === 'stand' || o === 'unstand') return !c.e.gone && this.pressed(c.e); return this.cmp(c.r); }
@@ -70,7 +73,7 @@ export class Script {
     const s = this.sig; this.sig = []; if (s.length) go.push(...this.rules.filter((c) => c.r.on === 'signal' && s.includes(c.r.sig))); this.start(go);
     this.run(dt); if (G.won) return;
     // ของที่กดใช้ได้ใกล้ที่สุด
-    let best = null, bd = 1e9; if (G.P.st !== 'dead') for (const c of this.rules) if (c.r.on === 'use' && !c.done && !c.run && !c.e.gone && !(c.r.do[0]?.a === 'become' && c.r.do[0].to === 'self' && c.e.char === G.P.char) && this.close(c.e, c.r.r)) { const d = boxDist(c.e, G.P.c); if (d < bd && this.test(c)) { bd = d; best = c; } } const n = best ? null : G.talkable(), key = best || n; const lb = best ? best.r.label : n ? (G.tk ? (G.tk.T.choices.length ? (G.tk.sel >= 0 ? 'ถาม' : 'ลาก่อน') : 'ต่อไป') : 'คุยกับ' + n.name) : null; if (key !== this.near || lb !== this.lb) { this.near = key; this.lb = lb; G.hud?.prompt(lb); }
+    let best = null, bd = 1e9; if (G.P.st !== 'dead') for (const c of this.rules) if (c.r.on === 'use' && !c.done && !c.run && !c.e.gone && !(c.r.do[0]?.a === 'become' && c.r.do[0].to === 'self' && c.e.char === G.P.char) && this.close(c.e, c.r.r)) { const d = boxDist(c.e, G.P.c); if (d < bd && this.test(c) && !this.spent(c)) { bd = d; best = c; } } const n = best ? null : G.talkable(), key = best || n; const lb = best ? best.r.label : n ? (G.tk ? (G.tk.T.choices.length ? (G.tk.sel >= 0 ? 'ถาม' : 'ลาก่อน') : 'ต่อไป') : 'คุยกับ' + n.name) : null; if (key !== this.near || lb !== this.lb) { this.near = key; this.lb = lb; G.hud?.prompt(lb); }
     if (this.day) { const d = this.day; d.t += dt; const f = d.d > 0 ? Math.min(1, d.t / d.d) : 1; this.W.env.hour = (((d.a + d.k * f) % 24) + 24) % 24; if (f >= 1) this.day = null; }
   }
   use() { const n = this.near; if (n && !n.r?.on) { this.G.talk(n); return true; } if (n) { this.emit(n.e, 'use', (c) => this.close(c.e, c.r.r)); return true; } return false; }
