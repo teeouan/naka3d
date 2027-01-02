@@ -41,6 +41,8 @@ The interface and code comments are in Thai.
 
 ![vfx](docs/showcase/vfx.webp)
 
+[ดูคลิปแนะนำ 1 นาที](https://youtu.be/hLqhKoaVDiA) หรือ[คลิปสอนเริ่มจากฉากเปล่า 2 นาที](https://youtu.be/8001jMe94pU)
+
 รอยฟันดาบห้าธาตุ เหล็ก ไฟ น้ำแข็ง สายฟ้า วิญญาณ เลือกให้ตัวละครได้ที่ช่อง "รอยฟัน" รอยจะกว้างเท่ามุมที่ดาบโดนจริงและสลับทางตามคอมโบ หรือวางเป็นเอฟเฟกต์ในฉากก็ได้ ภาพวาดด้วย [slashfx](https://github.com/KanghyuckMoon/slashfx) ของ KanghyuckMoon (MIT) อบธาตุใหม่เองได้ด้วย `tools/slash/bake.mjs` [ลองเล่น](https://naka3d.hahaxgg.xyz/play/?scene=blade)
 
 ![blade](docs/showcase/blade.webp)
