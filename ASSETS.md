@@ -132,6 +132,14 @@ No image, model or sound files. Shapes, shaders and sounds are generated from co
 
 No image, model or sound files. The 20 cartoon effects are our own shaders and geometry. Custom sounds are synthesised with code adapted from ZzFX 1.4.1 by Frank Force (MIT, `web/licenses.txt`). Mazes use our own implementation of the Wave Function Collapse idea by Maxim Gumin.
 
+## Sword slashes (`slash/`)
+
+| Files | Source | Licence |
+|---|---|---|
+| `phys` `fire` `cold` `shock` `bone`, each also as `_o` (all round) | Rendered with slashfx by KanghyuckMoon from our own swing paths and element recipes (`tools/slash/`; fire uses its stock recipe). https://github.com/KanghyuckMoon/slashfx | MIT |
+
+Colour on the left half, coverage on the right half, both premultiplied, 4 x 4 pictures.
+
 ## Sounds (`sfx/`)
 
 | Files | Source | Licence |

@@ -7,6 +7,10 @@ export const FXS = {
   puff: { n: 'ควันปุย', dur: 0.8 }, land: { n: 'ฝุ่นลงพื้น', dur: 0.78 }, hop: { n: 'ฝุ่นกระโดด', dur: 0.75 }, smoke: { n: 'ควันลอย', dur: 2.4, run: true },
   shield: { n: 'โล่รังผึ้ง', dur: 3 }, leaves: { n: 'ใบไม้ปลิว', dur: 2.6, run: true }, paper: { n: 'กระดาษปลิว', dur: 2.5 },
 };
+/** รอยฟันจากแผ่นภาพ web/assets/slash (อบด้วย slashfx) · cut_ = โค้งหน้าตัว spin_ = รอบตัว · sheet = ชื่อไฟล์ */
+export const CUTS = { steel: 'เหล็ก', fire: 'ไฟ', ice: 'น้ำแข็ง', volt: 'สายฟ้า', ghost: 'วิญญาณ' };
+const FILE = { steel: 'phys', fire: 'fire', ice: 'cold', volt: 'shock', ghost: 'bone' };
+for (const k in CUTS) { FXS['cut_' + k] = { n: 'รอยฟัน' + CUTS[k], dur: 0.82, sheet: FILE[k], cut: k }; FXS['spin_' + k] = { n: 'หมุนฟัน' + CUTS[k], dur: 0.82, sheet: FILE[k] + '_o', cut: k, round: true }; }
 export const FX_IDS = Object.keys(FXS);
 const num = (v, d, a, b) => (v != null && Number.isFinite(+v) ? Math.min(b, Math.max(a, +v)) : d);
 /** ค่าที่ปรับได้: หมุนสี ความสว่าง ความทึบ ความเร็ว เล่นแบบไหน (loop วน, once ครั้งเดียวตอนเริ่ม, call รอคำสั่ง) */

@@ -1,0 +1,42 @@
+{
+ "phys": {
+  "path": "arc",
+  "element": "name = \"x\"\n[traits]\nsolidity = 0.0\nfluidity = 0.55\nenergy = 0.45\nweight = 0.2\nsharpness = 1.0\nglow = 0.9\nturbulence = 0.1\n[colours]\nbody = [\"#747b84\", \"#c9d0d6\", \"#8d9298\"]\ndark = \"#101216\"\nedge = \"#f4f6ff\"\ncore = \"#ffffff\"\nfloor = \"#5c6066\"\n[layers]\nsplash = 0.0\ndroplets = 0.0\nwisps = 0.0\nhaze = 0.0\npool = 0.0\nswirl = 0.0\ncrest = 0.0\nstar = 0.0\nlines = 0.0\nflash = 0.15\nsheet = 0.7\nedges = 1.0\nsparks = 0.35\nopacity = 0.8\n"
+ },
+ "phys_o": {
+  "path": "ring",
+  "element": "name = \"x\"\n[traits]\nsolidity = 0.0\nfluidity = 0.55\nenergy = 0.45\nweight = 0.2\nsharpness = 1.0\nglow = 0.9\nturbulence = 0.1\n[colours]\nbody = [\"#747b84\", \"#c9d0d6\", \"#8d9298\"]\ndark = \"#101216\"\nedge = \"#f4f6ff\"\ncore = \"#ffffff\"\nfloor = \"#5c6066\"\n[layers]\nsplash = 0.0\ndroplets = 0.0\nwisps = 0.0\nhaze = 0.0\npool = 0.0\nswirl = 0.0\ncrest = 0.0\nstar = 0.0\nlines = 0.0\nflash = 0.15\nsheet = 0.7\nedges = 1.0\nsparks = 0.35\nopacity = 0.8\n"
+ },
+ "bone": {
+  "path": "arc",
+  "element": "name = \"x\"\n[traits]\nsolidity = 0.0\nfluidity = 0.8\nenergy = 0.1\nweight = -0.3\nsharpness = 0.2\nglow = 0.4\nturbulence = 0.85\n[colours]\nbody = [\"#3f9c55\", \"#8fdc9a\", \"#57b36a\"]\ndark = \"#08180f\"\nedge = \"#c0ffd0\"\ncore = \"#eafff0\"\nfloor = \"#3a8a52\"\n"
+ },
+ "bone_o": {
+  "path": "ring",
+  "element": "name = \"x\"\n[traits]\nsolidity = 0.0\nfluidity = 0.8\nenergy = 0.1\nweight = -0.3\nsharpness = 0.2\nglow = 0.4\nturbulence = 0.85\n[colours]\nbody = [\"#3f9c55\", \"#8fdc9a\", \"#57b36a\"]\ndark = \"#08180f\"\nedge = \"#c0ffd0\"\ncore = \"#eafff0\"\nfloor = \"#3a8a52\"\n"
+ },
+ "fire": {
+  "path": "arc",
+  "element": "fire.toml"
+ },
+ "fire_o": {
+  "path": "ring",
+  "element": "fire.toml"
+ },
+ "cold": {
+  "path": "arc",
+  "element": "name = \"x\"\n[traits]\nsolidity = 0.95\nfluidity = 0.05\nenergy = 0.3\nweight = 0.45\nsharpness = 0.95\nglow = 0.65\nturbulence = 0.2\n[colours]\nbody = [\"#6eaaf5\", \"#bfe4ff\", \"#82dceb\", \"#eaf6ff\", \"#5f8fe0\"]\ndark = \"#14284e\"\nedge = \"#a0e1ff\"\ncore = \"#f2fbff\"\nfloor = \"#5a90d0\"\n"
+ },
+ "cold_o": {
+  "path": "ring",
+  "element": "name = \"x\"\n[traits]\nsolidity = 0.95\nfluidity = 0.05\nenergy = 0.3\nweight = 0.45\nsharpness = 0.95\nglow = 0.65\nturbulence = 0.2\n[colours]\nbody = [\"#6eaaf5\", \"#bfe4ff\", \"#82dceb\", \"#eaf6ff\", \"#5f8fe0\"]\ndark = \"#14284e\"\nedge = \"#a0e1ff\"\ncore = \"#f2fbff\"\nfloor = \"#5a90d0\"\n"
+ },
+ "shock": {
+  "path": "arc",
+  "element": "lightning.toml"
+ },
+ "shock_o": {
+  "path": "ring",
+  "element": "lightning.toml"
+ }
+}

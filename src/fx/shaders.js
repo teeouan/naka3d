@@ -24,6 +24,22 @@ vec3 paint(vec3 c) {
 `;
 const GONE = 'gl_Position = vec4(2., 2., 2., 1.); return;';
 export default {
+  // ---------- รอยฟันจากแผ่นภาพ: ครึ่งซ้ายคือสี ครึ่งขวาคือความทึบ คูณกันไว้แล้วทั้งคู่ ดัดแผ่นตามมุมที่ฟัน ----------
+  'sheet.vert': COMMON + `
+uniform float uBend, uFlip, uWide; uniform vec2 uMid; varying vec3 vP;
+void main() {
+  float a = (uv.x - .5) * TAU, s = sin(a), c = cos(a), far = min(uMid.x / max(abs(s), 1e-4), (c > 0. ? uMid.y : 1. - uMid.y) / max(abs(c), 1e-4)), r = far * uv.y, w = clamp(a * uBend, -PI, PI) * uFlip;
+  vP = vec3(uMid.x + s * r, uMid.y - c * r, r * uWide);
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(-sin(w) * r * uWide, 0., cos(w) * r * uWide, 1.);
+}`,
+  'sheet.frag': COMMON + `
+uniform sampler2D uSheet; uniform vec3 c0; uniform float uDur, uKeep; varying vec3 vP;
+vec4 cell(float n) { vec2 q = (vec2(mod(n, 4.), floor(n / 4.)) + clamp(vP.xy, .004, .996)) / 4. * vec2(.5, 1.); return vec4(textureLod(uSheet, q, 0.).rgb, textureLod(uSheet, q + vec2(.5, 0.), 0.).g); }
+void main() {
+  float k = uT / uDur; if (k < 0. || k > 1.) discard; float f = clamp(k * 15.5 - .5, 0., 15.), n = floor(f);
+  vec4 c = mix(cell(n), cell(min(n + 1., 15.)), f - n) * mix(uKeep, 1., smoothstep(.62, .92, vP.z)) * sat((1. - k) / .45) * uA;
+  gl_FragColor = vec4(paint(c.rgb * c0), c.a * .85);
+}`,
   // ---------- ก้อนปั้น: ไฟ ควัน ฝุ่น ----------
   'puff.vert': COMMON + `
 attribute vec4 seed, pos, vel, body; attribute vec2 heat;

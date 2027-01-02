@@ -1,6 +1,7 @@
 // ฉากตัวอย่าง "ลานเอฟเฟกต์": เดินเข้าใกล้แท่นแล้วเอฟเฟกต์ทำงานพร้อมเสียงที่ทำจากตัวเลขล้วน
 import { Terrain } from '../engine/terrain.js';
-import { FXS, FX_IDS } from '../fx/names.js';
+import { FXS, FX_IDS as ALL } from '../fx/names.js';
+const FX_IDS = ALL.filter((k) => !FXS[k].sheet); // รอยฟันมีลานของตัวเองใน blade.js
 import { roll } from '../sound/zz.js';
 import { PRESETS } from './cast.js';
 import { fbm, smooth, lerp, rng, clamp } from '../engine/math.js';
