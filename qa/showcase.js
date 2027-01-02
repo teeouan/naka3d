@@ -1,8 +1,8 @@
 // ถ่ายเฟรมของโชว์เคสใน README ทีละเฟรม (ไม่ขึ้นกับความเร็วเครื่อง) แล้วรวมด้วย tools/showcase.py
 //   CLIP=island node qa/shot.mjs 960 540 "scene=demo&fresh&strict&lock&q=high" qa/showcase.js
-//   CLIP: editor island lab dance cast zombie fps tennis craft village garden anime nara swarm pixel fist strike duel legion gait ro folk market pose yard
+//   CLIP: editor island lab dance cast zombie fps tennis craft village garden anime nara swarm pixel fist strike duel legion gait ro folk market pose yard climb
 export default async ({ page, ev, shot, wait }) => {
-  const name = process.env.CLIP, FPS = 12, only = process.env.ONLY ? process.env.ONLY.split(',').map(Number) : null;
+  const name = process.env.CLIP, FPS = +process.env.FPS || 12, only = process.env.ONLY ? process.env.ONLY.split(',').map(Number) : null;
   await ev(`(() => { const a = __naka; a.pause = true; window.dt = 1 / 60; window.inp = () => ({});
     window.adv = (n) => { const R = a.R, f = R.render; R.render = (sc, cam) => R.camera(cam, R.w / R.h); for (let i = 0; i < n; i++) { a.time += dt; a.step(dt); } R.render = f; };
     window.draw = () => { a.step(0.0001); };
@@ -45,6 +45,12 @@ export default async ({ page, ev, shot, wait }) => {
     yard: async () => {
       await bare(); await ev(`(() => { const A = __naka, W = A.W, y = W.terrain.height(0, 0); A.ed.sel = []; A.ed.piv = [0, y + 1.1, -1]; A.ed.dist = 15; A.ed.pitch = .2; A.ed.yaw = .1; window.W0 = W; window.big = W.ents.filter((e) => e.k === 'wc_oak' || e.k === 'wc_tall').sort((a, b) => b.r - a.r)[0]; })()`);
       await roll(60, (i) => i < 26 ? `__naka.ed.yaw = ${0.1 + i * 0.016}; __naka.ed.dist = ${15 - i * 0.08}; ${i === 13 ? 'W0.gale.gust(17, Math.atan2(-big.p[2], big.p[0]) * 180 / Math.PI, big.p)' : '0'}` : i === 26 ? `(() => { const e = __naka.ed; e.piv = [big.p[0], big.p[1] + big.r * .85, big.p[2]]; e.dist = big.r * 3.6; e.pitch = .1; e.yaw = Math.atan2(-big.p[0], -big.p[2]); e.apply(); })()` : '0');
+    },
+    // ลานตู้สินค้า: บอทวิ่งข้ามของเตี้ย ปีนบันไดลิงสองช่วง แล้วถึงประตูชัย กล้องเฉียงข้าง (เปิดด้วย scene=climb)
+    climb: async () => {
+      await page.waitForFunction(`(__naka.play && __naka.W.lib.sp?.has('aj_climb_ladderwalk')) || (__naka.W.lib.sp?.need('aj_climb_ladderwalk'), false)`, null, { timeout: 60000 });
+      await ev(`go(); adv(20); (() => { const G = __naka.G, P = G.P, R = [[20, 'v'], [15.6, 'v'], [11.4, 'v'], [5.25, 'c'], [1.2, 'v'], [-2.05, 'c'], [-5.4, 'v'], [-8.3, 'g']]; G.yaw = 0; window.ri = 0; window.cool = 0; inp = () => { const hit = {}; if (ri >= R.length || G.won) return {}; const [z, k] = R[ri], d = P.ch.p[2] - z; cool--; if (P.st === 'move' && cool < 0) { if (k === 'v' && d < 1.6 && d > 0) { hit.jump = 1; cool = 6; } if (k === 'c' && G.sc.ld && !G.sc.ld.high) { hit.use = 1; cool = 20; } } if (P.st === 'move' && P.ch.p[2] < z - .35) ri++; return { y: 1, jump: !!hit.jump, hit }; };
+        window.cs = null; G.camPos = () => { const c = P.ch.p, up = P.st === 'climb' ? 1 : 0, w = [c[0] - 2.7 + up * .4, c[1] + 1.25, c[2] + 1.7 + up * .3], t = [c[0], c[1] + .95, c[2] - .25]; if (!cs) cs = [w, t]; cs = [cs[0].map((v, i) => v + (w[i] - v) * .14), cs[1].map((v, i) => v + (t[i] - v) * .2)]; const v = cs[1].map((q, i) => q - cs[0][i]), l = Math.hypot(...v); G.cam.p = cs[0]; G.cam.dir = v.map((q) => q / l); P.hidden = false; }; adv(2); })()`); await roll(+process.env.N || 152);
     },
     // ท่านิ่ง: สามตัวเปลี่ยนท่าพร้อมกัน แล้ววนดูลานเช้า (เปิดด้วย scene=pose)
     pose: async () => {

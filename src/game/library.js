@@ -7,6 +7,7 @@ import { parseGLB, buildModels, boundsOf } from '../engine/gltf.js';
 import { loadItems } from './items.js';
 import { norm, cross, sub } from '../engine/math.js';
 import { SETS } from './mech.js';
+import { RUNG, FIRST, topOf } from './park.js';
 import { Kit } from '../engine/kit.js';
 import { rigOf } from '../engine/rig.js';
 import { TOWN_FILES, loadTown } from './town.js';
@@ -42,7 +43,13 @@ const ring = () => { const o = [], n = 40, m = 10, P = (i, k) => { const a = i /
 // ชิ้นส่วนกลไก ประกอบจากกล่องและทรงกระบอก
 const triOf = (m, s, p, rz = 0) => { const c = Math.cos(rz), n = Math.sin(rz), q = m.geo.pos, o = []; for (let i = 0; i < q.length; i += 9) { const t = []; for (let k = 0; k < 9; k += 3) { const x = q[i + k] * s[0], y = q[i + k + 1] * s[1], z = q[i + k + 2] * s[2]; t.push(x * c - y * n + p[0], x * n + y * c + p[1], z + p[2]); } o.push(t); } return o; };
 const rod = () => lathe([[0, 0], [0.5, 0], [0.5, 1], [0, 1]], 12), disc = () => lathe([[0, 0], [0.5, 0], [0.5, 0.7], [0.45, 1], [0, 1]], 32), join = (...l) => shape(l.flat());
+/** บันไดลิง n ขั้น ยอดเสมอพื้นชั้นบน ราวจับเลยขึ้นไป 74 ซม. แล้วงอลงฝั่งชั้นบน (-z) ระยะขั้นตรงกับท่าปีน */
+const ladder = (n) => { const H = topOf(n), R = H + 0.74, o = []; for (const x of [-0.259, 0.259]) o.push(triOf(cube(), [0.04, R, 0.05], [x, 0, 0]), triOf(cube(), [0.04, 0.04, 0.28], [x, R - 0.02, -0.115]), triOf(cube(), [0.04, 0.74, 0.045], [x, H, -0.232]), triOf(cube(), [0.07, 0.05, 0.1], [x, 0, 0])); for (let i = 0; i < n; i++) o.push(triOf(cube(), [0.5, 0.032, 0.054], [0, FIRST + RUNG * i - 0.016, 0])); return [`บันไดลิง ${H.toFixed(1)} ม.`, join(...o), { tint: '#c9a13a', metal: 0.7, rough: 0.42, ladder: n }]; };
+/** ราวกันตกกว้าง 2 ม. สูง 92 ซม. พอดีกับท่าข้าม */
+const rail = () => join(...[-0.9, 0.9].flatMap((x) => [triOf(cube(), [0.06, 0.88, 0.06], [x, 0, 0]), triOf(cube(), [0.16, 0.03, 0.16], [x, 0, 0])]), triOf(cube(), [2, 0.07, 0.08], [0, 0.85, 0]), triOf(cube(), [1.8, 0.05, 0.045], [0, 0.5, 0]), triOf(cube(), [1.8, 0.05, 0.045], [0, 0.2, 0]));
 const parts = () => ({
+  rail: ['ราวกันตก', rail(), { tint: '#d8b13c', metal: 0.5, rough: 0.45 }],
+  ladder: ladder(7), ladder_m: ladder(11), ladder_l: ladder(16),
   grille: ['ประตูเหล็กซี่', join(...[-0.6, -0.36, -0.12, 0.12, 0.36, 0.6].map((x) => triOf(rod(), [0.075, 2.05, 0.075], [x, 0, 0])), ...[0.3, 1.05, 1.8].map((y) => triOf(cube(), [1.46, 0.09, 0.06], [0, y, 0]))), { metal: 0.8, rough: 0.45, tint: '#6b7480' }],
   plate: ['แผ่นเหยียบ', join(triOf(cube(), [1.7, 0.1, 1.7], [0, 0, 0]), triOf(cube(), [1.35, 0.04, 1.35], [0, 0.1, 0])), { tint: '#c2a15a', metal: 0.35, rough: 0.5 }],
   pad: ['แท่นกลม', join(triOf(disc(), [1.8, 0.14, 1.8], [0, 0, 0]), triOf(disc(), [1.2, 0.05, 1.2], [0, 0.14, 0])), { tint: '#8b8f94', metal: 0.2, rough: 0.5 }],

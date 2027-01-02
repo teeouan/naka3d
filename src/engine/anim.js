@@ -85,8 +85,11 @@ export class Animator {
     for (let i = 0; i < this.n; i++) this.world[i * 16 + 13] += this.drop; for (const q of this.legs) { this.reach(q, q.g - this.drop); if (Math.abs(q.nx) + Math.abs(q.nz) > 0.01) this.turn(q.F, between([0, 1, 0], [-q.nx * 0.85, 1, -q.nz * 0.85]), this.at(q.f)); } this.skin();
   }
   /** งอขาสองท่อนให้เท้าขยับขึ้นลง up เมตร เข่าอยู่ฝั่งเดิม เท้าคงมุมเดิม */
-  reach(q, up) {
-    const A = this.at(q.u), B = this.at(q.l), C = this.at(q.f), l1 = len(sub(B, A)), l2 = len(sub(C, B)), to = [C[0], C[1] + up, C[2]], d = sub(to, A), D = len(d); if (l1 < 1e-4 || l2 < 1e-4 || D < 1e-4) return;
+  reach(q, up) { const C = this.at(q.f); this.bend(q, [C[0], C[1] + up, C[2]]); }
+  /** ดึงปลายแขนขา (ต้น กลาง ปลาย = ลำดับกระดูก) ไปหาจุด to ในพิกัดตัวละคร ตามน้ำหนัก w · เรียกหลัง update */
+  pull(u, l, f, to, w = 1) { const key = `${u},${l},${f}`, q = ((this.limbs ||= {})[key] ||= (() => { const J = this.model.skin.joints, un = (r) => J.map((_, i) => i).filter((i) => { for (let k = i; k >= 0; k = J[k].parent) if (k === r) return true; return false; }); return { u, l, f, U: un(u), L: un(l), F: un(f) }; })()), C = this.at(f); this.bend(q, C.map((v, i) => v + (to[i] - v) * w)); this.skin(); }
+  bend(q, to) {
+    const A = this.at(q.u), B = this.at(q.l), C = this.at(q.f), l1 = len(sub(B, A)), l2 = len(sub(C, B)), d = sub(to, A), D = len(d); if (l1 < 1e-4 || l2 < 1e-4 || D < 1e-4) return;
     const r = clamp(D, Math.abs(l1 - l2) + 1e-3, l1 + l2 - 1e-4), n = norm(d), k = sub(B, A); let p = mad(k, n, -dot(k, n)); if (len(p) < l1 * 0.02) p = mad([0, 0, 1], n, -n[2]); if (len(p) < 1e-5) return; p = norm(p);
     const x = (l1 * l1 - l2 * l2 + r * r) / (2 * r), y = Math.sqrt(Math.max(0, l1 * l1 - x * x)), B2 = mad(mad(A, n, x), p, y), C2 = mad(A, n, r), W = this.world, keep = q.F.map((i) => W.slice(i * 16, i * 16 + 16)); this.turn(q.U, between(k, sub(B2, A)), A); this.turn(q.L, between(sub(this.at(q.f), this.at(q.l)), sub(C2, B2)), B2);
     const m = sub(C2, C); q.F.forEach((i, j) => { const o = keep[j]; o[12] += m[0]; o[13] += m[1]; o[14] += m[2]; W.set(o, i * 16); });

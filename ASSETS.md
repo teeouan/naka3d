@@ -34,6 +34,14 @@ Motions: Booca All Sports, booca.org, CC BY 4.0 (https://creativecommons.org/lic
 - Running and Nordic walking: mean steps from Fukuchi et al. 2017 and 2018 (figshare 4543435 and 5722711), CC BY 4.0, changed.
 - Not included: the Booca figure, muscles, equipment, app code, logo and film. The name "Booca" is only used to name the source.
 
+## `ajian/*`: Ajian Motion, MIT (motion data only)
+
+Copyright (c) 2026 Ajian Motion contributors. The full MIT text is in `web/assets/ajian/LICENSE.txt`.
+
+- Source: https://github.com/Ajian-Motion/ajian-motion at commit `f2fcfed`, files `rig.json` and `Motions/JSON/*`. Its `NOTICE.md` puts standalone motion data under MIT.
+- Changed by us: 200 clips reduced to 22 joints and 30 frames per second, keys thinned to 1 degree, left and right axes converted, finger poses reduced to one grip per hand, Thai names added (`tools/ajian.mjs`, `tools/ajian-th.json`). The vault and ladder moves are cut from seven of these clips and re-timed in `src/game/park.js`.
+- Not included: the Ajian character (`Ajian-AC02.ajian`, `Start.html`), which has its own license, and the props, viewer and controller code.
+
 ## `poses/*`: Karada Pose, CC0 1.0
 
 - Source: https://github.com/hanageruge/karada-pose at commit `ed4169b`, by @hanageruge. Some poses come from other CC0 collections, listed in its `data/sources.json`.

@@ -1,4 +1,5 @@
 // คลังท่ากีฬา 2,145 คลิป จาก Booca All Sports (booca.org, ท่า CC BY 4.0) ย่อด้วย tools/sports.mjs · โหลดทีละกลุ่มเมื่อใช้ · ไม่แตะ WebGL
+// รวมท่าเคลื่อนไหว 200 คลิปจาก Ajian Motion (ข้อมูลท่า MIT, รหัสขึ้นต้น aj_) ย่อด้วย tools/ajian.mjs
 // ref = 'lib:s:<รหัส>' เล่นอยู่กับที่ · 'lib:s:<รหัส>.at' คงการเคลื่อนที่และตำแหน่งเดิมไว้ ใช้กับท่าคู่ที่วางสองตัวจุดเดียวกัน
 import { rigOf, reader, bakeClip } from '../engine/rig.js';
 import { qMul } from '../engine/math.js';
@@ -8,12 +9,12 @@ import { strideOf } from './gcd.js';
 export const SREF = /^lib:s:([a-z0-9_]{1,60})(\.at)?$/, HOME = 'https://booca.org';
 export const sportRefs = (o) => [...new Set([...JSON.stringify(o?.ents || []).matchAll(/"lib:s:([a-z0-9_]{1,60})(?:\.at)?"/g)].map((m) => m[1]))];
 export class Sports {
-  /** get(ชื่อไฟล์) → ArrayBuffer */
-  constructor(get) { this.get = get; this.by = new Map(); this.groups = null; this.buf = new Map(); this.src = sportModel(); this.clips = new Map(); }
+  /** get(ชื่อไฟล์) → ArrayBuffer · more = ตัวโหลดของคลังที่สอง (ท่าเคลื่อนไหว) */
+  constructor(get, more = null) { this.get = get; this.more = more; this.by = new Map(); this.groups = null; this.buf = new Map(); this.src = sportModel(); this.clips = new Map(); }
   /** รายชื่อท่าทั้งหมด โหลดครั้งเดียว */
-  index() { return (this.ix ||= this.get('index.json').then((b) => { const d = JSON.parse(new TextDecoder().decode(b)); this.files = d.files; this.groups = d.sports.map((s) => { const name = s.th || s.en; return [name, s.m.map(([k, n, f, file, at, size, role, th]) => { const x = { id: k, ref: 'lib:s:' + k, label: (th || n) + (role ? ` (${role})` : ''), find: `${name} ${s.en} ${n} ${th || ''} ${role || ''}`.toLowerCase(), sport: name, loop: !!(f & 1), gear: !!(f & 2), pair: !!(f & 4), file, at, size }; this.by.set(k, x); return x; })]; }); return this; }).catch((e) => { this.ix = null; throw e; })); }
+  index() { return (this.ix ||= Promise.all([this.get, this.more].filter(Boolean).map((g) => g('index.json').then((b) => [g, JSON.parse(new TextDecoder().decode(b))]))).then((packs) => { this.files = []; this.groups = packs.flatMap(([get, d]) => { const base = this.files.length; this.files.push(...d.files.map((f) => [get, f + '.bin'])); return d.sports.map((s) => { const name = s.th || s.en; return [name, s.m.map(([k, n, f, file, at, size, role, th]) => { const x = { id: k, ref: 'lib:s:' + k, label: (th || n) + (role ? ` (${role})` : ''), find: `${name} ${s.en} ${n} ${th || ''} ${role || ''}`.toLowerCase(), sport: name, loop: !!(f & 1), gear: !!(f & 2), pair: !!(f & 4), file: base + file, at, size }; this.by.set(k, x); return x; }), d.kind || 'กีฬา']; }); }); return this; }).catch((e) => { this.ix = null; throw e; })); }
   has(id) { const x = this.by.get(id); return !!x && this.buf.get(x.file) instanceof Uint8Array; }
-  async need(id) { await this.index(); const x = this.by.get(id); if (!x) throw new Error('ไม่พบท่านี้ในคลังกีฬา'); let b = this.buf.get(x.file); if (!b) this.buf.set(x.file, (b = this.get(this.files[x.file] + '.bin').then((a) => { const u = new Uint8Array(a); this.buf.set(x.file, u); return u; }).catch((e) => { this.buf.delete(x.file); throw e; }))); await b; return x; }
+  async need(id) { await this.index(); const x = this.by.get(id); if (!x) throw new Error('ไม่พบท่านี้ในคลังกีฬา'); let b = this.buf.get(x.file); if (!b) this.buf.set(x.file, (b = this.files[x.file][0](this.files[x.file][1]).then((a) => { const u = new Uint8Array(a); this.buf.set(x.file, u); return u; }).catch((e) => { this.buf.delete(x.file); throw e; }))); await b; return x; }
   /** คลิปบนโครงต้นทาง · หันกลับ 180 องศาให้ฝ่ายตรงข้ามเมื่อเล่นเดี่ยว */
   raw(id, at) { const n = id + (at ? '.at' : ''), x = this.by.get(id); if (this.clips.has(n)) return this.clips.get(n); if (!this.has(id)) return null; const c = readClip(this.buf.get(x.file).subarray(x.at, x.at + x.size)), q = c.ch[1]; if (!at && x.pair && 1 - 2 * (q.vals[0] ** 2 + q.vals[1] ** 2) < -0.2) { for (let i = 0; i < q.times.length; i++) q.vals.set(qMul([0, 1, 0, 0], q.vals.subarray(i * 4, i * 4 + 4)), i * 4); const p = c.ch[0].vals; for (let i = 0; i < p.length; i += 3) { p[i] = -p[i]; p[i + 2] = -p[i + 2]; } } this.clips.set(n, c); return c; }
   /** ท่าสำหรับโครงของ model หรือ null ถ้ายังไม่ได้โหลดหรือไม่ใช่โครงคน */

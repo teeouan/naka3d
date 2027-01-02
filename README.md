@@ -33,6 +33,10 @@ The interface and code comments are in Thai.
 
 ![sport](docs/showcase/sport.webp)
 
+ข้ามรั้วและปีนบันไดลิง เปิดช่อง "ข้ามรั้ว" ที่จุดเริ่มเล่น วิ่งเข้าหาของเตี้ยแล้วกดกระโดด มือจะยันขอบของชิ้นนั้นจริง วางบันไดลิงจากคลังแล้วกดใช้เพื่อปีน พร้อมท่าเคลื่อนไหว 200 คลิปให้เลือกใน editor ท่าจาก [Ajian Motion](https://github.com/Ajian-Motion/ajian-motion) (MIT เฉพาะข้อมูลท่า) [ลองเล่น](https://naka3d.hahaxgg.xyz/play/?scene=climb)
+
+![climb](docs/showcase/climb.webp)
+
 ท่านิ่ง 1,972 แบบ เลือกจากรูปย่อหรือค้นชื่อไทย ใช้เป็นท่ายืนของตัวละคร วางเป็นคีย์ในห้องจัดท่า แล้วส่งออกเป็นภาพพื้นใสหรือโครงเส้น 18 จุด ท่าจาก [Karada Pose](https://github.com/hanageruge/karada-pose) (CC0) [ลองเล่น](https://naka3d.hahaxgg.xyz/play/?scene=pose)
 
 ![pose](docs/showcase/pose.webp)

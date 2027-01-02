@@ -441,6 +441,15 @@ Running and Nordic walking: Fukuchi et al. 2017 and 2018, figshare 4543435
 and 5722711, CC BY 4.0, changed.
 
 ======================================================================
+Ajian Motion (motions in assets/ajian)
+Copyright (c) 2026 Ajian Motion contributors
+https://github.com/Ajian-Motion/ajian-motion
+Motion data only, MIT License. The full text is in assets/ajian/LICENSE.txt.
+The Ajian character has a separate license and is not included.
+Changed: fewer joints and keys, axes converted, Thai names added,
+retargeted to our characters, some clips cut for vaulting and climbing.
+
+======================================================================
 Karada Pose (still poses in assets/poses)
 1,972 poses by @hanageruge and the CC0 collections listed in its
 data/sources.json. CC0 1.0, no credit required.

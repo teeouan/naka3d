@@ -41,6 +41,7 @@ export function boxDist(e, p) { const b = e.model.bounds, l = qRot(qConj(e.cq), 
 const topOf = (e) => { const b = e.model.bounds, m = add(e.cp, qRot(e.cq, [(b.min[0] + b.max[0]) / 2 * e.s[0], 0, (b.min[2] + b.max[2]) / 2 * e.s[2]])); return [m[0], e.def.zone ? e.cp[1] : e.cp[1] + b.max[1] * e.s[1], m[2]]; };
 const over = (e, p, y0, y1, pad) => { const b = e.model.bounds, l = qRot(qConj(e.cq), sub(p, e.cp)), t = l[1] - b.max[1] * e.s[1]; return t > y0 && t < y1 && l[0] > b.min[0] * e.s[0] - pad && l[0] < b.max[0] * e.s[0] + pad && l[2] > b.min[2] * e.s[2] - pad && l[2] < b.max[2] * e.s[2] + pad; };
 const FLIP = { '>=': '<', '<': '>=', '==': '!=', '!=': '==' };
+import { ladderNear, climb } from '../game/park.js';
 const PAIR = { touch: 'leave', leave: 'touch', stand: 'unstand', unstand: 'stand' };
 
 export class Script {
@@ -73,10 +74,10 @@ export class Script {
     const s = this.sig; this.sig = []; if (s.length) go.push(...this.rules.filter((c) => c.r.on === 'signal' && s.includes(c.r.sig))); this.start(go);
     this.run(dt); if (G.won) return;
     // ของที่กดใช้ได้ใกล้ที่สุด
-    let best = null, bd = 1e9; if (G.P.st !== 'dead') for (const c of this.rules) if (c.r.on === 'use' && !c.done && !c.run && !c.e.gone && !(c.r.do[0]?.a === 'become' && c.r.do[0].to === 'self' && c.e.char === G.P.char) && this.close(c.e, c.r.r)) { const d = boxDist(c.e, G.P.c); if (d < bd && this.test(c) && !this.spent(c)) { bd = d; best = c; } } const n = best ? null : G.talkable(), key = best || n; const lb = best ? best.r.label : n ? (G.tk ? (G.tk.T.choices.length ? (G.tk.sel >= 0 ? 'ถาม' : 'ลาก่อน') : 'ต่อไป') : 'คุยกับ' + n.name) : null; if (key !== this.near || lb !== this.lb) { this.near = key; this.lb = lb; G.hud?.prompt(lb); }
+    let best = null, bd = 1e9; if (G.P.st !== 'dead') for (const c of this.rules) if (c.r.on === 'use' && !c.done && !c.run && !c.e.gone && !(c.r.do[0]?.a === 'become' && c.r.do[0].to === 'self' && c.e.char === G.P.char) && this.close(c.e, c.r.r)) { const d = boxDist(c.e, G.P.c); if (d < bd && this.test(c) && !this.spent(c)) { bd = d; best = c; } } const n = best ? null : G.talkable(), ld = best || n ? null : ladderNear(G), key = best || n || ld?.e; const lb = best ? best.r.label : n ? (G.tk ? (G.tk.T.choices.length ? (G.tk.sel >= 0 ? 'ถาม' : 'ลาก่อน') : 'ต่อไป') : 'คุยกับ' + n.name) : ld ? ld.label : null; this.ld = ld; if (key !== this.near || lb !== this.lb) { this.near = key; this.lb = lb; G.hud?.prompt(lb); }
     if (this.day) { const d = this.day; d.t += dt; const f = d.d > 0 ? Math.min(1, d.t / d.d) : 1; this.W.env.hour = (((d.a + d.k * f) % 24) + 24) % 24; if (f >= 1) this.day = null; }
   }
-  use() { const n = this.near; if (n && !n.r?.on) { this.G.talk(n); return true; } if (n) { this.emit(n.e, 'use', (c) => this.close(c.e, c.r.r)); return true; } return false; }
+  use() { const n = this.near; if (this.ld) { climb(this.G, this.ld); this.near = this.ld = null; this.lb = ''; this.G.hud?.prompt(null); return true; } if (n && !n.r?.on) { this.G.talk(n); return true; } if (n) { this.emit(n.e, 'use', (c) => this.close(c.e, c.r.r)); return true; } return false; }
   fill(x) { return x.replace(/\{([^{}]{1,40})\}/g, (_, v) => String(Math.round(this.get(v.trim()) * 100) / 100)); }
   hide(e) { e.gone = e.hidden = true; this.W.detach(e); }
   show(e) { if (e.ai && (e.ai.st === 'dead' || e.gone)) this.G.wake(e); e.gone = false; e.hidden = !!e.def.zone || e.role === 'start'; e.dis = 0; if (!e.ai && !e.body && !e.col) this.W.attach(e); }
