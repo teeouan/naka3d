@@ -11,7 +11,7 @@ export class Editor {
   // ---------- กล้อง: โคจรรอบจุด + บินด้วย WASD ----------
   apply() { const c = Math.cos(this.pitch); this.cam.dir = [-Math.sin(this.yaw) * c, -Math.sin(this.pitch), -Math.cos(this.yaw) * c]; this.cam.p = mad(this.piv, this.cam.dir, -this.dist); }
   update(dt) {
-    this.studio?.update(dt);
+    this.studio?.update(dt); { const f = this.ui.fxLive; if (f) { if (this.sel.length === 1 && this.sel[0] === f[0]) f[1](); else this.ui.fxLive = null; } }
     const k = this.keys, f = this.cam.dir, r = norm(cross(f, [0, 1, 0])); let v = [0, 0, 0]; if (k.has('KeyW')) v = add(v, f); if (k.has('KeyS')) v = sub(v, f); if (k.has('KeyD')) v = add(v, r); if (k.has('KeyA')) v = sub(v, r); if (k.has('KeyE')) v = add(v, [0, 1, 0]); if (k.has('KeyQ')) v = sub(v, [0, 1, 0]); const s = (k.has('ShiftLeft') ? 2.6 : 1) * clamp(this.dist * 0.7, 8, 45); for (let i = 0; i < 3; i++) { this.vel[i] = damp(this.vel[i], v[i] * s, 10, dt); this.piv[i] += this.vel[i] * dt; }
     this.piv = [clamp(this.piv[0], -180, 180), clamp(this.piv[1], -10, 90), clamp(this.piv[2], -180, 180)]; this.apply(); const g = this.W.terrain.height(this.cam.p[0], this.cam.p[2]) + 0.4; if (this.cam.p[1] < g) this.cam.p[1] = g; if (this.stroke) this.paint(dt); if (this.goal) { const q = this.goal; q.t += dt; for (let i = 0; i < 3; i++) this.piv[i] = damp(this.piv[i], q.p[i], 12, dt); this.dist = damp(this.dist, q.d, 12, dt); if (q.t > 0.6) this.goal = null; }
   }
@@ -37,10 +37,10 @@ export class Editor {
   strokeEnd() { const s = this.stroke; if (!s) return; this.stroke = null; const T = this.W.terrain; this.push({ ents: s.ents, ter: s.snap }, { ents: this.state(), ter: { h: T.h.slice(), paint: T.paint.slice() } }); }
   // ---------- ย้อนกลับ/ทำซ้ำ ----------
   state() { return this.W.ents.filter((e) => !this.ghost?.es?.includes(e)).map((e) => this.W.entData(e)); }
-  mark() { this.before = { ents: this.state(), env: { ...this.W.env }, rules: this.W.rules, ui: this.W.ui, acts: this.W.acts }; }
-  commit() { if (!this.before) return; const a = this.before, b = { ents: this.state(), env: { ...this.W.env }, rules: this.W.rules, ui: this.W.ui, acts: this.W.acts }, J = ({ acts, ...o }) => JSON.stringify(o); this.before = null; if (a.acts !== b.acts || J(a) !== J(b)) this.push(a, b); this.ui.refresh(); }
+  mark() { this.before = { ents: this.state(), env: { ...this.W.env }, rules: this.W.rules, ui: this.W.ui, acts: this.W.acts, snds: this.W.snds }; }
+  commit() { if (!this.before) return; const a = this.before, b = { ents: this.state(), env: { ...this.W.env }, rules: this.W.rules, ui: this.W.ui, acts: this.W.acts, snds: this.W.snds }, J = ({ acts, snds, ...o }) => JSON.stringify(o); this.before = null; if (a.acts !== b.acts || a.snds !== b.snds || J(a) !== J(b)) this.push(a, b); this.ui.refresh(); }
   push(a, b) { this.undoL.push([a, b]); const T = this.undoL.filter((x) => x[0].ter); if (T.length > 14) this.undoL.splice(0, this.undoL.indexOf(T[0]) + 1); if (this.undoL.length > 80) this.undoL.shift(); this.redoL = []; this.app.dirty(); this.ui.hist(); }
-  restore(s) { this.cancelGhost(); const idx = this.sel.map((e) => this.W.ents.indexOf(e)), T = this.W.terrain; if (s.ter) { T.h.set(s.ter.h); T.paint.set(s.ter.paint); T.touch(); } if (s.env) this.W.env = { ...s.env }; if ('rules' in s) this.W.rules = s.rules; if ('ui' in s) this.W.ui = s.ui; if (s.acts) this.W.acts = s.acts; this.W.setEnts(s.ents); this.sel = idx.map((i) => this.W.ents[i]).filter(Boolean); this.app.dirty(); this.ui.refresh(); this.ui.hist(); }
+  restore(s) { this.cancelGhost(); const idx = this.sel.map((e) => this.W.ents.indexOf(e)), T = this.W.terrain; if (s.ter) { T.h.set(s.ter.h); T.paint.set(s.ter.paint); T.touch(); } if (s.env) this.W.env = { ...s.env }; if ('rules' in s) this.W.rules = s.rules; if ('ui' in s) this.W.ui = s.ui; if (s.acts) this.W.acts = s.acts; if (s.snds) this.W.snds = s.snds; this.W.setEnts(s.ents); this.sel = idx.map((i) => this.W.ents[i]).filter(Boolean); this.app.dirty(); this.ui.refresh(); this.ui.hist(); }
   undo() { if (this.studio) return this.studio.undo(); if (this.stroke || this.giz.drag) return; const x = this.undoL.pop(); if (x) { this.redoL.push(x); this.restore(x[0]); } }
   redo() { if (this.studio) return this.studio.redo(); const x = this.redoL.pop(); if (x) { this.undoL.push(x); this.restore(x[1]); } }
   /** ส่งลมกระโชกขวางจอจากซ้ายไปขวา ให้เห็นต้นไม้เอนชัด */

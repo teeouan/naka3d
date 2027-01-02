@@ -1,4 +1,5 @@
 // คลังของ: โหลดโมเดล + ชิ้นส่วนพื้นฐานที่สร้างจากโค้ด
+import { FXS } from '../fx/names.js';
 import { readArts } from '../moves/arts.js';
 import { slim, trisOf } from '../engine/slim.js';
 import { loadRally } from '../rally/gear.js';
@@ -19,7 +20,7 @@ import { Alive, isAlive } from '../engine/alive.js';
 import { strands } from '../engine/strand.js';
 import { Cast, PRESETS, MONS, ANIME, SCULPT, cleanChar, playerBase, boneBase } from './cast.js';
 
-export const GROUPS = { game: 'ตัวเกม', cast: 'ตัวละคร', beast: 'อสูร', mech: 'กลไก', item: 'ไอเทม', build: 'อาคาร', wall: 'กำแพง พื้น', prop: 'ของใช้', nature: 'ธรรมชาติ', real: 'ของสมจริง', town: 'ท่าเรือ', arena: 'สนามยิง', shape: 'รูปทรง', mine: 'ของฉัน' };
+export const GROUPS = { game: 'ตัวเกม', cast: 'ตัวละคร', beast: 'อสูร', mech: 'กลไก', item: 'ไอเทม', fx: 'เอฟเฟกต์', build: 'อาคาร', wall: 'กำแพง พื้น', prop: 'ของใช้', nature: 'ธรรมชาติ', real: 'ของสมจริง', town: 'ท่าเรือ', arena: 'สนามยิง', shape: 'รูปทรง', mine: 'ของฉัน' };
 /** ลายผิวของตัวละครปั้น ตามชื่อวัสดุ (เลขเดียวกับ uFab ใน shaders.js) */
 const FAB = { ผ้า: 1, หมวก: 1, โลหะ: 2, ทอง: 2, หนัง: 3, ฝักดาบ: 3, ผม: 4, ไม้: 5, ใบมีด: 6, ใบหอก: 6, ใบดาบ: 6 };
 const WARM = { c: '#ff9a3c', i: 14, r: 9 };
@@ -43,6 +44,8 @@ const ring = () => { const o = [], n = 40, m = 10, P = (i, k) => { const a = i /
 // ชิ้นส่วนกลไก ประกอบจากกล่องและทรงกระบอก
 const triOf = (m, s, p, rz = 0) => { const c = Math.cos(rz), n = Math.sin(rz), q = m.geo.pos, o = []; for (let i = 0; i < q.length; i += 9) { const t = []; for (let k = 0; k < 9; k += 3) { const x = q[i + k] * s[0], y = q[i + k + 1] * s[1], z = q[i + k + 2] * s[2]; t.push(x * c - y * n + p[0], x * n + y * c + p[1], z + p[2]); } o.push(t); } return o; };
 const rod = () => lathe([[0, 0], [0.5, 0], [0.5, 1], [0, 1]], 12), disc = () => lathe([[0, 0], [0.5, 0], [0.5, 0.7], [0.45, 1], [0, 1]], 32), join = (...l) => shape(l.flat());
+/** วงหมายตำแหน่งเอฟเฟกต์ เห็นเฉพาะใน editor */
+const triHalo = () => lathe([[0.34, 0], [0.42, 0], [0.42, 0.05], [0.34, 0.05], [0.34, 0]], 28);
 /** บันไดลิง n ขั้น ยอดเสมอพื้นชั้นบน ราวจับเลยขึ้นไป 74 ซม. แล้วงอลงฝั่งชั้นบน (-z) ระยะขั้นตรงกับท่าปีน */
 const ladder = (n) => { const H = topOf(n), R = H + 0.74, o = []; for (const x of [-0.259, 0.259]) o.push(triOf(cube(), [0.04, R, 0.05], [x, 0, 0]), triOf(cube(), [0.04, 0.04, 0.28], [x, R - 0.02, -0.115]), triOf(cube(), [0.04, 0.74, 0.045], [x, H, -0.232]), triOf(cube(), [0.07, 0.05, 0.1], [x, 0, 0])); for (let i = 0; i < n; i++) o.push(triOf(cube(), [0.5, 0.032, 0.054], [0, FIRST + RUNG * i - 0.016, 0])); return [`บันไดลิง ${H.toFixed(1)} ม.`, join(...o), { tint: '#c9a13a', metal: 0.7, rough: 0.42, ladder: n }]; };
 /** ราวกันตกกว้าง 2 ม. สูง 92 ซม. พอดีกับท่าข้าม */
@@ -66,6 +69,7 @@ export async function loadLibrary(W, R, fetchBuf, onStep) {
   W.def('plat', { label: 'แท่นลอย', group: 'game', model: await up(cube()), role: 'mover', tint: '#5f9e97', metal: 0, rough: 0.55 }); W.def('gem', { label: 'ผลึก', group: 'game', model: await up(lathe([[0, 0.1], [0.24, 0.52], [0.24, 0.66], [0, 0.98]], 6)), role: 'gem', tint: '#35e0c0', metal: 0.1, rough: 0.12, glow: 1.6, spin: 70, bob: 0.1, light: { c: '#35e0c0', i: 5, r: 6 } });
   W.def('heart', { label: 'ผลึกฟื้นพลัง', group: 'game', model: await up(lathe([[0, 0.1], [0.2, 0.3], [0.2, 0.5], [0, 0.7]], 5)), role: 'heal', tint: '#ff5f86', metal: 0, rough: 0.2, glow: 1.5, spin: 60, bob: 0.08, light: { c: '#ff5f86', i: 4, r: 4 } }); W.def('gate', { label: 'ประตูชัย', group: 'game', model: await up(ring()), role: 'goal', tint: '#e0a83a', metal: 1, rough: 0.28, light: { c: '#ffd27a', i: 6, r: 8 } });
   const guns = await loadTown(W, R, up, (f) => bufs[files.indexOf(f)], { cube, lathe, disc, join, triOf, shape }), tennis = await loadTennis(W, up, { cube, lathe, join, triOf, shape }), craft = await loadCraft(up, { cube, lathe, join, triOf }), foes = makeFoes(); for (const k in foes) await up(foes[k]); W.def('nest', { label: 'รังแมง', group: 'arena', model: await up(makeNest()), role: 'deco', col: 'none', fps: 'nest', light: { c: '#ff7a2a', i: 9, r: 8 } });
+  { const m = await up(triHalo()); for (const k in FXS) W.def('fx_' + k, { label: FXS[k].n, group: 'fx', model: m, col: 'none', role: 'deco', zone: true, fx: k, tint: '#ffb45a', rough: 1 }); }
   for (const [k, [label, model, o]] of Object.entries(parts())) W.def(k, { label, group: 'mech', model: await up(model), metal: 0, ...o });
   const kit = async (b, T) => { const ms = buildModels(parseGLB(b), { kit: true, kitScale: (n) => T[n]?.[2] ?? 1 }); for (const [n, [label, group, , o]] of Object.entries(T)) { const m = ms.get(n); if (!m) throw new Error('คลังของขาด ' + n); if (o?.sway) m.sway = o.sway; W.def(n, { label, group, model: await up(m), ...o }); } };
   for (const [k, [label, , , o]] of Object.entries(TREES)) { const m = makeTree(k); m.sway = o?.sway ?? 0.0009; W.def(k, { label, group: 'nature', col: 'trunk', sway: m.sway, ...o, model: await up(m) }); }

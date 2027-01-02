@@ -128,6 +128,10 @@ The matching runtime is copied from the `@mediapipe/tasks-vision` npm package at
 
 No image, model or sound files. Shapes, shaders and sounds are generated from code adapted from Nightglass Afterstrike and VFX Forge by Kevin Ngo (MIT, `web/licenses.txt`).
 
+## Scene effects, custom sounds, mazes (`src/fx/`, `src/sound/zz.js`, `src/game/maze.js`)
+
+No image, model or sound files. The 20 cartoon effects are our own shaders and geometry. Custom sounds are synthesised with code adapted from ZzFX 1.4.1 by Frank Force (MIT, `web/licenses.txt`). Mazes use our own implementation of the Wave Function Collapse idea by Maxim Gumin.
+
 ## Sounds (`sfx/`)
 
 | Files | Source | Licence |

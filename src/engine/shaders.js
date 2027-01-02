@@ -297,6 +297,22 @@ void lens(){ rUV=vUV; vec2 q=vUV*2.-1.; if(uBody.z>0.){ float l=floor(vUV.y*60.)
 vec3 heat(float t){ t=clamp(t,0.,1.); return clamp(vec3(smoothstep(.12,.55,t),smoothstep(.42,.92,t),smoothstep(0.,.24,t)*.55-smoothstep(.36,.6,t)*.5+smoothstep(.82,1.,t)*.95),0.,1.); }
 #define vUV bUV
 #endif
+#ifdef DOF
+#ifdef SOFT
+#define DOFN 16
+#else
+#define DOFN 8
+#endif
+// ฉากหลังเบลอ · uDof = ระยะที่ชัด, แรง, near, far
+uniform vec4 uDof; float dz(vec2 p){ float d=textureLod(uD,p,0.).r*2.-1.; return 2.*uDof.z*uDof.w/(uDof.w+uDof.z-d*(uDof.w-uDof.z)); }
+float coc(float z){ float f=uDof.x; return z>f?clamp((z-f*1.25)/(z+f*1.5),0.,1.):clamp((f*.55-z)/f,0.,1.)*.8; }
+vec3 dof(vec3 c,vec2 p){ float z=dz(p),k=coc(z)*uDof.y; if(k<.04) return c; vec2 a=vec2(1./uLens.w,1.)*.016*k; float w=1.,t=6.2832*fract(52.98*fract(dot(gl_FragCoord.xy,vec2(.0671,.00584)))); c=min(c,vec3(6.));
+  for(int i=0;i<DOFN;i++){ float r=sqrt((float(i)+.5)/float(DOFN)),q=float(i)*2.39996+t*.35; vec2 u=p+vec2(cos(q),sin(q))*a*r; float y=dz(u),m=y<z-.4?smoothstep(r*.5,r,coc(y)*uDof.y/k):1.; vec3 s=min(texture(uT,u).rgb,vec3(6.)); m*=1.+.35*dot(s,vec3(.33)); c+=s*m; w+=m; } return c/w; }
+#endif
+#ifdef TONE
+// โทนสี: สีเงา สีสว่าง (อิ่มสี, คอนทราสต์, ยกดำ)
+uniform vec3 uTn0,uTn1,uTn2; vec3 tone(vec3 c){ float l=dot(c,vec3(.3,.59,.11)); c=mix(vec3(l),c,uTn2.x); c*=mix(uTn0,uTn1,smoothstep(.08,.8,l)); c=mix(c,c*c*(3.-2.*c),uTn2.y); return uTn2.z+c*(1.-uTn2.z); }
+#endif
 #ifdef INK
 // คลื่นบิดอากาศ และเฟรมปะทะแบบหมึก · uInk = แบบ, ความหนาแน่น, จุดชนบนจอ · uInkZ = เลขสุ่ม, ระยะจุดชน, near, far
 uniform sampler2D uMk; uniform vec4 uInk,uInkZ,uWave[3]; uniform vec3 uWaveZ; float ih(float n){ return fract(sin(n*12.9898+uInkZ.x)*43758.5453); }
@@ -323,6 +339,9 @@ void main(){
   float wv=0.; float zz=iz(vUV); for(int i=0;i<3;i++) if(uWave[i].w>0.&&zz>uWaveZ[i]+.45){ vec2 d=(vUV-uWave[i].xy)*vec2(uLens.w,1.); float l=length(d),t=(l-uWave[i].z)/(.03+uWave[i].z*.16),g=exp(-t*t)*uWave[i].w; vec2 u2=U-d/max(l,.001)*vec2(1./uLens.w,1.)*g*.05; if(iz(u2)>uWaveZ[i]+.45) U=u2; wv+=g*step(0.,-t)*.5+g*.25; }
 #endif
   vec3 c=texture(uT,U).rgb;
+#ifdef DOF
+  c=dof(c,U);
+#endif
 #ifdef INK
   c+=wv*vec3(.10,.11,.13);
 #endif
@@ -333,6 +352,9 @@ void main(){
   c*=mix(1.,texture(uA,vUV).r,uP.x*(1.-.45*smoothstep(.5,2.2,dot(c,vec3(.33))*uP.z))); if(uVk>0.) c+=texture(uVol,vUV).rgb*uVk; c+=texture(uB,vUV).rgb*uP.y;
   if(uRay.z>0.){ vec2 d=(uRay.xy-vUV)/14.; float j=fract(52.98*fract(dot(gl_FragCoord.xy,vec2(.0671,.00584)))),s=0.; vec2 q=vUV+d*j; for(int i=0;i<14;i++){ s+=step(.99999,textureLod(uD,q,0.).r)*(1.-float(i)/18.); q+=d; } float a=length((uRay.xy-vUV)*vec2(uRay.w,1.)); c+=uRC*s/14.*uRay.z*exp(-a*2.6); }
   c*=uP.z; c=aces(c*.92); c=pow(c,vec3(1./2.2)); float l=dot(c,vec3(.3,.59,.11)); c=mix(vec3(l),c,1.1); c=mix(c,c*c*(3.-2.*c),.22); vec2 v=vUV-.5; c*=1.-dot(v,v)*uP.w;
+#ifdef TONE
+  c=clamp(tone(clamp(c,0.,1.)),0.,1.);
+#endif
 #ifdef BODYCAM
   { vec2 w=rUV-.5; float y=dot(c,vec3(.3,.59,.11)),t=floor(uLens.z*24.); c=mix(vec3(y),c,.8)*vec3(.97,1.02,.98); float n=h2(gl_FragCoord.xy*.5+t*7.3)+h2(floor(gl_FragCoord.xy*.5)+t*3.1)-1.; c+=n*(.016+.05*uBody.w)*(1.-.6*y); c*=smoothstep(.86,.36,length(w*vec2(1.,.92))); c=mix(c,vec3(y*.5+.10,.0,.0),uBody.y*smoothstep(.12,.62,length(w))*.85); c=mix(c,vec3(h2(floor(gl_FragCoord.xy*.5)+t)),clamp(uBody.z*2.-1.4,0.,.6)); }
 #endif
