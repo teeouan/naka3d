@@ -38,9 +38,9 @@ Motions: Booca All Sports, booca.org, CC BY 4.0 (https://creativecommons.org/lic
 
 Copyright (c) 2026 Ajian Motion contributors. The full MIT text is in `web/assets/ajian/LICENSE.txt`.
 
-- Source: https://github.com/Ajian-Motion/ajian-motion at commit `f2fcfed`, files `rig.json` and `Motions/JSON/*`. Its `NOTICE.md` puts standalone motion data under MIT.
-- Changed by us: 200 clips reduced to 22 joints and 30 frames per second, keys thinned to 1 degree, left and right axes converted, finger poses reduced to one grip per hand, Thai names added (`tools/ajian.mjs`, `tools/ajian-th.json`). The vault and ladder moves are cut from seven of these clips and re-timed in `src/game/park.js`.
-- Not included: the Ajian character (`Ajian-AC02.ajian`, `Start.html`), which has its own license, and the props, viewer and controller code.
+- Source: https://github.com/Ajian-Motion/ajian-motion at commit `2d329f2` (500 clips) and `f2fcfed` (11 clips that the newer release dropped), files `rig.json` and `Motions/JSON/*`. Its `NOTICE.md` puts standalone motion data under MIT.
+- Changed by us: 511 clips reduced to 22 joints and 30 frames per second, keys thinned to 1 degree, left and right axes converted, finger poses reduced to one grip per hand, Thai names added (`tools/ajian.mjs`, `tools/ajian-th.json`). The box and lathe props stored inside 380 of the motion files, with their tracks, are packed into `*.gear` and meshed by our own code (`src/engine/gearclip.js`). The vault and ladder moves are cut from seven of these clips and re-timed in `src/game/park.js`.
+- Not included: the Ajian character (`Ajian-AC02.ajian`, `Start.html`), which has its own license, the separate `Ajian-Props.acpack`, and the viewer and controller code.
 
 ## `poses/*`: Karada Pose, CC0 1.0
 

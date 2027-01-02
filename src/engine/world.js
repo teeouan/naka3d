@@ -11,6 +11,7 @@ import { cleanRules } from '../fps/data.js';
 import { cleanUi } from '../ui/tokens.js';
 import { cleanSnds } from '../sound/zz.js';
 import { SceneFx, cleanFx } from '../fx/index.js';
+import { Stage } from '../game/stage.js';
 
 export const ROLES = { solid: 'ของแข็ง อยู่นิ่ง', deco: 'ตกแต่ง เดินทะลุได้', body: 'ผลักล้ม กลิ้งได้', mover: 'แท่นเคลื่อนที่', gem: 'ของเก็บ', item: 'ไอเทม เก็บเข้ากระเป๋า', heal: 'ฟื้นพลัง', enemy: 'ศัตรู', npc: 'ชาวบ้านหรือเพื่อน', start: 'จุดเริ่มเล่น', goal: 'ประตูชัย' };
 export const boxGeo = (a, b) => { const p = [], ix = []; for (let i = 0; i < 8; i++) p.push(i & 1 ? b[0] : a[0], i & 2 ? b[1] : a[1], i & 4 ? b[2] : a[2]); for (const q of [[0, 2, 3, 1], [4, 5, 7, 6], [0, 1, 5, 4], [2, 6, 7, 3], [0, 4, 6, 2], [1, 3, 7, 5]]) ix.push(q[0], q[1], q[2], q[0], q[2], q[3]); return { pos: p, idx: ix }; };
@@ -20,7 +21,7 @@ const vec = (v, d, a, b) => (Array.isArray(v) && v.length === 3 ? v.map((x, i) =
 const ID = /^[\w-]{1,24}$/, newId = () => Math.random().toString(36).slice(2, 10).padEnd(8, '0');
 const FX0 = JSON.stringify(cleanFx());
 export class World {
-  constructor() { this.defs = new Map(); this.sets = new Map(); this.us = new Set(); this.phys = new Physics(); this.terrain = null; this.ents = []; this.env = { ...ENV }; this.play = false; this.t = 0; this.nid = 1; this.name = 'ฉากใหม่'; this.rules = null; this.ui = null; this.acts = {}; this.snds = {}; this.lib = new MoveLib(this); this.gale = new Gale(); this.vfx = new SceneFx(this); }
+  constructor() { this.defs = new Map(); this.sets = new Map(); this.us = new Set(); this.phys = new Physics(); this.terrain = null; this.ents = []; this.env = { ...ENV }; this.play = false; this.t = 0; this.nid = 1; this.name = 'ฉากใหม่'; this.rules = null; this.ui = null; this.acts = {}; this.snds = {}; this.lib = new MoveLib(this); this.gale = new Gale(); this.vfx = new SceneFx(this); this.stage = new Stage(this); }
   /** ลงทะเบียนของในคลัง d = {label, group, model, role, col:'mesh|box|trunk|none', tint, metal, rough, glow, light, scale, mass} */
   def(key, d) { d.key = key; d.role ||= 'solid'; const b = d.model.bounds; if (!d.model.bvh) { const g = d.model.skin ? boxGeo(b.min, b.max) : d.model.hull || d.model.geo; d.model.bvh = new BVH(g.pos, g.idx); } let c = d.model.bvh, cb = b; if (d.col === 'trunk') { const r = d.trunk || 0.28; cb = { min: [-r, b.min[1], -r], max: [r, b.max[1] * 0.8, r] }; const g = boxGeo(cb.min, cb.max); c = new BVH(g.pos, g.idx); } else if (d.col === 'box') { const g = boxGeo(b.min, b.max); c = new BVH(g.pos, g.idx); } d.cbvh = c; d.cb = cb; this.defs.set(key, d); return d; }
   add(o) {
@@ -47,8 +48,8 @@ export class World {
   detach(e) { if (e.col) { this.phys.remove(e.col); e.col = null; } if (e.body) { this.phys.bodies = this.phys.bodies.filter((b) => b !== e.body); e.body = null; } }
   touch(e) { if (e.char) this.dress(e); this.sync(e); this.attach(e); }
   remove(e) { this.detach(e); if (e.u) this.us.delete(e.u); const i = this.ents.indexOf(e); if (i >= 0) this.ents.splice(i, 1); }
-  clear() { for (const e of this.ents) this.detach(e); this.ents = []; this.us.clear(); this.phys.clear(); this.phys.terrain = this.terrain; }
-  setPlay(on) { this.play = on; this.t = 0; this.vfx.reset(); for (const e of this.ents) { this.look(e); this.attach(e); } }
+  clear() { this.stage.reset(); for (const e of this.ents) this.detach(e); this.ents = []; this.us.clear(); this.phys.clear(); this.phys.terrain = this.terrain; }
+  setPlay(on) { this.play = on; this.t = 0; this.vfx.reset(); this.stage.reset(); for (const e of this.ents) { this.look(e); this.attach(e); } }
   /** เดินเวลาของวัตถุ (หมุน ลอย แท่นเคลื่อนที่) */
   tick(dt) {
     this.t += dt; this.gale.step(this.ents, dt, this.env.wind); for (const e of this.ents) {
