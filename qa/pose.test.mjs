@@ -28,6 +28,11 @@ for (const [k, D] of Object.entries(SETS)) {
     A.cur.t = t; A.cur.done = false; A.update(0); if (k === 'spear' && t > 5.15 && t < 6.3) continue;
     const s = B.spear(t), Q = A.mat('handslot.r'), d = [0, 1, 2].map((i) => Q[12 + i] - s.p[i]), u = d.reduce((a, v, i) => a + v * s.dir[i], 0), o = Math.hypot(...d.map((v, i) => v - s.dir[i] * u)); if (o > off) { off = o; ot = t; }
   }
+  if (D.twin) {
+    let o2 = 0, t2 = 0, low = 9; for (let t = 0.05; t < B.dur; t += 1 / 60) { A.cur.t = t; A.cur.done = false; A.update(0); const s = B.spear2(t), Q = A.mat('handslot.l'), d = [0, 1, 2].map((i) => Q[12 + i] - s.p[i]), u = d.reduce((a, v, i) => a + v * s.dir[i], 0), o = Math.hypot(...d.map((v, i) => v - s.dir[i] * u)); if (o > o2) { o2 = o; t2 = t; } for (const q of [s, B.spear(t)]) low = Math.min(low, q.p[1] + q.dir[1] * D.reach); }
+    ok(o2 < 0.07, `${k}: มือซ้ายอยู่บนอาวุธ (ห่างสุด ${o2.toFixed(3)} ม. ที่ ${t2.toFixed(2)})`); ok(low > -0.01, `${k}: ปลายดาบไม่จมพื้น (ต่ำสุด ${low.toFixed(3)} ม.)`);
+    ok(D.hits.length === 16 && D.hits.every(([t], i, l) => !i || t > l[i - 1][0]), `${k}: ครบ 16 จังหวะเรียงตามเวลา`);
+  } else ok(!B.spear2, `${k}: ท่ามือเดียวไม่มีอาวุธชิ้นที่สอง`);
   ok(off < 0.07, `${k}: มือขวาอยู่บนอาวุธ (ห่างสุด ${off.toFixed(3)} ม. ที่ ${ot.toFixed(2)})`);
 }
 process.exit(bad ? 1 : 0);

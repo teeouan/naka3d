@@ -9,6 +9,7 @@ import { snugSkirt } from './skirt.js';
 import { SETS } from './sets.js';
 import { Cloth, legShape } from './gear.js';
 import { arrowModel } from './arms.js';
+import { TwinFx, TwinHud } from './twinfx.js';
 import * as FX from './effects.js';
 import { h, icon } from '../editor/dom.js';
 const GY = 2.4, OX = -2.4, rnd = (a, b) => a + Math.random() * (b - a), r3 = (v) => Math.round(v * 1000) / 1000;
@@ -27,18 +28,21 @@ function autoCam(B, bow, reach) {
 }
 export class ComboShow {
   constructor(app) {
-    Object.assign(this, { app, W: app.W, fx: app.fx, S: app.S, show: true, on: false, cam: { p: [0, 4, 8], dir: [0, 0, -1], fov: 0.62 }, tracers: { data: new Float32Array(260 * 6 * 7 * 2), n: 0 }, sets: {}, w: 'spear', tour: true, t: 0, rate: 1, free: null, orb: [0, 0.2, 1] });
+    Object.assign(this, { app, W: app.W, fx: app.fx, S: app.S, show: true, on: false, cam: { p: [0, 4, 8], dir: [0, 0, -1], fov: 0.62 }, tracers: { data: new Float32Array(260 * 6 * 7 * 3), n: 0 }, sets: {}, w: 'spear', tour: true, t: 0, rate: 1, free: null, orb: [0, 0.2, 1] });
   }
   /** เตรียมชุดอาวุธ: อบท่าครั้งแรกครั้งเดียว แล้วเก็บไว้ใช้ซ้ำ */
   prepare(k = this.w) {
     const D = SETS[k], R = this.app.R, o = D.base && this.sets[D.base]; let s = this.sets[k]; if (D.base && !o) { this.prepare(D.base); return this.prepare(k); }
     if (!s) { const m = o ? o.model : this.W.cast.model(cleanChar({ r: '', l: '', ...D.who })); m.keep = true; if (!o && !m.snug) { const K = this.W.cast.kits['sup_' + SUPER[D.who.hero].sex]; snugSkirt(m, K.part(K.j.who[D.who.hero]).n); m.snug = true; R.free(m); R.upload(m); } s = this.sets[k] = { model: m, B: bake(m, D.K.KEYS, D.K.OPT), cl: o ? o.cl : new Cloth(D.cloth), arm: o ? o.arm : D.make() }; s.cv = curve((D.cam || [...autoCam(s.B, D.K.OPT.bow, D.reach).filter((q) => !D.end || q[0] < D.end[0][0] - 0.3), ...(D.end || [])]).map((q) => [q[0], q.slice(1)])); s.anim = new Animator(m, { ...m.clips, combo: s.B.clip }); s.anim.play('combo', { loop: false }); s.sp = s.arm.model || s.arm; if (!o) { R.upload(s.sp); R.upload(s.cl.model); } }
     if (D.bow && !this.arrow) { this.arrow = arrowModel(); R.upload(this.arrow); }
-    this.w = k; this.D = D; Object.assign(this, { B: s.B, model: s.model, anim: s.anim, sp: s.sp, arm: s.arm, cl: s.cl, cv: s.cv, dur: s.B.dur, hits: D.hits, bang: null, legs: (s.legs ||= o ? o.legs : legShape(s.model, D.leg)) });
+    if (D.twin) this.twin ||= new TwinFx(this); this.w = k; this.D = D; Object.assign(this, { B: s.B, model: s.model, anim: s.anim, sp: s.sp, arm: s.arm, cl: s.cl, cv: s.cv, dur: s.B.dur, hits: D.hits, bang: null, legs: (s.legs ||= o ? o.legs : legShape(s.model, D.leg)) });
     this.swing = s.swing ||= D.swing || FX.swings(this); this.arrows = s.shots ||= D.bow ? FX.flights(this) : [];
   }
   pick(k, tour = false) { this.tour = tour; this.prepare(k); this.seek(0); this.app.hud.lab(); }
-  begin() { this.on = true; this.prepare(); this.paused = false; this.W.setPlay(true); for (const e of this.W.ents) if (e.role === 'start' || e.def.zone) e.hidden = true; this.root = this.W.terrain.height(0, 0); this.seek(0); this.app.hud.open(); }
+  /** เฟรมหมึกและคลื่นบิดอากาศ ใช้เฉพาะชุดดาบคู่ */
+  get inked() { return !!this.D?.twin; }
+  extra(sc) { sc.ink = null; sc.waves = []; if (this.D.twin) this.twin.extra(sc); }
+  begin() { this.on = true; { const w = new URLSearchParams(globalThis.location?.search || '').get('w'); if (w && SETS[w] && !this.asked) { this.w = w; this.tour = false; } this.asked = true; } /* ?w=twin เปิดอาวุธนั้นเลย */ this.prepare(); this.paused = false; this.W.setPlay(true); for (const e of this.W.ents) if (e.role === 'start' || e.def.zone) e.hidden = true; this.root = this.W.terrain.height(0, 0); this.seek(0); this.app.hud.open(); }
   end() { this.on = false; this.W.setPlay(false); this.tracers.n = 0; }
   pose(t) { const a = this.anim; a.cur.t = clamp(t, 0, this.dur); a.cur.done = false; a.update(0); }
   /** จุดยึดผ้าและแคปซูลขาจากกระดูกเฟรมนี้ */
@@ -55,25 +59,27 @@ export class ComboShow {
   world(p) { return [p[0] + OX, p[1] + this.root, p[2]]; }
   tip(t, s = this.D.reach) { const q = this.B.spear(t); return mad(q.p, q.dir, s); }
   /** เส้นแสงทำงานไหม ณ เวลา t (ไม่กำหนดช่วง = ตลอด) */
-  live(t) { const l = this.D.trail; if (!l) return 1; let k = 0; for (const [a, b] of l) k = Math.max(k, smooth(a, a + 0.06, t) * (1 - smooth(b - 0.08, b, t))); return k * 0.7; }
-  events(a, b) { FX.events(this, a, b); }
+  live(t) { if (this.D.twin && t > 7.2) return 0.3; const l = this.D.trail; if (!l) return 1; let k = 0; for (const [a, b] of l) k = Math.max(k, smooth(a, a + 0.06, t) * (1 - smooth(b - 0.08, b, t))); return k * 0.7; }
+  events(a, b) { FX.events(this, a, b); if (this.D.twin && b > a) this.twin.events(a, b); }
+  tip2(t, s = this.D.reach) { const q = this.B.spear2(t); return mad(q.p, q.dir, s); }
+  speed2(t) { const d = 1 / 120; return this.B.spear2 ? len(sub(this.tip2(t), this.tip2(Math.max(0, t - d)))) / d : 0; }
   speed(t) { const d = 1 / 120; return len(sub(this.tip(t), this.tip(Math.max(0, t - d)))) / d; }
   ribbon() { FX.ribbon(this); }
   /** จอเล็ก: สัดส่วนความสูงที่แผงปุ่มบังอยู่ กล้องจะยกตัวละครพ้นแผง */
   cover() { if (innerHeight > 480 && innerWidth > 560) return 0; const b = this.app.hud.root?.querySelector('.sbr'), r = b?.getBoundingClientRect(); return r?.height ? clamp((innerHeight - r.top) / innerHeight, 0, 0.5) : 0; }
   camera(dt) {
     const [az, d, y, ly, fx, fov] = this.cv(this.t), tall = innerHeight > innerWidth ? 1.55 : 1; let x = 0, z = 0; for (let i = 0; i < 9; i++) { const q = this.B.hip(this.t - 0.16 + i * 0.035); x += q[0] / 9; z += q[2] / 9; } const c = this.cam, k = this.bang ? this.bang.p * Math.exp(-(this.t - this.bang.t) * 9) * (this.t >= this.bang.t ? 1 : 0) * 0.045 * FEEL.shake : 0, j = (s) => Math.sin(this.t * 91 + s * 2.1) * k, look = [x + fx, ly, z];
-    let a = az / 57.2958, D = d * this.orb[2] * tall, H = y; if (this.free) { a = this.orb[0]; D = 4.6 * this.orb[2] * tall; H = ly + Math.sin(this.orb[1]) * D; D *= Math.cos(this.orb[1]); look[0] = x; } const dn = this.cover(); if (dn) { const s = 1 / (1 - dn * 0.75); D *= s; H = look[1] + (H - look[1]) * s; const lift = Math.hypot(D, H - look[1]) * Math.tan(fov / 2) * dn; look[1] -= lift; H -= lift * 0.5; } c.p = this.world([look[0] + Math.sin(a) * D + j(1), Math.max(0.18, H) + j(2), look[2] + Math.cos(a) * D]); c.dir = norm(sub(this.world([look[0] + j(3), look[1] + j(4), look[2]]), c.p)); c.fov = fov;
+    let a = az / 57.2958, D = d * this.orb[2] * tall, H = y; if (this.free) { a = this.orb[0]; D = 4.6 * this.orb[2] * tall; H = ly + Math.sin(this.orb[1]) * D; D *= Math.cos(this.orb[1]); look[0] = x; } const dn = this.cover(); if (dn) { const s = 1 / (1 - dn * 0.75); D *= s; H = look[1] + (H - look[1]) * s; const lift = Math.hypot(D, H - look[1]) * Math.tan(fov / 2) * dn; look[1] -= lift; H -= lift * 0.5; } c.p = this.world([look[0] + Math.sin(a) * D + j(1), Math.max(0.18, H) + j(2), look[2] + Math.cos(a) * D]); c.dir = norm(sub(this.world([look[0] + j(3), look[1] + j(4), look[2]]), c.p)); c.fov = fov; if (this.D.twin && !this.free && this.twin.cut(this.t)) Object.assign(c, this.twin.eye());
   }
   draw(ents, chars) {
     const y = this.root, I = [0, 0, 0, 1], M = mTRS([OX, y, 0], I, [1, 1, 1]), hip = this.world(this.B.hip(this.t)); chars.push({ model: this.model, anim: this.anim, M, c: hip, r: 1.7, tint: [1, 1, 1, 0] }); this.cl.sync(this.app.R.gl); ents.push({ model: this.cl.model, M, c: hip, r: 1.7, tint: [1, 1, 1, 0] });
-    const s = this.B.spear(this.t), d = s.dir, z = norm(mad(s.z, d, -(d[0] * s.z[0] + d[1] * s.z[1] + d[2] * s.z[2]))), p = this.world(s.p); ents.push({ model: this.sp, M: mTRS(p, qBasis(cross(d, z), d, z), [1, 1, 1]), c: mad(p, d, 1), r: 1.3, tint: [1, 1, 1, 0] }); if (this.D.bow) FX.drawBow(this, ents, s);
+    const s = this.B.spear(this.t), put = (s) => { const d = s.dir, z = norm(mad(s.z, d, -(d[0] * s.z[0] + d[1] * s.z[1] + d[2] * s.z[2]))), p = this.world(s.p); ents.push({ model: this.sp, M: mTRS(p, qBasis(cross(d, z), d, z), [1, 1, 1]), c: mad(p, d, 1), r: 1.3, tint: [1, 1, 1, 0] }); }; put(s); if (this.D.bow) FX.drawBow(this, ents, s); if (this.D.twin) { put(this.B.spear2(this.t)); this.twin.draw(ents, chars, M); }
   }
   /** ไฟตามตัว: ไฟหลักฝั่งกล้อง ไฟขอบด้านหลัง และแสงจากใบหอก */
-  lights() { const h0 = this.world(this.B.hip(this.t)), c = this.cam.p, d = norm([c[0] - h0[0], 0, c[2] - h0[2]]), s = [d[2], 0, -d[0]], v = clamp((this.speed(this.t) - 6) / 14), t = this.world(this.tip(this.t, this.D.edge[1])); return [{ p: add(h0, [d[0] * 2.4 + s[0] * 1.8, 1.9, d[2] * 2.4 + s[2] * 1.8]), c: [8.5, 7.6, 6.4], r: 7 }, { p: add(h0, [-d[0] * 2 - s[0] * 1.5, 1.8, -d[2] * 2 - s[2] * 1.5]), c: [5.5, 12, 14.5], r: 7 }, { p: t, c: mul(this.D.glow[1], 1.7 * v * this.live(this.t)), r: 4 }]; }
+  lights() { const h0 = this.world(this.B.hip(this.t)), c = this.cam.p, d = norm([c[0] - h0[0], 0, c[2] - h0[2]]), s = [d[2], 0, -d[0]], v = clamp((this.speed(this.t) - 6) / 14), t = this.world(this.tip(this.t, this.D.edge[1])); return [{ p: add(h0, [d[0] * 2.4 + s[0] * 1.8, 1.9, d[2] * 2.4 + s[2] * 1.8]), c: [8.5, 7.6, 6.4], r: 7 }, { p: add(h0, [-d[0] * 2 - s[0] * 1.5, 1.8, -d[2] * 2 - s[2] * 1.5]), c: [5.5, 12, 14.5], r: 7 }, ...(this.D.twin && this.twin.cut(this.t) ? [{ p: add(this.cam.p, [0, 0.12, 0]), c: [2.6, 3, 3.8], r: 2.5 }] : []), { p: t, c: mul(this.D.glow[1], 1.7 * v * this.live(this.t)), r: 4 }]; }
 }
 export class ShowInput {
-  constructor(app) { this.app = app; this.on = false; this.d = [0, 0]; this.z = 1; const c = app.canvas; let q = null; addEventListener('keydown', (e) => { if (!this.on || e.repeat || e.target.matches?.('input,select,button') && e.code === 'Space') return; const H = app.hud; if (e.code === 'Escape') app.stop(); else if (e.code === 'Space') { e.preventDefault(); H.toggle(); } else if (e.code === 'KeyR') app.G.seek(0); else if (e.code === 'KeyS') H.slow(); else if (e.code === 'KeyC') H.view(); else if (e.code === 'KeyX') H.cb.click(); else if (/^Digit[1-5]$/.test(e.code)) { app.G.pick(Object.keys(SETS)[e.code[5] - 1]); H.stop(false); } }); c.addEventListener('pointerdown', (e) => { if (this.on) { q = [e.clientX, e.clientY]; c.setPointerCapture?.(e.pointerId); } }); c.addEventListener('pointermove', (e) => { if (!this.on || !q) return; this.d[0] += e.clientX - q[0]; this.d[1] += e.clientY - q[1]; q = [e.clientX, e.clientY]; }); for (const n of ['pointerup', 'pointercancel']) c.addEventListener(n, () => { q = null; }); c.addEventListener('wheel', (e) => { if (this.on) { e.preventDefault(); this.z *= Math.exp(e.deltaY * 0.001); } }, { passive: false }); }
+  constructor(app) { this.app = app; this.on = false; this.d = [0, 0]; this.z = 1; const c = app.canvas; let q = null; addEventListener('keydown', (e) => { if (!this.on || e.repeat || e.target.matches?.('input,select,button') && e.code === 'Space') return; const H = app.hud; if (e.code === 'Escape') app.stop(); else if (e.code === 'Space') { e.preventDefault(); H.toggle(); } else if (e.code === 'KeyR') app.G.seek(0); else if (e.code === 'KeyS') H.slow(); else if (e.code === 'KeyC') H.view(); else if (e.code === 'KeyX') H.cb.click(); else if (/^Digit[1-6]$/.test(e.code)) { app.G.pick(Object.keys(SETS).filter((k) => !SETS[k].base)[e.code[5] - 1]); H.stop(false); } }); c.addEventListener('pointerdown', (e) => { if (this.on) { q = [e.clientX, e.clientY]; c.setPointerCapture?.(e.pointerId); } }); c.addEventListener('pointermove', (e) => { if (!this.on || !q) return; this.d[0] += e.clientX - q[0]; this.d[1] += e.clientY - q[1]; q = [e.clientX, e.clientY]; }); for (const n of ['pointerup', 'pointercancel']) c.addEventListener(n, () => { q = null; }); c.addEventListener('wheel', (e) => { if (this.on) { e.preventDefault(); this.z *= Math.exp(e.deltaY * 0.001); } }, { passive: false }); }
   begin() { this.on = true; this.d = [0, 0]; this.z = 1; } end() { this.on = false; }
   read() { const o = { drag: this.d[0] || this.d[1] ? this.d : null, zoom: this.z !== 1 ? this.z : 0 }; this.d = [0, 0]; this.z = 1; return o; }
 }
@@ -85,5 +91,5 @@ export class ShowHud {
   stop(v) { this.app.G.paused = v; this.pp.textContent = v ? 'เล่นต่อ' : 'หยุด'; } toggle() { this.stop(!this.app.G.paused); }
   slow() { const G = this.app.G, l = [1, 0.5, 0.25, 0.1]; G.rate = l[(l.indexOf(G.rate) + 1) % 4]; this.lab(); } view() { const G = this.app.G; G.free = G.free ? null : 1; this.lab(); }
   lab() { const G = this.app.G; this.sl.textContent = `ความเร็ว ${G.rate * 100}%`; this.vw.textContent = G.free ? 'กล้อง: หมุนเอง' : 'กล้อง: กำกับ'; this.fr = !!G.free; const w = G.D.base || G.w; this.cb.textContent = G.D.base ? 'ท่าชุด 2' : 'ท่าชุด 1'; this.cb.disabled = !SETS[w + 2]; for (const e of this.wb) e.setAttribute('aria-pressed', e.dataset.w === w); }
-  tick(G) { if (document.activeElement !== this.rg || !G.paused) this.rg.value = G.t / G.dur * 1000; this.rg.style.setProperty('--f', G.t / G.dur * 100 + '%'); this.tx.textContent = `${G.t.toFixed(2)} วิ`; if (!!G.free !== this.fr) this.lab(); }
+  tick(G, dt) { (this.tw ||= new TwinHud(this.root)).tick(G, dt); if (document.activeElement !== this.rg || !G.paused) this.rg.value = G.t / G.dur * 1000; this.rg.style.setProperty('--f', G.t / G.dur * 100 + '%'); this.tx.textContent = `${G.t.toFixed(2)} วิ`; if (!!G.free !== this.fr) this.lab(); }
 }
