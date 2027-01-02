@@ -60,6 +60,10 @@ const MAKE = {
 /** สร้างเอฟเฟกต์หนึ่งตัว ใช้ได้โดยไม่มีจอ */
 export function makeFx(id, seed = 7) { if (!Object.hasOwn(MAKE, id)) return null; const K = new Kit(id, seed); MAKE[id](K); K.seek(0); return K; }
 
+/** จังหวะและกรอบภาพย่อของแต่ละแบบ [เวลาเป็นส่วนของความยาว (แบบไหลต่อเนื่อง = วินาที, 0 = 2.4), ความสูงกลางภาพ, รัศมี, มุมมอง] */
+const SHOT = { burst: [0.24, 1.1, 2.15], air: [0.2, 1.4, 1.9], blast: [0.3, 0.9, 2.5], ball: [0, 1, 1], fire: [0, 1.7, 2.1], torch: [0, 1.1, 2.3, 1.5, 0, 2], jet: [0, 1, 1.45, 1.5, 0, -1.3], slash: [0.3, 1, 1.5], cross: [0.34, 1.1, 1.6], hit: [0.12, 1, 1.75], zap: [0.25, 1.15, 2], climb: [2.3, 0.85, 1.15], shock: [2.55, 0.95, 1.2], puff: [0.35, 0.7, 1.3], land: [0.35, 0.3, 1.5], hop: [0.35, 0.3, 1], smoke: [0, 1.5, 1.8], shield: [0.4, 1.15, 1.4], leaves: [2.4, 1.15, 1.3], paper: [0.16, 1.5, 1.35] };
+export function fxShot(id) { const K = makeFx(id), S = FXS[id], [k, y, r, yaw = 0.35, x = 0, z = 0] = SHOT[id]; K.tune(cleanFx()); K.seek(S.run ? k || 2.4 : S.dur * k); return [K, { y, r, yaw, x, z }]; }
+
 /** เอฟเฟกต์ที่วางในฉาก (วัตถุที่ def.fx) และที่คำสั่งเรียกเล่นชั่วคราว */
 export class SceneFx {
   constructor(W) { this.W = W; this.live = new Map(); this.shots = []; this.idle = new Map(); }

@@ -1,5 +1,6 @@
 // จุดเริ่มของโปรแกรม: ลูปหลัก สลับ editor ↔ เล่น บันทึกอัตโนมัติ
 import { StrikeDraw } from './strike/draw.js';
+import { fxShot } from './fx/index.js';
 import { Renderer, skyAt } from './engine/render.js';
 import { norm } from './engine/math.js';
 import { FEEL } from './game/feel.js';
@@ -131,7 +132,7 @@ class App {
   setQuality(q) { this.R.setQuality(q); this.R.scale = 1; this.autoQ = false; LS.set('q', q); }
   setShake(v) { FEEL.shake = v; LS.set('shake', v); }
   setVol(v) { this.S.setVol(v); LS.set('vol', v); }
-  thumb(d) { if (d.item) return itemIcon(this.W.items, d.item); if (!this.thumbs.has(d.key)) { let a = null; if (d.model.skin) { a = new Animator(d.model); a.play(d.idle); a.update(0.2); } this.thumbs.set(d.key, this.R.thumb(d.model, 112, a)); } const s = this.thumbs.get(d.key), c = document.createElement('canvas'); c.width = c.height = s.width; const x = c.getContext('2d'), put = () => { x.globalCompositeOperation = 'copy'; x.drawImage(s, 0, 0); if (d.tint) { x.globalCompositeOperation = 'multiply'; x.fillStyle = d.tint; x.fillRect(0, 0, c.width, c.height); x.globalCompositeOperation = 'destination-in'; x.drawImage(s, 0, 0); } }; put(); s.ready?.then(put); /* WebGPU ส่งภาพกลับมาทีหลัง */ return c; }
+  thumb(d) { if (d.item) return itemIcon(this.W.items, d.item); if (!this.thumbs.has(d.key)) { let a = null; if (d.model.skin) { a = new Animator(d.model); a.play(d.idle); a.update(0.2); } if (d.fx) { const [K, v] = fxShot(d.fx); this.thumbs.set(d.key, this.R.fxThumb(StrikeDraw, K, v)); K.dispose(); } else this.thumbs.set(d.key, this.R.thumb(d.model, 112, a)); } const s = this.thumbs.get(d.key), c = document.createElement('canvas'); c.width = c.height = s.width; const x = c.getContext('2d'), put = () => { x.globalCompositeOperation = 'copy'; x.drawImage(s, 0, 0); if (d.tint && !d.fx) { x.globalCompositeOperation = 'multiply'; x.fillStyle = d.tint; x.fillRect(0, 0, c.width, c.height); x.globalCompositeOperation = 'destination-in'; x.drawImage(s, 0, 0); } }; put(); s.ready?.then(put); /* WebGPU ส่งภาพกลับมาทีหลัง */ return c; }
   // ---------- เล่น ----------
   /** มือถือ: เล่นเต็มจอ เพราะแถบเบราว์เซอร์แนวนอนกินความสูงเกือบครึ่ง · เบราว์เซอร์ยอมเฉพาะตอนแตะ ถ้ายังไม่ยอมจะลองใหม่เมื่อแตะครั้งถัดไป */
   full() { const d = document.documentElement; if (!this.touch || document.fullscreenElement || !d.requestFullscreen) return; const again = () => { if (this.playing) addEventListener('pointerup', () => { if (this.playing && !document.fullscreenElement) d.requestFullscreen({ navigationUI: 'hide' }).then(() => { this.fulled = true; }, () => {}); }, { once: true }); }; d.requestFullscreen({ navigationUI: 'hide' }).then(() => { this.fulled = true; if (!this.playing) this.unfull(); }, again); }
