@@ -9,8 +9,8 @@ const RAIN = Array.from({ length: 22 }, () => [6.58 + R1() * 0.75, 2.2 + R1() * 
 export function swings(G) {
   const o = [];
   for (let f = 3; f < G.B.frames - 3; f++) {
-    const t = f / 120, v = G.speed(t);
-    if (v > 8 && v >= G.speed(t - 0.017) && v > G.speed(t + 0.017) && t - (o.at(-1)?.[0] ?? -1) > 0.2) o.push([t - 0.03, clamp(v / 22, 0.35, 1)]);
+    const t = f / 120, V = (u) => Math.max(G.speed(u), G.speed2(u)), v = V(t);
+    if (v > 8 && v >= V(t - 0.017) && v > V(t + 0.017) && t - (o.at(-1)?.[0] ?? -1) > (G.D.twin ? 0.075 : 0.2)) o.push([t - 0.03, clamp(v / 22, 0.35, 1)]);
   }
   return o;
 }
@@ -47,15 +47,16 @@ export function drawBow(G, ents, s) {
 
 /** เส้นแสงละเอียด 1/480 วินาที โค้งเนียนแม้เฟรมน้อย · ส่วนที่จมพื้นค่อย ๆ จาง ไม่พับแบน */
 export function ribbon(G) {
-  const D = G.tracers.data, dt = 1 / 480, N = 100, [A, B, C] = G.D.glow, [e0, e1, e2] = G.D.edge, [v0, v1] = G.D.fast, P = [], gy = G.root; let o = 0;
-  for (let i = 0; i < N; i++) {
-    const t = G.t - i * dt; if (t < 0.02) break;
-    const q = G.B.spear(t), a = i / N, k = (1 - a) ** 1.7 * smooth(v0, v1, G.speed(t)) * G.live(t), w = (s) => G.world(mad(q.p, q.dir, s)), f = (p) => k * smooth(gy - 0.04, gy + 0.12, p[1]), pm = w(e1), pb = w(e2);
-    P.push({ a: w(e0 + a * (e1 - e0) * 0.7), m: pm, b: pb, k: f(pb), n: f(pm) * 0.55 });
-  }
+  const D = G.tracers.data, dt = 1 / 480, N = 100, [A, B, C] = G.D.glow, [e0, e1, e2] = G.D.edge, [v0, v1] = G.D.fast, gy = G.root; let o = 0;
   const put = (p, c, k) => { D[o++] = p[0]; D[o++] = p[1]; D[o++] = p[2]; D[o++] = c[0]; D[o++] = c[1]; D[o++] = c[2]; D[o++] = k; };
   const quad = (a, b, c, d, ca, cb, ka, kb, kc, kd) => { if (o + 42 > D.length) return; put(a, ca, ka); put(b, cb, kb); put(c, cb, kc); put(a, ca, ka); put(c, cb, kc); put(d, ca, kd); };
-  for (let i = 0; i + 1 < P.length; i++) { const p = P[i], q = P[i + 1]; if (p.k + q.k < 0.004) continue; quad(p.a, p.m, q.m, q.a, A, B, 0, p.n, q.n, 0); quad(p.m, p.b, q.b, q.m, B, C, p.n, p.k, q.k, q.n); }
+  for (const [at, sp] of G.D.twin ? [[G.B.spear, (t) => G.speed(t)], [G.B.spear2, (t) => G.speed2(t)]] : [[G.B.spear, (t) => G.speed(t)]]) { if (G.D.twin && G.twin.cut(G.t)) break; const P = [];
+  for (let i = 0; i < N; i++) {
+    const t = G.t - i * dt; if (t < 0.02) break;
+    const q = at(t), a = i / N, k = (1 - a) ** 1.7 * smooth(v0, v1, sp(t)) * G.live(t), w = (s) => G.world(mad(q.p, q.dir, s)), f = (p) => k * smooth(gy - 0.04, gy + 0.12, p[1]), pm = w(e1), pb = w(e2);
+    P.push({ a: w(e0 + a * (e1 - e0) * 0.7), m: pm, b: pb, k: f(pb), n: f(pm) * 0.55 });
+  }
+  for (let i = 0; i + 1 < P.length; i++) { const p = P[i], q = P[i + 1]; if (p.k + q.k < 0.004) continue; quad(p.a, p.m, q.m, q.a, A, B, 0, p.n, q.n, 0); quad(p.m, p.b, q.b, q.m, B, C, p.n, p.k, q.k, q.n); } }
   // หางลูกธนู หันเข้าหากล้อง
   for (const q of G.arrows) {
     const u = G.t - q.t, end = q.L / q.v; if (u <= 0 || u > end + 0.16) continue;
